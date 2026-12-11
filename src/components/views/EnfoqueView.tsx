@@ -1,5 +1,6 @@
 import { SelectPrima } from '../ui/SelectPrima'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence } from 'framer-motion'
 import { useStore } from '../../store/useStore'
 import { registrarUso } from '../../services/uso'
@@ -327,53 +328,80 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
 
       <div className="w-full max-w-xl mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <BotonPastel icono="ti-adjustments-horizontal" titulo="Técnica" resumen={flow ? 'Flowtime' : 'Pomodoro'} fondo="var(--pastel-lila)" abierto={panel === 'ajustes'} onClick={() => alternar('ajustes')} />
-        <BotonPastel icono="ti-photo" titulo="Fondo" resumen={nombreFondo} fondo="var(--pastel-cielo)" abierto={panel === 'ambiente'} onClick={() => alternar('ambiente')} />
-        <BotonPastel icono="ti-volume" titulo="Sonido" resumen={sonidoId !== 'apagado' && nombreSonido ? nombreSonido : 'Silencio'} fondo="var(--pastel-menta)" abierto={panel === 'ambiente'} onClick={() => alternar('ambiente')} />
+        <BotonPastel icono="ti-photo" titulo="Fondo" resumen={nombreFondo} fondo="var(--pastel-cielo)" abierto={panel !== null} onClick={() => alternar('ambiente')} />
+        <BotonPastel icono="ti-volume" titulo="Sonido" resumen={sonidoId !== 'apagado' && nombreSonido ? nombreSonido : 'Silencio'} fondo="var(--pastel-menta)" abierto={panel !== null} onClick={() => alternar('ambiente')} />
       </div>
-      {panel === 'ajustes' && (
-        <div className="w-full max-w-md mt-4 flex flex-col items-center gap-3">
-          <Segmentado<Tecnica>
-            id="tecnica"
-            etiqueta="Técnica"
-            grande
-            valor={s.tecnica}
-            onChange={s.setTecnica}
-            deshabilitado={!detenido}
-            opciones={[
-              { valor: 'pomodoro', texto: 'Pomodoro' },
-              { valor: 'flowtime', texto: 'Flowtime' },
-            ]}
-          />
-          <p className={`text-xs text-center max-w-sm ${e.suave}`}>
-            {flow
-              ? 'Flowtime: el reloj sube mientras te concentras y paras cuando quieras; el descanso se sugiere según cuánto enfocaste.'
-              : `Pomodoro: ${s.ajustes.foco} min de enfoque y ${s.ajustes.corto} de descanso; cada ${s.ajustes.cada} enfoques, un descanso largo de ${s.ajustes.largo}.`}
-          </p>
-        </div>
-      )}
-
-      {panel === 'ambiente' && (
-        <div className="w-full max-w-md mt-4">
-          <ContenidoAmbiente />
-        </div>
-      )}
-
-      {panel === 'ajustes' && (
-        <div className={`w-full max-w-md mt-4 divide-y ${e.modoOscuro ? 'divide-zinc-800' : 'divide-zinc-100'}`}>
-          <Paso etiqueta="Enfoque" valor={s.ajustes.foco} min={5} max={120} onChange={(n) => s.ajustar({ foco: n })} deshabilitado={s.estado === 'corriendo'} />
-          <Paso etiqueta="Descanso corto" valor={s.ajustes.corto} min={1} max={30} onChange={(n) => s.ajustar({ corto: n })} deshabilitado={s.estado === 'corriendo'} />
-          <Paso etiqueta="Descanso largo" valor={s.ajustes.largo} min={5} max={60} onChange={(n) => s.ajustar({ largo: n })} deshabilitado={s.estado === 'corriendo'} />
-          <Paso etiqueta="Largo cada" valor={s.ajustes.cada} min={2} max={8} unidad="enfoques" onChange={(n) => s.ajustar({ cada: n })} />
-          <Paso etiqueta="Meta del día" valor={s.ajustes.metaDia} min={15} max={600} onChange={(n) => s.ajustar({ metaDia: n })} />
-          <label className="flex items-center justify-between py-2 cursor-pointer">
-            <span className={`text-sm ${e.modoOscuro ? 'text-zinc-300' : 'text-zinc-700'}`}>Sonido al terminar</span>
-            <input type="checkbox" checked={s.ajustes.sonido} onChange={(ev) => s.ajustar({ sonido: ev.target.checked })} style={{ accentColor: 'var(--accent-base)' }} className="w-4 h-4" />
-          </label>
-          <label className="flex items-center justify-between py-2 cursor-pointer">
-            <span className={`text-sm ${e.modoOscuro ? 'text-zinc-300' : 'text-zinc-700'}`}>Empezar solo el siguiente tramo</span>
-            <input type="checkbox" checked={s.ajustes.autoSiguiente} onChange={(ev) => s.ajustar({ autoSiguiente: ev.target.checked })} style={{ accentColor: 'var(--accent-base)' }} className="w-4 h-4" />
-          </label>
-        </div>
+      {panel && createPortal(
+        <div className="fixed inset-0 z-[60]" role="presentation">
+          <div className="absolute inset-0" style={{ background: 'rgba(15,16,32,.28)' }} onClick={() => setPanel(null)} />
+          <aside
+            role="dialog"
+            aria-label="Ajustes del enfoque"
+            className="enf-panel-lateral absolute top-3 bottom-3 right-3 w-[min(400px,calc(100vw-24px))] overflow-y-auto rounded-[26px] p-5 space-y-5"
+            style={{ background: 'var(--neu-card)', color: 'var(--neu-ink)', boxShadow: 'var(--sombra-marco)' }}
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold">Ajustes</h2>
+              <button onClick={() => setPanel(null)} className="boton boton-suave boton-icono" aria-label="Cerrar">
+                <i className="ti ti-x" aria-hidden="true" />
+              </button>
+            </div>
+            <Segmentado<Tecnica>
+              id="tecnica"
+              etiqueta="Técnica"
+              valor={s.tecnica}
+              onChange={s.setTecnica}
+              deshabilitado={!detenido}
+              opciones={[
+                { valor: 'pomodoro', texto: 'Pomodoro' },
+                { valor: 'flowtime', texto: 'Flowtime' },
+              ]}
+            />
+            <p className={`text-xs ${e.suave}`}>
+              {flow
+                ? 'Flowtime: el reloj sube mientras te concentras y paras cuando quieras; el descanso se sugiere según cuánto enfocaste.'
+                : `Pomodoro: ${s.ajustes.foco} min de enfoque y ${s.ajustes.corto} de descanso; cada ${s.ajustes.cada} enfoques, un descanso largo de ${s.ajustes.largo}.`}
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {([
+                ['Enfoque (min)', 'foco', 5, 120],
+                ['Descanso corto', 'corto', 1, 30],
+                ['Descanso largo', 'largo', 5, 60],
+              ] as const).map(([et, k, min, max]) => (
+                <label key={k} className="block text-xs font-semibold" style={{ color: 'var(--neu-ink2)' }}>
+                  {et}
+                  <input
+                    type="number"
+                    min={min}
+                    max={max}
+                    value={s.ajustes[k]}
+                    disabled={s.estado === 'corriendo'}
+                    onChange={(ev) => {
+                      const n = Math.round(Number(ev.target.value))
+                      if (n >= min && n <= max) s.ajustar({ [k]: n })
+                    }}
+                    className="mt-1 w-full rounded-xl px-3 min-h-[44px] text-sm font-semibold outline-none border border-transparent focus:border-[var(--accent-base)]"
+                    style={{ background: 'var(--neu-bg3)', color: 'var(--neu-ink)' }}
+                  />
+                </label>
+              ))}
+            </div>
+            <div className={`divide-y ${e.modoOscuro ? 'divide-zinc-800' : 'divide-zinc-100'}`}>
+              <Paso etiqueta="Largo cada" valor={s.ajustes.cada} min={2} max={8} unidad="enfoques" onChange={(n) => s.ajustar({ cada: n })} />
+              <Paso etiqueta="Meta del día" valor={s.ajustes.metaDia} min={15} max={600} onChange={(n) => s.ajustar({ metaDia: n })} />
+              <label className="flex items-center justify-between py-2 cursor-pointer">
+                <span className="text-sm">Sonido al terminar</span>
+                <input type="checkbox" checked={s.ajustes.sonido} onChange={(ev) => s.ajustar({ sonido: ev.target.checked })} style={{ accentColor: 'var(--accent-base)' }} className="w-4 h-4" />
+              </label>
+              <label className="flex items-center justify-between py-2 cursor-pointer">
+                <span className="text-sm">Empezar solo el siguiente tramo</span>
+                <input type="checkbox" checked={s.ajustes.autoSiguiente} onChange={(ev) => s.ajustar({ autoSiguiente: ev.target.checked })} style={{ accentColor: 'var(--accent-base)' }} className="w-4 h-4" />
+              </label>
+            </div>
+            <ContenidoAmbiente />
+          </aside>
+        </div>,
+        document.body
       )}
       </div>
     </section>
@@ -482,13 +510,19 @@ export function EnfoqueView() {
   const [concentracion, setConcentracion] = useState(false)
   return (
     <div className={`h-full overflow-y-auto ${e.modoOscuro ? 'bg-zinc-900' : 'bg-zinc-50'}`}>
-      <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-5">
-        {/* Título con los accesos a pantalla completa al lado, como íconos, para que el temporizador quede más arriba */}
-        <header className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="titulo-pagina">Enfoque</h1>
-            <p className="subtitulo-pagina">Estudia en bloques con descansos. El reloj sigue aunque cambies de sección.</p>
-          </div>
+      <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Segmentado<Pestana>
+            id="enfoque-pestana"
+            etiqueta="Secciones de Enfoque"
+            valor={pestana}
+            onChange={setPestana}
+            opciones={[
+              { valor: 'temporizador', texto: 'Temporizador' },
+              { valor: 'estadisticas', texto: 'Estadísticas' },
+              { valor: 'historial', texto: 'Historial' },
+            ]}
+          />
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => {
@@ -502,24 +536,13 @@ export function EnfoqueView() {
             </button>
             <button
               onClick={() => useSala.getState().abrir()}
-              className="boton boton-suave boton-icono"
-              aria-label="Sala de estudio"
+              className="boton boton-borde"
               title="Sala de estudio: un video de YouTube con el temporizador a la vista">
-              <i className="ti ti-brand-youtube" aria-hidden="true" />
+              <i className="ti ti-device-desktop" aria-hidden="true" />
+              Sala de estudio
             </button>
           </div>
-        </header>
-        <Segmentado<Pestana>
-          id="enfoque-pestana"
-          etiqueta="Secciones de Enfoque"
-          valor={pestana}
-          onChange={setPestana}
-          opciones={[
-            { valor: 'temporizador', texto: 'Temporizador' },
-            { valor: 'estadisticas', texto: 'Estadísticas' },
-            { valor: 'historial', texto: 'Historial' },
-          ]}
-        />
+        </div>
         {pestana === 'temporizador' && (
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
             <div className="lg:col-span-3">

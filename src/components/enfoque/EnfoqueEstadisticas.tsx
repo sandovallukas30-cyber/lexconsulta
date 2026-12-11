@@ -44,7 +44,7 @@ function Barras({ datos, meta, alto = 150, descripcion }: { datos: Barra[]; meta
           <div key={i} className="flex-1 h-full flex items-end" title={d.titulo}>
             <i
               className="block w-full rounded-t-lg"
-              style={{ height: `${Math.max(d.valor > 0 ? 3 : 0, (d.valor / max) * 100)}%`, background: d.resalta ? 'var(--accent-base)' : 'color-mix(in srgb, var(--accent-base) 40%, transparent)' }}
+              style={{ height: `${Math.max(d.valor > 0 ? 3 : 0, (d.valor / max) * 100)}%`, background: d.resalta ? 'var(--tinta-boton)' : 'color-mix(in srgb, var(--tinta-boton) 70%, transparent)' }}
             />
           </div>
         ))}
@@ -60,9 +60,9 @@ function Barras({ datos, meta, alto = 150, descripcion }: { datos: Barra[]; meta
   )
 }
 
-function Cifra({ titulo, valor, detalle, children }: { titulo: string; valor?: string; detalle?: string; children?: React.ReactNode }) {
+function Cifra({ titulo, valor, detalle, children, fondo }: { titulo: string; valor?: string; detalle?: string; children?: React.ReactNode; fondo?: string }) {
   return (
-    <section className="neu-raised p-4">
+    <section className="neu-raised p-4" style={fondo ? { background: fondo, boxShadow: 'none' } : undefined}>
       <p className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--neu-ink3)' }}>{titulo}</p>
       {valor && <p className="text-2xl font-extrabold mt-1" style={{ color: 'var(--neu-ink)' }}>{valor}</p>}
       {detalle && <p className="text-xs mt-0.5" style={{ color: 'var(--neu-ink2)' }}>{detalle}</p>}
@@ -108,16 +108,17 @@ export function EnfoqueEstadisticas() {
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        <Cifra titulo="Hoy" valor={horasMin(r.hoy)} detalle={`de ${horasMin(meta)}`} />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <Cifra fondo="var(--pastel-lila)" titulo="Hoy" valor={horasMin(r.hoy)} detalle={`de ${horasMin(meta)}`} />
         <Cifra
+          fondo="var(--pastel-cielo)"
           titulo="Últimos 7 días"
           valor={horasMin(r.semana)}
           detalle={r.tendencia === null ? 'Sin semana anterior para comparar' : `${r.tendencia >= 0 ? '+' : '−'}${Math.round(Math.abs(r.tendencia) * 100)} % vs. la anterior`}
         />
+        <Cifra fondo="var(--pastel-durazno)" titulo="Racha de metas" valor={`${racha} ${racha === 1 ? 'día' : 'días'}`} detalle={`Mejor: ${Math.max(mejor, racha)} · meta ${horasMin(meta)} al día`} />
+        <Cifra fondo="var(--pastel-menta)" titulo="Sesiones" valor={String(r.sesiones)} detalle={`Promedio ${Math.round(r.promedio)} min · más larga ${horasMin(r.masLarga)}`} />
         <Cifra titulo="Últimos 30 días" valor={horasMin(r.mes)} detalle={`${horasMin(Math.round(r.mes / 30))} por día`} />
-        <Cifra titulo="Racha de metas" valor={`${racha} ${racha === 1 ? 'día' : 'días'}`} detalle={`Mejor: ${Math.max(mejor, racha)} · meta ${horasMin(meta)} al día`} />
-        <Cifra titulo="Sesiones" valor={String(r.sesiones)} detalle={`Promedio ${Math.round(r.promedio)} min · más larga ${horasMin(r.masLarga)}`} />
         <Cifra titulo="Concentración">
           {calidad === null ? (
             <p className="text-xs mt-2" style={{ color: 'var(--neu-ink2)' }}>Califica tus sesiones para verla.</p>
@@ -130,6 +131,7 @@ export function EnfoqueEstadisticas() {
         </Cifra>
       </div>
 
+      <div className="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-4 items-start">
       <section className="neu-raised p-5">
         <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
           <h2 className="text-[15px] font-bold" style={{ color: 'var(--neu-ink)' }}>Tiempo enfocado</h2>
@@ -176,6 +178,8 @@ export function EnfoqueEstadisticas() {
           </>
         )}
       </section>
+
+      </div>
 
       <section className="neu-raised p-5">
         <h2 className="text-[15px] font-bold mb-4" style={{ color: 'var(--neu-ink)' }}>Cuándo enfocas</h2>

@@ -14,6 +14,7 @@ import { CalificarSesion } from '../ui/CalificarSesion'
 import { SelectorRamo } from '../ui/SelectorRamo'
 import { FondoEnfoque, SelectorFondo, useConFondo } from './FondoEnfoque'
 import { Respiracion } from './Respiracion'
+import { esFondo, infoFondo } from '../../services/fondos'
 
 /** Anillo grande, pero que quepa en pantallas chicas. */
 const anillo = () => Math.max(170, Math.min(380, window.innerWidth - 80, window.innerHeight - 330))
@@ -44,6 +45,7 @@ export function ModoConcentracion({ onCerrar }: { onCerrar: () => void }) {
   const modoOscuro = useStore((s) => s.modoOscuro)
 
   const sonido = useEnfoqueLocal((s) => s.sonido)
+  const fondo = useEnfoqueLocal((s) => s.fondo)
   const volumen = useEnfoqueLocal((s) => s.volumen)
   const ajustarLocal = useEnfoqueLocal((s) => s.set)
 
@@ -140,7 +142,7 @@ export function ModoConcentracion({ onCerrar }: { onCerrar: () => void }) {
     >
       <FondoEnfoque />
       <button type="button" className="boton boton-suave enf-foco-salir enf-ocultable" onClick={onCerrar} aria-label="Salir del modo concentración">
-        <i className="ti ti-x" aria-hidden="true" />
+        <i className="ti ti-x" aria-hidden="true" /> Salir
       </button>
 
       <div className="enf-foco-centro">
@@ -149,6 +151,7 @@ export function ModoConcentracion({ onCerrar }: { onCerrar: () => void }) {
           progreso={progreso}
           tamano={tamanoAnillo}
           grosor={16}
+          color="var(--tinta-boton)"
           modoOscuro={modoOscuro}
           etiqueta={`${flow ? 'Flowtime' : NOMBRE_MODO[modo]}: ${mmss(mostrados)}`}
         >
@@ -309,9 +312,20 @@ export function ModoConcentracion({ onCerrar }: { onCerrar: () => void }) {
 
       {/* único control extra en pantalla: discreto, abajo, y también se desvanece */}
       {!opciones && (
-        <button type="button" className="boton boton-fantasma enf-mas enf-ocultable" aria-expanded={false} onClick={() => setOpciones(true)}>
-          <i className="ti ti-adjustments" aria-hidden="true" /> Ajustes
-        </button>
+        <div className="enf-tres enf-ocultable">
+          <button type="button" className="enf-pastel" style={{ background: 'var(--pastel-lila)' }} aria-expanded={false} onClick={() => setOpciones(true)}>
+            <i className="ti ti-adjustments-horizontal" aria-hidden="true" />
+            <span><small>Técnica</small><b>{flow ? 'Flowtime' : 'Pomodoro'}</b></span>
+          </button>
+          <button type="button" className="enf-pastel" style={{ background: 'var(--pastel-cielo)' }} aria-expanded={false} onClick={() => setOpciones(true)}>
+            <i className="ti ti-photo" aria-hidden="true" />
+            <span><small>Fondo</small><b>{infoFondo(esFondo(fondo) ? fondo : 'ninguno').nombre}</b></span>
+          </button>
+          <button type="button" className="enf-pastel" style={{ background: 'var(--pastel-menta)' }} aria-expanded={false} onClick={() => setOpciones(true)}>
+            <i className="ti ti-volume" aria-hidden="true" />
+            <span><small>Sonido</small><b>{SONIDOS.find(([id]) => id === sonido)?.[1] ?? 'Silencio'}</b></span>
+          </button>
+        </div>
       )}
     </motion.div>
   )
