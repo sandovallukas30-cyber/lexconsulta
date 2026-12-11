@@ -1580,7 +1580,7 @@ function NodoCapitulo({
                     ? 'text-zinc-400 hover:bg-zinc-800'
                     : 'text-zinc-600 hover:bg-zinc-100'
                 }`}
-                style={activo ? { background: VERDE } : undefined}
+                style={activo ? { background: 'var(--tinta-boton)', color: 'var(--tinta-boton-texto)' } : undefined}
               >
                 {a.a}
               </button>
@@ -2180,7 +2180,7 @@ function ModoLecturaOverlay({
           </div>
 
           <div className={`h-[3px] flex-shrink-0 ${tema.chipBg}`} role="progressbar" aria-label="Progreso de lectura del artículo" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((articuloLargo ? progresoArticulo : 1) * 100)}>
-            <div className="h-full transition-[width] duration-150 ease-out" style={{ width: `${(articuloLargo ? progresoArticulo : 1) * 100}%`, background: VERDE }} />
+            <div className="h-full transition-[width] duration-150 ease-out" style={{ width: `${(articuloLargo ? progresoArticulo : 1) * 100}%`, background: 'var(--tinta-boton)' }} />
           </div>
           <div ref={refLectura} className="flex-1 overflow-y-auto" onTouchStart={alTocar} onTouchEnd={alSoltarToque}>
             <div className="max-w-2xl mx-auto px-6 py-10">

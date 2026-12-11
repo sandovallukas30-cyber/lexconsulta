@@ -217,14 +217,14 @@ export function HoyView() {
                     {/* celular: 7 días en una fila; en vez del texto, un punto (rojo = evaluación) */}
                     <span className="sm:hidden flex justify-center gap-0.5 h-2 mt-0.5" aria-hidden="true">
                       {evaluacion && <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--neu-danger)' }} />}
-                      {cuentas && <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--neu-ink3)' }} />}
+                      {cuentas && <span className="w-1.5 h-1.5 rounded-full" style={{ background: elegido ? 'currentColor' : 'var(--neu-ink3)' }} />}
                     </span>
                     {evaluacion && (
                       <span className="hidden sm:block text-[12px] leading-tight font-semibold line-clamp-2" style={{ color: 'var(--neu-danger)' }}>
                         {evaluacion}
                       </span>
                     )}
-                    <span className="hidden sm:block text-[12px] leading-tight min-h-[1.1rem]" style={{ color: 'var(--neu-ink3)' }}>
+                    <span className="hidden sm:block text-[12px] leading-tight min-h-[1.1rem]" style={{ color: elegido ? 'inherit' : 'var(--neu-ink3)', opacity: elegido ? 0.8 : 1 }}>
                       {cuentas}
                     </span>
                   </button>
