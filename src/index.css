@@ -42,17 +42,17 @@
   /* Grises cálidos, de papel (reemplazan al zinc neutro de Tailwind; antes tenían un matiz azulado).
      Claro: 50 = fondo de página, 100 = barra lateral, 200 = bordes. Oscuro:
      950 = fondo, 900 = barra lateral, 800 = tarjetas y bordes. */
-  --color-zinc-50: #f1eee8;
-  --color-zinc-100: #ebe7df;
-  --color-zinc-200: #e2ddd3;
-  --color-zinc-300: #cfc8bb;
-  --color-zinc-400: #948c7e;
-  --color-zinc-500: #625c52;
-  --color-zinc-600: #4d4840;
-  --color-zinc-700: #3a3631;
-  --color-zinc-800: #282623;
-  --color-zinc-900: #201f1c;
-  --color-zinc-950: #191816;
+  --color-zinc-50: #f6f6f8;
+  --color-zinc-100: #f1f2f4;
+  --color-zinc-200: #ececf0;
+  --color-zinc-300: #cfd2e0;
+  --color-zinc-400: #8a8d9e;
+  --color-zinc-500: #666a7c;
+  --color-zinc-600: #4a4e60;
+  --color-zinc-700: #3c4060;
+  --color-zinc-800: #22243a;
+  --color-zinc-900: #181a2c;
+  --color-zinc-950: #0f1020;
 
   /* Esquinas más suaves en toda la app. */
   --radius-md: 0.5rem;
@@ -60,8 +60,8 @@
   --radius-xl: 1rem;
   --radius-2xl: 1.25rem;
   --radius-control: 0.875rem; /* botones, campos, chips */
-  --radius-tarjeta: 1.125rem; /* tarjetas y filas de listas */
-  --radius-panel: 1.5rem;     /* modales, paneles, tarjeta del artículo */
+  --radius-tarjeta: 1.375rem; /* tarjetas y filas de listas */
+  --radius-panel: 1.625rem;    /* modales, paneles, tarjeta del artículo */
 
   /* Sombras difusas en vez de bordes duros. */
   --shadow-tarjeta: 0 1px 2px rgb(40 32 20 / 0.04), 0 6px 20px rgb(40 32 20 / 0.06);
@@ -84,12 +84,14 @@
      (#0F6E56) sobre zinc-900 da 2,85:1; el 400 pasa AA. Los fondos de
      botones siguen con --accent-base (texto blanco encima: 6:1). */
   --accent-texto: var(--accent-base);
+  --tinta-boton-texto: #fff;
 }
 /* App.tsx pone data-tema en <html> (y no solo la clase .dark en su div):
    los modales y avisos se montan con portales fuera de ese div. */
 :root[data-tema='oscuro'] {
   --anillo-foco: var(--accent-400);
   --accent-texto: var(--accent-400);
+  --tinta-boton-texto: #0f1020;
 }
 @media print {
   /* el papel es blanco aunque la app esté en oscuro */
@@ -130,7 +132,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible, input[t
     min-height: var(--alto-boton);
     min-width: var(--alto-boton);  /* nunca más angosto que alto */
     padding: 0 0.75rem;
-    border-radius: var(--radius-control);
+    border-radius: 999px;
     border: 1px solid transparent;
     font-size: 0.875rem;
     line-height: 1.25rem;
@@ -148,7 +150,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible, input[t
   .boton-suave { background: var(--color-zinc-100); color: var(--color-zinc-700); }
   .boton-fantasma { background: transparent; color: var(--color-zinc-500); }
   .boton-borde { background: transparent; color: var(--color-zinc-700); border-color: var(--color-zinc-200); }
-  .boton-primario, .boton[aria-pressed='true'] { background: var(--accent-base); color: #fff; }
+  .boton-primario, .boton[aria-pressed='true'] { background: var(--tinta-boton); color: var(--tinta-boton-texto); }
   @media (hover: hover) {
     .boton-suave:hover:not(:disabled) { background: var(--color-zinc-200); color: var(--color-zinc-900); }
     .boton-fantasma:hover:not(:disabled) { background: var(--color-zinc-100); color: var(--color-zinc-900); }
@@ -159,7 +161,7 @@ input[type='checkbox']:focus-visible, input[type='radio']:focus-visible, input[t
   :root[data-tema='oscuro'] .boton-suave { background: var(--color-zinc-800); color: var(--color-zinc-300); }
   :root[data-tema='oscuro'] .boton-fantasma { color: var(--color-zinc-400); }
   :root[data-tema='oscuro'] .boton-borde { color: var(--color-zinc-200); border-color: var(--color-zinc-700); }
-  :root[data-tema='oscuro'] .boton[aria-pressed='true'] { background: var(--accent-base); color: #fff; }
+  :root[data-tema='oscuro'] .boton[aria-pressed='true'] { background: var(--tinta-boton); color: var(--tinta-boton-texto); }
   @media (hover: hover) {
     :root[data-tema='oscuro'] .boton-suave:hover:not(:disabled) { background: var(--color-zinc-700); color: #fff; }
     :root[data-tema='oscuro'] .boton-fantasma:hover:not(:disabled) { background: var(--color-zinc-800); color: var(--color-zinc-100); }

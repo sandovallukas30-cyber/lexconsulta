@@ -13,17 +13,18 @@
    ============================================================================ */
 
 :root {
-  /* Fondo blanco, tarjetas blancas con borde fino y tinta casi negra (antes el fondo era papel beige) */
+  --marco-fondo: #d9dbdd; /* gris de detrás del marco flotante (escritorio) */
+  --marco-lateral: linear-gradient(155deg, #d9e6ee 0%, #e9eff3 38%, #f4f4f5 100%); /* degradado del menú lateral */
   --neu-bg: #ffffff;
-  --neu-bg2: #ffffff;
-  --neu-bg3: #f1f1f0;
-  --neu-sd: rgba(0, 0, 0, 0.08); /* sombra */
+  --neu-bg2: #f6f6f8;
+  --neu-bg3: #f1f2f4;
+  --neu-sd: rgba(16, 24, 40, 0.1); /* sombra */
   --neu-sl: rgba(255, 255, 255, 0);
-  --neu-line: #e4e4e2;
+  --neu-line: #ececf0;
   --neu-card: #ffffff;
-  --neu-ink: #1c1b19;
-  --neu-ink2: #57524a; /* AA: 7:1 sobre --neu-bg */
-  --neu-ink3: #625c52; /* AA: 5,3:1 incluso sobre el fondo hundido */
+  --neu-ink: #1d1f2e;
+  --neu-ink2: #4a4e60; /* AA: 8:1 sobre blanco */
+  --neu-ink3: #5a5e70; /* AA: 6,5:1 sobre blanco, 4,5:1 sobre fondos de color suave */
   --neu-ok: #1f9d61;
   --neu-ok-soft: #d9f2e4;
   --neu-warn: #9a5700; /* texto de aviso: 5,6:1 sobre blanco */
@@ -34,6 +35,14 @@
   --texto-ok: #047857;
   --texto-mal: #b91c1c;
   --font-head: var(--font-sans);
+  /* tarjetas de color suave (clase que viene, tu nota, resumen…) y botón principal oscuro */
+  --pastel-lila: #e0e1fb;
+  --pastel-menta: #d6f5e4;
+  --pastel-durazno: #fdeccb;
+  --pastel-rosa: #fadde9;
+  --pastel-cielo: #d9f0fb;
+  --tinta-boton: #0f1020;
+  --sombra-marco: 0 24px 60px rgba(30, 34, 50, 0.10);
 }
 
 
@@ -42,10 +51,19 @@
 /* Títulos con serifa: el de cada página y los de las tarjetas que lo pidan (.titulo-serif) */
 .titulo-serif { font-family: var(--font-titulo); font-weight: 600; letter-spacing: -0.015em; }
 :root[data-tema='oscuro'] {
-  --neu-bg: #161513;
-  --neu-bg2: #1f1e1b;
-  --neu-bg3: #100f0e;
-  --neu-card: #1f1e1b;
+  --marco-fondo: #0a0b14;
+  --marco-lateral: linear-gradient(155deg, #1b2236 0%, #171b2c 45%, #14172a 100%);
+  --pastel-lila: #2a2c58;
+  --pastel-menta: #1c3c2c;
+  --pastel-durazno: #3f3015;
+  --pastel-rosa: #45233a;
+  --pastel-cielo: #1a3345;
+  --tinta-boton: #eef0fb;
+  --sombra-marco: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --neu-bg: #14172a;
+  --neu-bg2: #1c2032;
+  --neu-bg3: #0f1120;
+  --neu-card: #1c2032;
   --neu-sd: rgba(0, 0, 0, 0.5);
   --neu-sl: rgba(0, 0, 0, 0);
   --neu-line: #33302b;
@@ -100,7 +118,7 @@
   .subtitulo-pagina { display: none; }
 }
 
-html, body, #root { background: var(--neu-bg) var(--grano); color: var(--neu-ink); }
+html, body, #root { background: var(--marco-fondo); color: var(--neu-ink); }
 /* Pantallas bajas (iPad en horizontal, computadores chicos): el menú lateral se compacta para que quepa sin desplazarse.
    Si aun así no cabe, solo se desplaza la lista de secciones y el pie (Códigos, Configuración, cuenta) queda a la vista. */
 @media (max-height: 880px) {

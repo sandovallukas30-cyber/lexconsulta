@@ -38,13 +38,10 @@ const itemsAcademicos: ItemMenu[] = [
 ]
 
 // secciones del menú, con su título (se ocultan al retraer el menú)
-const GRUPOS: { titulo: string; items: ItemMenu[] }[] = [
-  { titulo: 'Planificar', items: itemsSemana },
-  { titulo: 'Estudiar', items: itemsAcademicos.filter((i) => i.id === 'modulos' || i.id === 'practica') },
-  { titulo: 'Biblioteca jurídica', items: itemsAcademicos.filter((i) => i.id === 'explorador' || i.id === 'colecciones' || i.id === 'mapasmentales') },
+const GRUPOS: { titulo: string; items: ItemMenu[]; conCodigos?: boolean }[] = [
+  { titulo: 'Menú principal', items: [...itemsSemana, ...itemsAcademicos.filter((i) => i.id === 'modulos' || i.id === 'practica')] },
+  { titulo: 'Biblioteca', items: itemsAcademicos.filter((i) => i.id === 'explorador' || i.id === 'colecciones' || i.id === 'mapasmentales'), conCodigos: true },
 ]
-
-const VERDE = 'var(--accent-base)'
 
 export function Sidebar() {
   const vistaActiva = useStore((s) => s.vistaActiva)
@@ -102,8 +99,6 @@ export function Sidebar() {
 
   const activos = codigos.filter((c) => c.activo).length
   const total = codigos.length
-  // el número exacto crece con cada ley que se agrega: en pantalla va con tope (el exacto queda en el tooltip)
-  const topeVisible = (n: number) => (n > 9 ? '9+' : String(n))
 
   return (
     <>
@@ -126,7 +121,7 @@ export function Sidebar() {
         role={esMovil && menuMovilAbierto ? 'dialog' : undefined}
         aria-modal={esMovil && menuMovilAbierto ? true : undefined}
         initial={false}
-        animate={esMovil ? { x: menuMovilAbierto ? 0 : -320, width: 312 } : { x: 0, width: colapsado ? 96 : 296 }}
+        animate={esMovil ? { x: menuMovilAbierto ? 0 : -320, width: 312 } : { x: 0, width: colapsado ? 96 : 276 }}
         transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
         aria-label="Menú principal"
         // en móvil se cierra también deslizándolo hacia la izquierda
@@ -139,13 +134,13 @@ export function Sidebar() {
         }}
         // en móvil, cerrado = fuera de la pantalla e inerte (no se puede tabular a él)
         inert={esMovil && !menuMovilAbierto ? true : undefined}
-        className={`flex flex-col gap-5 overflow-y-auto overflow-x-hidden p-4 ${
-          esMovil ? 'fixed inset-y-0 left-0 z-[70] shadow-2xl bg-[var(--neu-bg)] rounded-r-[28px]' : 'relative flex-shrink-0 pr-1'
+        className={`flex flex-col gap-3 overflow-y-auto overflow-x-hidden p-4 ${
+          esMovil ? 'fixed inset-y-0 left-0 z-[70] shadow-2xl bg-[var(--neu-bg)] rounded-r-[28px]' : 'relative flex-shrink-0 pr-2'
         }`}
       >
         {/* El botón de colapsar/expandir vive SIEMPRE en el mismo lugar (esquina superior izquierda de
             la tarjeta): se abre y se cierra tocando el mismo punto, sin mover el cursor ni el dedo. */}
-        <div className={`neu-raised flex-shrink-0 flex items-center gap-2.5 py-3 ${!esMovil && colapsado ? 'justify-center px-0' : 'pl-[10px] pr-2'}`}>
+        <div className={`flex-shrink-0 flex items-center gap-2.5 py-2 ${!esMovil && colapsado ? 'justify-center px-0' : 'pl-[6px] pr-2'}`}>
           {esMovil ? (
             <>
               <button
@@ -173,7 +168,6 @@ export function Sidebar() {
                 {!colapsado && (
                   <span className="anim-aparece min-w-0 block">
                     <NombrePrimaLex className="block text-[17px] leading-tight" />
-                    <span className="sidebar-tagline block text-[11px] font-normal" style={{ color: 'var(--neu-ink3)' }}>Tu cuaderno de Derecho</span>
                   </span>
                 )}
               </button>
@@ -192,11 +186,13 @@ export function Sidebar() {
           )}
         </div>
 
-        <nav className={`neu-raised min-h-0 overflow-y-auto py-3 ${colapsado ? 'px-2' : 'px-3'}`}>
+        <nav className={`min-h-0 overflow-y-auto py-1 ${colapsado ? 'px-0' : 'px-0'}`}>
           {GRUPOS.map((g, i) => (
-            <div key={g.titulo} role="group" aria-label={g.titulo} className={i > 0 ? 'mt-3' : ''}>
-              {/* los títulos de sección son solo una línea fina que separa los grupos */}
-              {i > 0 && <div aria-hidden="true" className={`h-px mb-2 ${colapsado ? 'mx-2' : 'mx-3.5'}`} style={{ background: 'var(--neu-line)' }} />}
+            <div key={g.titulo} role="group" aria-label={g.titulo} className={i > 0 ? 'mt-4' : ''}>
+              {/* título de grupo en gris; con el menú plegado queda una línea fina */}
+              {colapsado
+                ? i > 0 && <div aria-hidden="true" className="h-px mb-2 mx-3" style={{ background: 'var(--neu-line)' }} />
+                : <p className="px-3.5 pb-1.5 text-[13px]" style={{ color: 'var(--neu-ink3)' }}>{g.titulo}</p>}
               <div className="space-y-1">
                 {g.items.map((item) => (
                   <BotonNav
@@ -207,66 +203,38 @@ export function Sidebar() {
                     onClick={() => irA(item.id)}
                   />
                 ))}
+                {g.conCodigos && (
+                  <BotonNav
+                    item={{ id: 'hoy', icono: 'ti-books', label: 'Códigos' }}
+                    activo={false}
+                    colapsado={colapsado}
+                    detalle={colapsado ? undefined : String(activos)}
+                    titulo={`Códigos · ${activos} de ${total} activos (incluye leyes especiales)`}
+                    onClick={() => {
+                      if (esMovil) setMenuMovilAbierto(false)
+                      setModalCodigos(true)
+                    }}
+                  />
+                )}
               </div>
             </div>
-          ))}        </nav>
+          ))}
+        </nav>
 
-        <div className={`neu-flat mt-auto flex-shrink-0 ${colapsado ? 'p-2' : 'p-2.5'}`} data-pie-menu>
-          <button
-            onClick={() => {
-              if (esMovil) setMenuMovilAbierto(false)
-              setModalCodigos(true)
-            }}
-            title={`Códigos · ${activos} de ${total} activos (incluye leyes especiales)`}
-            className={`w-full min-h-control rounded-control text-sm font-medium transition-colors text-left flex items-center ${
-              colapsado ? 'justify-center px-0 py-1' : 'px-3 py-1'
-            } ${
-              modoOscuro ? 'text-zinc-300 hover:bg-zinc-800' : 'text-zinc-700 hover:bg-zinc-100'
-            }`}
-          >
-            <span
-              className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 relative"
-              style={{ background: modoOscuro ? 'color-mix(in srgb, var(--accent-base) 15%, transparent)' : 'color-mix(in srgb, var(--accent-base) 6%, transparent)' }}
-            >
-              <i className="ti ti-books text-base" style={{ color: 'var(--accent-texto)' }} />
-              {colapsado && (
-                <span
-                  className={`absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full text-[11px] font-bold flex items-center justify-center px-1 text-white`}
-                  style={{ background: VERDE }}
-                >
-                  {topeVisible(activos)}
-                </span>
-              )}
-            </span>
-            <Etiqueta visible={!colapsado} className={colapsado ? '' : 'flex-1'}>
-              <span className="block">Códigos</span>
-              <span className={`block text-[11px] font-normal truncate ${modoOscuro ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                {activos} activos
-              </span>
-            </Etiqueta>
-            {!colapsado && (
-              <i className={`ti ti-chevron-right text-sm flex-shrink-0 ${modoOscuro ? 'text-zinc-600' : 'text-zinc-400'}`} />
-            )}
-          </button>
-
-          <button
+        <div className="mt-auto flex-shrink-0" data-pie-menu>
+          <BotonNav
+            item={{ id: 'hoy', icono: 'ti-settings', label: 'Configuración' }}
+            activo={false}
+            colapsado={colapsado}
+            titulo={colapsado ? 'Configuración · Perfil, apariencia, avisos, datos y legal' : undefined}
             onClick={() => {
               if (esMovil) setMenuMovilAbierto(false)
               abrirAcerca('perfil')
             }}
-            title={colapsado ? 'Configuración · Perfil, apariencia, avisos, datos y legal' : undefined}
-            className={`w-full mt-1 min-h-control rounded-control text-xs transition-colors flex items-center ${
-              colapsado ? 'justify-center px-0' : 'px-3'
-            } ${
-              modoOscuro ? 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200' : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700'
-            }`}
-          >
-            <i className="ti ti-settings text-base flex-shrink-0" />
-            <Etiqueta visible={!colapsado}>Configuración</Etiqueta>
-          </button>
+          />
 
           {!colapsado && (
-            <p className={`pie-legal mt-1 px-3 text-[13px] leading-snug ${modoOscuro ? 'text-zinc-400' : 'text-zinc-500'}`}>
+            <p className="pie-legal mt-1 px-3.5 text-[12px] leading-snug" style={{ color: 'var(--neu-ink3)' }}>
               <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="underline">Privacidad</a>
               {' · '}
               <a href="/terminos" target="_blank" rel="noopener noreferrer" className="underline">Términos</a>
@@ -279,12 +247,10 @@ export function Sidebar() {
             </p>
           )}
 
-          {/* cuenta y modo oscuro: al pie del menú, fuera de la franja superior */}
-          <div
-            className={`mt-2 pt-2 border-t flex items-center ${colapsado ? 'flex-col gap-2' : 'justify-between gap-2 px-1'}`}
-            style={{ borderColor: 'var(--neu-line)' }}
-          >
-            {(cuentasDisponibles || avatarAnimal) && <BotonCuenta compacto={colapsado} />}
+          {/* cuenta y modo oscuro: al pie del menú */}
+          {!colapsado && <p className="px-3.5 pt-3 pb-1 text-[13px]" style={{ color: 'var(--neu-ink3)' }}>Cuenta</p>}
+          <div className={`flex items-center ${colapsado ? 'flex-col gap-2 pt-2' : 'justify-between gap-2'}`}>
+            {(cuentasDisponibles || avatarAnimal) && <div className={colapsado ? '' : 'flex-1 min-w-0'}><BotonCuenta compacto={colapsado} fila={!colapsado} /></div>}
             <button
               onClick={toggleModoOscuro}
               className="boton boton-suave boton-icono"
@@ -357,31 +323,36 @@ function BotonNav({
   activo,
   colapsado,
   onClick,
+  detalle,
+  titulo,
 }: {
   item: ItemMenu
   activo: boolean
   colapsado: boolean
   onClick: () => void
+  detalle?: string
+  titulo?: string
 }) {
   return (
     <button
       onClick={onClick}
-      title={colapsado ? item.label : undefined}
+      title={titulo ?? (colapsado ? item.label : undefined)}
       aria-current={activo ? 'page' : undefined}
       // C8: bajar el código de la vista antes del clic (~100-300 ms antes)
       onPointerEnter={() => precargarVista(item.id)}
       onFocus={() => precargarVista(item.id)}
       aria-label={colapsado ? item.label : undefined}
-      className={`w-full min-h-[46px] rounded-[14px] text-[14px] text-left relative flex items-center transition-[padding,background-color,color] ${
+      className={`item-menu w-full min-h-[42px] rounded-[20px] text-[15px] text-left relative flex items-center transition-[padding,background-color,color,box-shadow] ${
         colapsado ? 'justify-center px-0' : 'px-3.5'
       } ${
         activo
-          ? 'font-semibold text-[var(--neu-card)] bg-[var(--neu-ink)]'
-          : 'font-semibold text-[var(--neu-ink2)] hover:text-[var(--neu-ink)] hover:bg-[var(--neu-bg3)]'
+          ? 'font-semibold text-[var(--neu-ink)] bg-[var(--neu-card)] shadow-[0_1px_3px_rgba(20,24,40,0.10)]'
+          : 'font-medium text-[var(--neu-ink2)] hover:text-[var(--neu-ink)] hover:bg-[color-mix(in_srgb,var(--neu-card)_55%,transparent)]'
       }`}
     >
       <i className={`ti ${item.icono} text-[19px] flex-shrink-0`} />
-      <Etiqueta visible={!colapsado}>{item.label}</Etiqueta>
+      <Etiqueta visible={!colapsado} className="flex-1">{item.label}</Etiqueta>
+      {detalle && <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full" style={{ background: 'var(--neu-card)', color: 'var(--neu-ink3)' }}>{detalle}</span>}
       {item.id === 'enfoque' && <EnfoqueEnMenu colapsado={colapsado} />}
     </button>
   )

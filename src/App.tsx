@@ -18,6 +18,7 @@ import { RightSidebar } from './components/layout/RightSidebar'
 import { useRutas } from './hooks/useRutas'
 import { useActualizacion } from './hooks/useActualizacion'
 import { BarraInferior } from './components/layout/BarraInferior'
+import { MigasDePan } from './components/layout/MigasDePan'
 import { vistas } from './vistas'
 import { useMotorEnfoque } from './hooks/useMotorEnfoque'
 import { LimiteError } from './components/ui/LimiteError'
@@ -163,11 +164,14 @@ function App() {
 
   return (
     <div
-      className={`flex h-full w-full overflow-hidden bg-[var(--neu-bg)] ${modoOscuro ? 'dark' : ''}`}
+      className={`h-full w-full overflow-hidden bg-[var(--marco-fondo)] escritorio:p-3 ${modoOscuro ? 'dark' : ''}`}
     >
       <a href="#contenido" className="saltar-contenido">Saltar al contenido</a>
+      {/* En escritorio la app es un marco flotante: menú con degradado a la izquierda y un panel blanco redondeado a la derecha */}
+      <div className="marco-app flex h-full w-full overflow-hidden bg-[var(--neu-bg)] escritorio:bg-[image:var(--marco-lateral)] escritorio:rounded-[26px] escritorio:shadow-[var(--sombra-marco)]">
       <Sidebar />
-      <div className="flex-1 flex flex-col overflow-hidden relative">
+      <div className="panel-app flex-1 flex flex-col overflow-hidden relative bg-[var(--neu-bg)] escritorio:m-3 escritorio:ml-0 escritorio:rounded-[26px]">
+        <MigasDePan />
         <div className="flex-1 flex overflow-hidden">
           <main id="contenido" ref={refContenido} tabIndex={-1} data-vista={vistaActiva} className="flex-1 overflow-y-auto outline-none">
             <LimiteError key={vistaActiva} modoOscuro={modoOscuro}>
@@ -179,6 +183,7 @@ function App() {
           <RightSidebar />
         </div>
         <BarraInferior />
+      </div>
       </div>
       <AnimatePresence>
         {salaAbierta && (
