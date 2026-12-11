@@ -40,6 +40,7 @@ export function ModuloCard({ modulo, progreso, modoOscuro, onClick }: ModuloCard
             <i className={`ti ${modulo.icono} text-lg`} style={{ color: modulo.color }} />
           </div>
           <div className="flex-1 min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] mb-0.5" style={{ color: 'var(--neu-ink3)' }}>Área</p>
             <h3 className={`font-semibold text-sm leading-tight ${modoOscuro ? 'text-white' : 'text-zinc-900'}`}>
               {modulo.nombre}
             </h3>

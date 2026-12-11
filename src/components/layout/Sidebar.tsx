@@ -376,7 +376,7 @@ function BotonNav({
         colapsado ? 'justify-center px-0' : 'px-3.5'
       } ${
         activo
-          ? 'font-semibold text-[var(--accent-texto)] bg-[color-mix(in_srgb,var(--accent-base)_12%,transparent)]'
+          ? 'font-semibold text-[var(--neu-card)] bg-[var(--neu-ink)]'
           : 'font-semibold text-[var(--neu-ink2)] hover:text-[var(--neu-ink)] hover:bg-[var(--neu-bg3)]'
       }`}
     >

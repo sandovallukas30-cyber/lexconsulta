@@ -26,7 +26,7 @@ function contraste(a: string, b: string): number {
 }
 
 describe.each([
-  ['claro', ':root', ['--neu-bg', '--neu-bg2', '--neu-bg3'], '#d7dbf3'], // #d7dbf3: tarjeta destacada de "Lo que sigue"
+  ['claro', ':root', ['--neu-bg', '--neu-bg2', '--neu-bg3'], '#dedcd7'], // #dedcd7: tarjeta destacada de "Lo que sigue" (10 % de tinta sobre el papel)
   ['oscuro', ":root[data-tema='oscuro']", ['--neu-bg', '--neu-bg2', '--neu-bg3'], null],
 ] as const)('contraste de texto (%s)', (_nombre, selector, fondos, extra) => {
   const b = bloque(selector)

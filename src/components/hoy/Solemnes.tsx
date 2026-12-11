@@ -6,7 +6,7 @@ import { evaluacionesPendientes } from '../../services/modulosAcademico'
 import { fraseCuentaRegresiva, generarPlan, origenDePlan } from '../../services/planEstudio'
 import { tarjetasDe, estaPendiente } from '../../services/tarjetasApunte'
 import { minutosPorRamo, horasMin } from '../../services/enfoque'
-import { hoyISO, nombreRamo, sumarDiasISO, etiquetaFecha } from '../../services/tareasPlan'
+import { colorRamo, hoyISO, nombreRamo, sumarDiasISO, etiquetaFecha } from '../../services/tareasPlan'
 import { celebrar } from '../../services/celebrar'
 
 /** Cuenta regresiva de solemnes: cuánto falta, cuánto llevas estudiado de ese
@@ -77,8 +77,6 @@ export function Solemnes() {
         const destacada = i === 0
         const urgente = x.dias <= 3
         const proximo = x.dias <= 7
-        const fondo = urgente ? 'var(--neu-danger-soft)' : proximo ? 'var(--neu-warn-soft)' : 'var(--neu-bg)'
-        const tinta = urgente ? 'var(--neu-danger)' : proximo ? 'var(--neu-warn)' : 'var(--neu-ink)'
         const detalle = `${nombreRamo(x.moduloId, ramos) ?? 'Asignatura'} · ${x.evaluacion.ponderacion} % · ${etiquetaFecha(x.evaluacion.fecha).texto.toLowerCase()}`
         const etiquetaDias = x.dias === 0 ? 'Es hoy' : x.dias === 1 ? 'Es mañana' : `Faltan ${x.dias} días`
         if (!destacada) {
@@ -98,40 +96,55 @@ export function Solemnes() {
             </li>
           )
         }
+        // la más cercana es la protagonista de Hoy: tarjeta en tinta, cuenta regresiva grande en serifa y la
+        // franja del color de su asignatura (punto 14 del plan). La urgencia se dice con una etiqueta, no con todo el fondo.
+        const colorAsig = colorRamo(x.moduloId, ramos)
         return (
-          <li key={`${x.moduloId}-${x.evaluacion.id}`} className="rounded-2xl p-3.5" style={{ background: fondo }}>
-            <div className="flex items-start gap-3">
-              <div className="min-w-0 flex-1">
-                <p className="text-[16px] font-bold truncate" style={{ color: 'var(--neu-ink)' }}>{x.evaluacion.nombre}</p>
-                <p className="text-[13px] truncate" style={{ color: 'var(--neu-ink2)' }}>{detalle}</p>
-              </div>
-              <span className="flex items-baseline gap-1 flex-shrink-0" style={{ color: tinta }} aria-label={etiquetaDias}>
-                {x.dias <= 1 ? (
-                  <span className="text-[18px] font-extrabold">{textoDias(x.dias)}</span>
-                ) : (
-                  <>
-                    <span className="text-[26px] font-extrabold leading-none tabular-nums">{x.dias}</span>
-                    <span className="text-[13px] font-bold">días</span>
-                  </>
-                )}
-              </span>
+          <li
+            key={`${x.moduloId}-${x.evaluacion.id}`}
+            className="tarjeta-tinta rounded-[22px] p-5 relative overflow-hidden"
+            style={{ background: 'var(--neu-ink)', color: 'var(--neu-card)' }}
+          >
+            <span className="absolute left-0 top-0 bottom-0 w-1.5" style={{ background: colorAsig }} aria-hidden="true" />
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[12px] font-bold uppercase tracking-[0.12em] opacity-75">Próxima evaluación</p>
+              {(urgente || proximo) && (
+                <span
+                  className="text-[12px] font-bold px-2.5 py-1 rounded-full"
+                  style={{ background: urgente ? 'var(--neu-danger-soft)' : 'var(--neu-warn-soft)', color: urgente ? 'var(--neu-danger)' : 'var(--neu-warn)' }}
+                >
+                  {urgente ? 'Muy pronto' : 'Esta semana'}
+                </span>
+              )}
             </div>
-            <p className="text-[13px] mt-1" style={{ color: 'var(--neu-ink2)' }}>
+            <p className="flex items-baseline gap-2 mt-2" aria-label={etiquetaDias}>
+              {x.dias <= 1 ? (
+                <span className="titulo-serif text-[44px] leading-none">{textoDias(x.dias)}</span>
+              ) : (
+                <>
+                  <span className="titulo-serif text-[64px] leading-none tabular-nums">{x.dias}</span>
+                  <span className="titulo-serif italic text-[28px] leading-none opacity-90">días</span>
+                </>
+              )}
+            </p>
+            <p className="text-[17px] font-bold mt-3 truncate">{x.evaluacion.nombre}</p>
+            <p className="text-[13px] truncate opacity-80">{detalle}</p>
+            <p className="text-[13px] mt-2 opacity-80">
               {fraseCuentaRegresiva(x.dias, plan.length > 0 ? { hechas, total: plan.length } : undefined)}
               {minutos > 0 ? ` En los últimos 7 días llevas ${horasMin(minutos)} de enfoque en esta asignatura.` : ''}
             </p>
-            <div className="flex gap-2 mt-2.5 flex-wrap">
+            <div className="flex gap-2 mt-4 flex-wrap">
               {x.dias >= 1 && x.dias <= 30 && (
                 <button
                   onClick={() => crearPlan(x.moduloId, x.evaluacion)}
-                  className="boton flex-1 justify-center border"
-                  style={{ background: 'var(--neu-card)', borderColor: 'var(--neu-line)', color: tinta }}
+                  className="sin-neu boton flex-1 justify-center"
+                  style={{ background: 'var(--neu-card)', color: 'var(--neu-ink)' }}
                 >
                   {plan.length > 0 ? 'Rehacer el plan' : 'Armar plan de estudio'}
                 </button>
               )}
               {plan.length > 0 && (
-                <button onClick={() => setVista('tareas')} className="boton boton-fantasma boton-chico">
+                <button onClick={() => setVista('tareas')} className="sin-neu boton boton-chico" style={{ background: 'transparent', color: 'var(--neu-card)' }}>
                   Ver el plan <i className="ti ti-chevron-right" aria-hidden="true" />
                 </button>
               )}

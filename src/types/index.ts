@@ -796,6 +796,8 @@ export interface Ramo {
   /** Color propio, mismo criterio que icono. Sin valor = verde de acento
    *  de la app (var(--accent-base)). */
   color?: string
+  /** Asignatura de ejemplo para probar la app (primer uso): se borran todas juntas desde Hoy. */
+  ejemplo?: boolean
 }
 
 /** Tarea del plan personal del estudiante (vista Tareas / Hoy). Distinta de

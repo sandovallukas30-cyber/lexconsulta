@@ -11,18 +11,18 @@
    Los valores reales los sobreescribe JS al cargar el tema persistido del usuario.
    Si JS no corre, esta paleta garantiza que la app sigue luciendo como siempre. */
 :root {
-  --accent-50:  #eeeefd;
-  --accent-100: #e4e4fc;
-  --accent-200: #cfd0f9;
-  --accent-300: #b0b2f4;
-  --accent-400: #8689ff;
-  --accent-500: #6b6eee;
-  --accent-600: #5457e0;
-  --accent-700: #4346c4;
-  --accent-800: #36389c;
-  --accent-900: #2b2e58;
-  --accent-950: #1d1f3d;
-  --accent-base: #5457E0;
+  --accent-50:  #f4f2ee;
+  --accent-100: #e9e6df;
+  --accent-200: #d8d3c9;
+  --accent-300: #bdb6a8;
+  --accent-400: #ece7dd;
+  --accent-500: #6f695e;
+  --accent-600: #3a3732;
+  --accent-700: #24221f;
+  --accent-800: #1b1a17;
+  --accent-900: #141311;
+  --accent-950: #0d0c0b;
+  --accent-base: #1c1b19;
 }
 
 /* === Tokens de diseño (C5) ===
@@ -36,21 +36,23 @@
   --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Segoe UI Variable', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
   /* Serifa de siempre para los textos jurídicos (títulos y números de artículos): Georgia y compañía */
   --font-serif: Georgia, Cambria, 'Times New Roman', Times, serif;
+  /* Títulos con serifa (identidad jurídica): Literata, la misma de la lectura. */
+  --font-titulo: 'Literata Variable', Georgia, 'Times New Roman', serif;
 
-  /* Grises con un matiz azulado frío (reemplazan al zinc neutro de Tailwind).
+  /* Grises cálidos, de papel (reemplazan al zinc neutro de Tailwind; antes tenían un matiz azulado).
      Claro: 50 = fondo de página, 100 = barra lateral, 200 = bordes. Oscuro:
      950 = fondo, 900 = barra lateral, 800 = tarjetas y bordes. */
-  --color-zinc-50: #e9edf6;
-  --color-zinc-100: #e1e6f3;
-  --color-zinc-200: #d7dcee;
-  --color-zinc-300: #c3cbe0;
-  --color-zinc-400: #8a92b0;
-  --color-zinc-500: #5b6283;
-  --color-zinc-600: #484f72;
-  --color-zinc-700: #343a5e;
-  --color-zinc-800: #212640;
-  --color-zinc-900: #1c2032;
-  --color-zinc-950: #171a2a;
+  --color-zinc-50: #f1eee8;
+  --color-zinc-100: #ebe7df;
+  --color-zinc-200: #e2ddd3;
+  --color-zinc-300: #cfc8bb;
+  --color-zinc-400: #948c7e;
+  --color-zinc-500: #625c52;
+  --color-zinc-600: #4d4840;
+  --color-zinc-700: #3a3631;
+  --color-zinc-800: #282623;
+  --color-zinc-900: #201f1c;
+  --color-zinc-950: #191816;
 
   /* Esquinas más suaves en toda la app. */
   --radius-md: 0.5rem;
@@ -62,8 +64,8 @@
   --radius-panel: 1.5rem;     /* modales, paneles, tarjeta del artículo */
 
   /* Sombras difusas en vez de bordes duros. */
-  --shadow-tarjeta: 0 1px 2px rgb(16 24 40 / 0.04), 0 6px 20px rgb(16 24 40 / 0.06);
-  --shadow-flotante: 0 12px 40px rgb(16 24 40 / 0.16), 0 2px 8px rgb(16 24 40 / 0.06);
+  --shadow-tarjeta: 0 1px 2px rgb(40 32 20 / 0.04), 0 6px 20px rgb(40 32 20 / 0.06);
+  --shadow-flotante: 0 12px 40px rgb(40 32 20 / 0.16), 0 2px 8px rgb(40 32 20 / 0.06);
   --text-xs: 0.8125rem;         /* el texto de apoyo más chico es de 13 px (antes 12) */
   --spacing-control: 2.5rem;    /* alto de botones de barra: 40 px (44 en pantallas táctiles, ver más abajo) */
   --spacing-control-sm: 2rem;   /* botones de ícono dentro de filas */

@@ -140,7 +140,9 @@ export function ModuloDetalle({ modulo, modoOscuro, onVolver, tabInicial, onEdit
                   <i className={`ti ${modulo.icono} text-2xl sm:text-3xl`} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <h1 className="text-xl sm:text-2xl font-extrabold leading-tight" style={{ fontFamily: 'var(--font-head)' }}>
+                  {/* área (catálogo general) o asignatura propia: se nombra para no confundirlas */}
+                  <p className="text-[11px] font-bold uppercase tracking-[0.08em] opacity-80">{ramo ? 'Asignatura' : 'Área del derecho'}</p>
+                  <h1 className="text-xl sm:text-2xl font-semibold leading-tight titulo-serif">
                     {modulo.nombre}
                   </h1>
                   {!ramo && <p className="text-sm mt-0.5 opacity-90 line-clamp-2">{modulo.descripcion}</p>}

@@ -1,4 +1,5 @@
 import { SelectPrima } from './SelectPrima'
+import { COLORES_RAMO, colorParaNuevoRamo } from '../../services/coloresRamo'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../../store/useStore'
@@ -36,7 +37,7 @@ const ICONOS_RAMO = [
   'ti-building-bank',
 ]
 
-const COLORES_RAMO = [VERDE, '#dc2626', '#9333ea', '#0891b2', '#ea580c', '#7c3aed', '#0284c7', '#059669', '#d97706']
+// la paleta vive en services/coloresRamo (también la usan las asignaturas de ejemplo)
 
 interface Props {
   abierto: boolean
@@ -99,7 +100,7 @@ export function ModalRamo({ abierto, ramoEditando, onCerrar }: Props) {
     setModulosVinculados(ramoEditando?.modulosVinculados ?? [])
     setIcono(ramoEditando?.icono ?? ICONO_RAMO_DEFECTO)
     // un ramo nuevo parte con un color distinto al del anterior
-    setColor(ramoEditando?.color ?? COLORES_RAMO[ramosExistentes % COLORES_RAMO.length])
+    setColor(ramoEditando?.color ?? colorParaNuevoRamo(ramosExistentes))
     setProfesores(ramoEditando ? profesoresDe(ramoEditando) : [])
     setNuevoProfesor('')
     setDiseno(ramoEditando ? disenoDe(ramoEditando) : DISENOS[ramosExistentes % DISENOS.length].id)

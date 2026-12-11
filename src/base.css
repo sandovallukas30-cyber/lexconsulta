@@ -13,16 +13,17 @@
    ============================================================================ */
 
 :root {
-  --neu-bg: #f4f6fa;
-  --neu-bg2: #f4f6fa;
-  --neu-bg3: #e6eaf3;
-  --neu-sd: rgba(16, 24, 40, 0.1); /* sombra */
+  /* Papel: fondo cálido, tarjetas casi blancas y tinta casi negra (rediseño de diciembre de 2026) */
+  --neu-bg: #f3f1ec;
+  --neu-bg2: #f3f1ec;
+  --neu-bg3: #e8e4dc;
+  --neu-sd: rgba(40, 32, 20, 0.1); /* sombra */
   --neu-sl: rgba(255, 255, 255, 0);
-  --neu-line: #e0e5ed;
-  --neu-card: #ffffff;
-  --neu-ink: #1f2344;
-  --neu-ink2: #4b5373; /* AA: 6:1 sobre --neu-bg */
-  --neu-ink3: #565e7e; /* AA: 4,6:1 incluso sobre el fondo hundido */
+  --neu-line: #e4dfd5;
+  --neu-card: #fffdf9;
+  --neu-ink: #1c1b19;
+  --neu-ink2: #57524a; /* AA: 7:1 sobre --neu-bg */
+  --neu-ink3: #625c52; /* AA: 5,3:1 incluso sobre el fondo hundido */
   --neu-ok: #1f9d61;
   --neu-ok-soft: #d9f2e4;
   --neu-warn: #9a5700; /* texto de aviso: 5,6:1 sobre blanco */
@@ -34,17 +35,23 @@
   --texto-mal: #b91c1c;
   --font-head: var(--font-sans);
 }
+
+
+@media print { :root { --grano: none; } }
+
+/* Títulos con serifa: el de cada página y los de las tarjetas que lo pidan (.titulo-serif) */
+.titulo-serif { font-family: var(--font-titulo); font-weight: 600; letter-spacing: -0.015em; }
 :root[data-tema='oscuro'] {
-  --neu-bg: #14172a;
-  --neu-bg2: #1c2032;
-  --neu-bg3: #0f1120;
-  --neu-card: #1c2032;
+  --neu-bg: #161513;
+  --neu-bg2: #1f1e1b;
+  --neu-bg3: #100f0e;
+  --neu-card: #1f1e1b;
   --neu-sd: rgba(0, 0, 0, 0.5);
   --neu-sl: rgba(0, 0, 0, 0);
-  --neu-line: #2d3356;
-  --neu-ink: #eef0fb;
-  --neu-ink2: #a7afcc;
-  --neu-ink3: #a3abc9;
+  --neu-line: #33302b;
+  --neu-ink: #f3f0ea;
+  --neu-ink2: #bcb5a8;
+  --neu-ink3: #b3ac9f;
   --neu-ok: #4bcf92;
   --neu-ok-soft: #1c3c2c;
   --neu-warn: #f2bd5c;
@@ -54,6 +61,19 @@
   --texto-mal: #f87171;
   --neu-danger-soft: #44201f;
 }
+
+/* Grano de papel: un ruido muy tenue sobre el fondo de página (las tarjetas, con fondo propio, quedan limpias).
+   Sin grano con alto contraste y al imprimir. */
+:root {
+  --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+:root[data-tema='oscuro'] {
+  --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .9 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+:root[data-contraste='si'] { --grano: none; }
+/* Tinta en modo oscuro: el negro del acento se perdería sobre el fondo oscuro. Se aclara a un gris cálido
+   (texto blanco encima: 5,9:1; contra el fondo: 3,3:1). Los botones principales siguen en el tono claro (--accent-400). */
+:root[data-tema='oscuro'][data-color='lex'] { --accent-base: #6a6357 !important; }
 
 /* superficies: borde fino en vez de relieve (se mantienen los nombres para no tocar los componentes) */
 :root {
@@ -67,11 +87,11 @@
 /* Título de página: un solo estilo para todas las secciones. Para cambiar el aspecto de todos los
    títulos, basta con cambiar estas variables (o la clase .titulo-pagina). */
 :root {
-  --titulo-pagina-tam: 1.75rem;   /* 28 px */
-  --titulo-pagina-peso: 700;
+  --titulo-pagina-tam: 2rem;      /* 32 px */
+  --titulo-pagina-peso: 600;
   --subtitulo-pagina-tam: 0.875rem; /* 14 px */
 }
-.titulo-pagina { font-family: var(--font-head); font-size: var(--titulo-pagina-tam); font-weight: var(--titulo-pagina-peso); line-height: 1.2; letter-spacing: -0.01em; color: var(--neu-ink); }
+.titulo-pagina { font-family: var(--font-titulo); font-size: var(--titulo-pagina-tam); font-weight: var(--titulo-pagina-peso); line-height: 1.15; letter-spacing: -0.02em; color: var(--neu-ink); }
 /* Con la barra superior (teléfono y tablet vertical) el título de la sección ya está arriba: el de la página queda
    solo para lectores de pantalla, para no repetirlo. */
 @media (max-width: 1099px) {
@@ -79,7 +99,7 @@
 }
 .subtitulo-pagina { font-size: var(--subtitulo-pagina-tam); line-height: 1.45; color: var(--neu-ink2); }
 
-html, body, #root { background: var(--neu-bg); color: var(--neu-ink); }
+html, body, #root { background: var(--neu-bg) var(--grano); color: var(--neu-ink); }
 /* Pantallas bajas (iPad en horizontal, computadores chicos): el menú lateral se compacta para que quepa sin desplazarse.
    Si aun así no cabe, solo se desplaza la lista de secciones y el pie (Códigos, Configuración, cuenta) queda a la vista. */
 @media (max-height: 880px) {
@@ -93,7 +113,7 @@ html, body, #root { background: var(--neu-bg); color: var(--neu-ink); }
 }
 
 /* Todas las secciones comparten el mismo fondo de página (antes Hoy tenía uno más claro que el resto) */
-main[data-vista] > .h-full { background-color: var(--neu-bg); }
+main[data-vista] > .h-full { background-color: var(--neu-bg); background-image: var(--grano); }
 body { font-family: var(--font-sans); }
 
 /* Títulos, botones, pestañas y negritas usan la misma sans de la interfaz (antes Sora: sumaba una 3.ª familia a cada pantalla) */

@@ -169,7 +169,10 @@ function MisRamos({
     <section aria-labelledby="titulo-mis-ramos">
       <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-2 mb-3">
         <div className="flex items-baseline gap-3 flex-wrap">
-          <h2 id="titulo-mis-ramos" className={`text-sm font-semibold ${modoOscuro ? 'text-zinc-300' : 'text-zinc-700'}`}>Mis asignaturas</h2>
+          <h2 id="titulo-mis-ramos" className={`text-sm font-semibold flex items-center gap-1.5 ${modoOscuro ? 'text-zinc-300' : 'text-zinc-700'}`}>
+            <i className="ti ti-school text-base" aria-hidden="true" />
+            Tus asignaturas
+          </h2>
           {general !== null && (
             <span className={`text-xs ${suave}`}>
               Promedio general <strong className={modoOscuro ? 'text-white' : 'text-zinc-900'}>{formatoNota(general)}</strong>
@@ -278,7 +281,7 @@ export function ModulosView() {
         <div className="flex flex-wrap items-start gap-3">
           <div className="basis-full sm:basis-0 flex-1 min-w-0">
             <h1 className="titulo-pagina">Mis asignaturas</h1>
-            <p className="text-sm mt-1" style={{ color: 'var(--neu-ink2)' }}>Tus asignaturas del semestre, lo que viene y las áreas del derecho para explorar</p>
+            <p className="text-sm mt-1" style={{ color: 'var(--neu-ink2)' }}>Las asignaturas que cursas este semestre y sus evaluaciones. Más abajo, las áreas del derecho: un catálogo general para explorar, aparte de tu malla.</p>
           </div>
           <button
             onClick={() => setRespaldoAbierto(true)}
@@ -311,9 +314,10 @@ export function ModulosView() {
               className="sin-neu w-full min-h-[44px] flex items-center gap-3 text-left mb-2 rounded-xl"
             >
               <i className={`ti ti-chevron-right transition-transform ${catalogoVisible ? 'rotate-90' : ''}`} style={{ color: 'var(--neu-ink2)' }} aria-hidden="true" />
+              <i className="ti ti-world text-base" style={{ color: 'var(--neu-ink2)' }} aria-hidden="true" />
               <span className={`text-sm font-semibold ${modoOscuro ? 'text-zinc-200' : 'text-zinc-800'}`}>Áreas del derecho</span>
               <span className={`text-xs ${modoOscuro ? 'text-zinc-500' : 'text-zinc-500'}`}>
-                {catalogoVisible ? 'Ocultar' : `Ver las ${modulosOrdenados.length} áreas, separadas de tus asignaturas`}
+                {catalogoVisible ? 'Ocultar el catálogo' : `Catálogo general: ${modulosOrdenados.length} áreas con su código, no son asignaturas tuyas`}
               </span>
             </button>
             {catalogoVisible && (

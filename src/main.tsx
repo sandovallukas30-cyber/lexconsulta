@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/plus-jakarta-sans'
+// Literata: títulos con serifa (identidad jurídica). También es una de las letras de lectura.
+import '@fontsource-variable/literata'
 // íconos Tabler recortados a los que usa la app (24 KB en vez de 495): scripts/subset_iconos.mjs
 import './assets/iconos/tabler-subset.css'
 import './index.css'

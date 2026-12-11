@@ -6,6 +6,7 @@ import { confirmar } from '../../services/confirmar'
 import { generarRosco, esRespuestaCorrecta } from '../../services/pasapalabra'
 import { generarPalabraAhorcado, ERRORES_MAXIMOS } from '../../services/ahorcado'
 import { useDestello } from '../../hooks/useDestello'
+import { celebrar } from '../../services/celebrar'
 import { RepasoColecciones } from '../ui/RepasoColecciones'
 import { SimulacroPractica } from '../ui/SimulacroPractica'
 import { MazoRepaso } from '../ui/MazoRepaso'
@@ -524,6 +525,11 @@ function SeleccionArea({
           >
             <i className="ti ti-alert-triangle mr-1" />
             {error}
+            {/* sin IA (cupo del día agotado o servicio caído) el resto de Práctica sigue: el Quiz y las Tarjetas no la usan */}
+            <p className="mt-1.5">
+              Este juego usa IA para armar las palabras. El Quiz Jurídico funciona sin ella.{' '}
+              <button onClick={onVolverAlMenu} className="underline font-semibold">Volver a Práctica</button>
+            </p>
           </div>
         )}
       </div>
@@ -1275,6 +1281,11 @@ function SeleccionAreaAhorcado({
           >
             <i className="ti ti-alert-triangle mr-1" />
             {error}
+            {/* sin IA (cupo del día agotado o servicio caído) el resto de Práctica sigue: el Quiz y las Tarjetas no la usan */}
+            <p className="mt-1.5">
+              Este juego usa IA para armar las palabras. El Quiz Jurídico funciona sin ella.{' '}
+              <button onClick={onVolverAlMenu} className="underline font-semibold">Volver a Práctica</button>
+            </p>
           </div>
         )}
       </div>
@@ -1815,7 +1826,12 @@ function PantallaJuegoQuiz({
           return (
             <button
               key={idx}
-              onClick={() => !mostrarResultado && flujo.responder(idx)}
+              onClick={(e) => {
+                if (mostrarResultado) return
+                // momento de logro (punto 16): un acierto se celebra donde se hizo clic
+                if (idx === pregunta.respuestaCorrecta) celebrar(e.currentTarget)
+                flujo.responder(idx)
+              }}
               disabled={mostrarResultado}
               className={estilosBase}
             >
@@ -1857,7 +1873,10 @@ function PantallaJuegoQuiz({
       {flujo.mostrarResultado && (
         <div className="space-y-4">
           {flujo.respuestaSeleccionada === pregunta.respuestaCorrecta ? (
-            <div
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 4 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
               className={`p-4 rounded-lg border-l-4 ${
                 modoOscuro
                   ? 'bg-green-950/30 border-green-700 text-green-200'
@@ -1865,10 +1884,16 @@ function PantallaJuegoQuiz({
               }`}
             >
               <p className="font-semibold flex items-center gap-2">
-                <i className="ti ti-check text-lg" />
+                <motion.i
+                  className="ti ti-check text-lg inline-block"
+                  initial={{ scale: 0, rotate: -30 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 18, delay: 0.05 }}
+                />
                 ¡Correcto!
+                {flujo.racha >= 3 && <span className="text-sm font-medium opacity-80">· {flujo.racha} seguidas</span>}
               </p>
-            </div>
+            </motion.div>
           ) : (
             <div
               className={`p-4 rounded-lg border-l-4 ${

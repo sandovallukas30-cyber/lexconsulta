@@ -10,6 +10,8 @@
 // detalles.
 
 export type TemaColorId = 'lex' | 'azul' | 'esmeralda' | 'indigo' | 'borgona' | 'violeta' | 'ambar' | 'pizarra'
+// 'lex' se llamaba «Prima Lex» (índigo suave). Desde el rediseño de diciembre de 2026 es «Tinta»: negro sobre papel.
+// Quien prefiera el índigo de antes lo tiene en «Índigo».
 
 export interface PaletaAcento {
   50: string
@@ -37,21 +39,22 @@ export interface TemaColor {
 export const TEMAS: TemaColor[] = [
   {
     id: 'lex',
-    nombre: 'Prima Lex',
-    descripcion: 'Índigo suave — el de la identidad de Prima Lex',
+    nombre: 'Tinta',
+    descripcion: 'Negro sobre papel — la identidad de Prima Lex',
     paleta: {
-      50: '#eeeefd',
-      100: '#e4e4fc',
-      200: '#cfd0f9',
-      300: '#b0b2f4',
-      400: '#8689ff',
-      500: '#6b6eee',
-      600: '#5457e0',
-      700: '#4346c4',
-      800: '#36389c',
-      900: '#2b2e58',
-      950: '#1d1f3d',
-      base: '#5457e0',
+      50: '#f4f2ee',
+      100: '#e9e6df',
+      200: '#d8d3c9',
+      300: '#bdb6a8',
+      // 400: en oscuro es el fondo de los botones principales y el color del texto de acento (claro sobre negro)
+      400: '#ece7dd',
+      500: '#6f695e',
+      600: '#3a3732',
+      700: '#24221f',
+      800: '#1b1a17',
+      900: '#141311',
+      950: '#0d0c0b',
+      base: '#1c1b19',
     },
   },
   {
@@ -210,5 +213,6 @@ export function aplicarTema(id: TemaColorId): void {
   root.style.setProperty('--accent-900', tema.paleta[900])
   root.style.setProperty('--accent-950', tema.paleta[950])
   root.style.setProperty('--accent-base', tema.paleta.base)
-  root.setAttribute('data-tema', id)
+  // data-color y no data-tema: data-tema es claro u oscuro (App.tsx), y pisarlo apagaba los tokens del modo oscuro
+  root.setAttribute('data-color', id)
 }

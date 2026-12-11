@@ -4,7 +4,7 @@ import { useAjustes, prefiereMenosMovimiento } from '../store/useAjustes'
  *  (de los efectos de Orbis). Respeta los ajustes y «reducir movimiento».
  *  Se dibuja en <body>, no bloquea clics y se elimina solo. */
 
-const COLORES = ['#5457e0', '#ff7a59', '#1f9d61', '#d98a1a', '#e4504f', '#8689ff']
+const COLORES = ['#1c1b19', '#3f7d58', '#3d5f99', '#a0652a', '#8a4a7a', '#c9a96a']
 const MAX_VIVAS = 120
 let vivas = 0
 

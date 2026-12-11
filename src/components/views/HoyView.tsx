@@ -4,6 +4,9 @@ import { useStore } from '../../store/useStore'
 import { LoQueSigue } from '../hoy/LoQueSigue'
 import { Solemnes } from '../hoy/Solemnes'
 import { CompartirSemana } from '../hoy/CompartirSemana'
+import { PrimerosPasos, AvisoEjemplos } from '../hoy/PrimerosPasos'
+import { TuAvance } from '../hoy/TuAvance'
+import { useCuenta } from '../../store/useCuenta'
 import { AnilloProgreso } from '../ui/AnilloProgreso'
 import { SelectorRamo } from '../ui/SelectorRamo'
 import { useEnfoque, msMostrados } from '../../store/useEnfoque'
@@ -11,13 +14,22 @@ import { useAhora } from '../../hooks/useMotorEnfoque'
 import { horasMin, minutosEnFecha, mmss, type Tecnica } from '../../services/enfoque'
 import { calcularRachaEstudio, contarTarjetasVencidas } from '../../services/actividadEstudio'
 import { claseEnCurso } from '../../services/loQueSigue'
-import { filtrarTareas, hoyISO, nombreRamo, sumarDiasISO, ETIQUETA_PRIORIDAD } from '../../services/tareasPlan'
+import { colorRamo, filtrarTareas, hoyISO, nombreRamo, sumarDiasISO, ETIQUETA_PRIORIDAD } from '../../services/tareasPlan'
 import { fechaLarga as fechaLargaISO } from '../../services/calendario'
 import { etiquetaSemana, resumenSemana } from '../../services/miSemana'
 
 function saludo(): string {
   const h = new Date().getHours()
   return h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches'
+}
+
+/** Nombre de pila para el saludo: solo si la cuenta trae un nombre real (no el usuario del correo). */
+function nombreDePila(perfil: { nombre: string; email: string } | null): string | null {
+  if (!perfil) return null
+  const nombre = perfil.nombre.trim()
+  if (!nombre || nombre === 'Tu cuenta' || nombre === perfil.email.split('@')[0]) return null
+  const primero = nombre.split(/\s+/)[0]
+  return primero.length > 1 ? primero : null
 }
 
 function fechaLarga(): string {
@@ -39,7 +51,7 @@ function Tarjeta({
   return (
     <section className={`neu-raised p-5 sm:p-6 ${className}`}>
       <div className="flex items-baseline gap-3 mb-3">
-        <h2 className="text-[18px] font-bold flex-1" style={{ color: 'var(--neu-ink)', fontFamily: 'var(--font-head)' }}>{titulo}</h2>
+        <h2 className="titulo-serif text-[21px] leading-tight flex-1" style={{ color: 'var(--neu-ink)' }}>{titulo}</h2>
         {derecha}
       </div>
       {children}
@@ -54,6 +66,7 @@ type ItemDia =
 
 export function HoyView() {
   const modoOscuro = useStore((s) => s.modoOscuro)
+  const nombre = useCuenta((c) => nombreDePila(c.perfil))
   const tareas = useStore((s) => s.tareasPlan)
   const ramos = useStore((s) => s.ramos)
   const academico = useStore((s) => s.academicoModulos)
@@ -145,37 +158,22 @@ export function HoyView() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-4">
-        <header className="min-w-0">
-          <p className="text-sm" style={{ color: suave }}>{fechaLarga()}</p>
-          <h1 className="titulo-pagina titulo-visible">{saludo()}</h1>
+        <header className="min-w-0 pt-1">
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em]" style={{ color: 'var(--neu-ink3)' }}>{fechaLarga()}</p>
+          <h1 className="titulo-pagina titulo-visible !text-[2.25rem] sm:!text-[2.75rem] mt-1">
+            {saludo()}
+            {nombre ? `, ${nombre}` : ''}
+          </h1>
         </header>
 
         <LoQueSigue />
 
-        {sinNada && (
-          <section className="neu-raised p-5" aria-label="Primeros pasos">
-            <h2 className="text-base font-bold mb-1" style={{ color: 'var(--neu-ink)' }}>Empieza en tres pasos</h2>
-            <p className="text-sm mb-4" style={{ color: suave }}>Con esto, Hoy te muestra tus clases, evaluaciones y repaso.</p>
-            <ol className="space-y-2">
-              {[
-                { n: 1, texto: 'Crea tu primera asignatura', accion: () => useStore.getState().pedirNuevoRamo(), primario: true },
-                { n: 2, texto: 'Carga una evaluación y su fecha', accion: () => useStore.getState().setVistaActiva('modulos'), primario: false },
-                { n: 3, texto: 'Haz tu primer bloque de enfoque', accion: () => useStore.getState().setVistaActiva('enfoque'), primario: false },
-              ].map((paso) => (
-                <li key={paso.n} className="flex items-center gap-3">
-                  <span className="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0" style={{ background: 'var(--neu-bg3)', color: 'var(--neu-ink)' }} aria-hidden="true">{paso.n}</span>
-                  <button onClick={paso.accion} className={`boton ${paso.primario ? 'boton-primario' : 'boton-suave'} flex-1 justify-start`}>
-                    {paso.texto}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
+        {sinNada && <PrimerosPasos />}
+        <AvisoEjemplos />
 
-        <section className="neu-raised p-3 sm:p-4" aria-label="Mi semana">
+        <section className="px-1" aria-label="Mi semana">
           <div className="flex items-center gap-2 px-1 mb-2">
-            <h2 className="text-[15px] font-bold flex-1 min-w-0" style={{ color: 'var(--neu-ink)', fontFamily: 'var(--font-head)' }}>
+            <h2 className="text-[15px] font-bold flex-1 min-w-0" style={{ color: 'var(--neu-ink)' }}>
               Mi semana <span className="font-medium text-[13px]" style={{ color: suave }}>· {etiquetaSemana(diaSel, hoy)}</span>
             </h2>
             {!esHoy && (
@@ -202,18 +200,19 @@ export function HoyView() {
                 <li key={d.fecha}>
                   <button
                     onClick={() => setDiaSel(d.fecha)}
-                    className="w-full text-center sm:text-left rounded-xl px-0.5 sm:px-2.5 py-2 transition-colors hover:bg-[var(--neu-bg3)]"
+                    className={`w-full text-center sm:text-left rounded-2xl px-0.5 sm:px-2.5 py-2 transition-colors ${elegido ? '' : 'hover:bg-[var(--neu-bg3)]'}`}
                     style={{
-                      background: elegido ? 'color-mix(in srgb, var(--accent-base) 14%, transparent)' : undefined,
-                      boxShadow: elegido ? 'inset 0 0 0 2px var(--accent-base)' : undefined,
+                      background: elegido ? 'var(--neu-card)' : undefined,
+                      boxShadow: elegido ? 'var(--neu-elevada)' : undefined,
                     }}
                     aria-pressed={elegido}
                     aria-current={esDiaHoy ? 'date' : undefined}
                     aria-label={`${fechaLargaISO(d.fecha)}${resumen ? `: ${resumen}` : ''}`}
                   >
-                    <span className="block text-[13px] font-bold tracking-wide" style={{ color: esDiaHoy || elegido ? 'var(--accent-texto)' : 'var(--neu-ink3)' }}>
-                      <span className="block sm:inline text-[11px] sm:text-[13px]">{nombreDia(d.fecha)}</span> <span className="text-[17px]" style={{ color: esDiaHoy || elegido ? 'var(--accent-texto)' : 'var(--neu-ink)' }}>{Number(d.fecha.slice(8))}</span>
-                      {esDiaHoy && <span className="inline-block w-1.5 h-1.5 rounded-full ml-1.5 align-middle" style={{ background: 'var(--accent-base)' }} aria-hidden="true" />}
+                    <span className="block text-[13px] font-bold tracking-wide" style={{ color: 'var(--neu-ink3)' }}>
+                      <span className="block sm:inline text-[11px] sm:text-[12px] tracking-[0.08em]">{nombreDia(d.fecha)}</span>{' '}
+                      <span className="titulo-serif text-[20px]" style={{ color: 'var(--neu-ink)' }}>{Number(d.fecha.slice(8))}</span>
+                      {esDiaHoy && <span className="inline-block w-1.5 h-1.5 rounded-full ml-1.5 align-middle" style={{ background: 'var(--neu-ink)' }} aria-hidden="true" />}
                     </span>
                     {/* celular: 7 días en una fila; en vez del texto, un punto (rojo = evaluación) */}
                     <span className="sm:hidden flex justify-center gap-0.5 h-2 mt-0.5" aria-hidden="true">
@@ -259,11 +258,13 @@ export function HoyView() {
                   const esEval = it.tipo === 'evaluacion'
                   const actual = esClase && enCurso?.claseId === it.id
                   const ultimo = i === lineaDeTiempo.length - 1
+                  // un color por asignatura: el punto de la línea de tiempo es el de su asignatura
+                  const colorItem = it.tipo === 'tarea' ? (it.ramoId ? colorRamo(it.ramoId, ramos) : 'var(--neu-ink3)') : colorRamo(it.moduloId, ramos)
                   return (
                     <li key={`${it.tipo}-${it.id}`} className="grid grid-cols-[3rem_1.25rem_minmax(0,1fr)] sm:grid-cols-[3.25rem_1.25rem_minmax(0,1fr)_auto] gap-x-3 items-start">
                       <span
                         className={`pt-3.5 text-[13px] tabular-nums ${esClase ? 'font-semibold' : 'font-bold uppercase tracking-wide text-[11px]'}`}
-                        style={{ color: actual ? 'var(--accent-texto)' : esEval ? 'var(--neu-danger)' : 'var(--neu-ink3)' }}
+                        style={{ color: actual ? 'var(--neu-ink)' : esEval ? 'var(--neu-danger)' : 'var(--neu-ink3)' }}
                       >
                         {esClase ? it.hora ?? '—' : esEval ? 'Eval.' : 'Tarea'}
                       </span>
@@ -271,7 +272,7 @@ export function HoyView() {
                         {!ultimo && <span className="absolute top-8 bottom-0 w-px" style={{ background: 'var(--neu-line)' }} />}
                         <span
                           className="mt-4 w-3.5 h-3.5 rounded-full border-2 bg-[var(--neu-card)]"
-                          style={{ borderColor: actual ? 'var(--accent-base)' : esEval ? 'var(--neu-danger)' : 'var(--neu-ink3)', background: actual ? 'var(--accent-base)' : undefined }}
+                          style={{ borderColor: esEval ? 'var(--neu-danger)' : colorItem, background: actual || esClase ? colorItem : undefined }}
                         />
                       </span>
                       {esEval ? (
@@ -293,7 +294,7 @@ export function HoyView() {
                           <span className="block text-[15px] font-bold sm:truncate" style={{ color: 'var(--neu-ink)' }}>{it.titulo}</span>
                           <span className="flex items-center gap-2 flex-wrap text-[13px]" style={{ color: suave }}>
                             {it.ramoId && (
-                              <span className="px-2 py-0.5 rounded-md text-[12px] font-bold" style={{ background: 'color-mix(in srgb, var(--accent-base) 12%, transparent)', color: 'var(--accent-texto)' }}>
+                              <span className="px-2 py-0.5 rounded-md text-[12px] font-bold" style={{ background: `color-mix(in srgb, ${colorRamo(it.ramoId, ramos)} 14%, transparent)`, color: 'var(--neu-ink)' }}>
                                 {nombreRamo(it.ramoId, ramos)}
                               </span>
                             )}
@@ -311,8 +312,8 @@ export function HoyView() {
                           </button>
                         ) : esClase ? (
                           futuro ? null : actual ? (
-                            <span className="text-[13px] font-bold px-3 py-1.5 rounded-full" style={{ background: 'color-mix(in srgb, var(--accent-base) 14%, transparent)', color: 'var(--accent-texto)' }}>
-                              En curso
+                            <span className="text-[13px] font-bold px-3 py-1.5 rounded-full" style={{ background: 'var(--neu-ink)', color: 'var(--neu-card)' }}>
+                              Ahora
                             </span>
                           ) : (
                             <span className="flex gap-1.5" role="group" aria-label={`Asistencia a ${it.tema || nombreRamo(it.moduloId, ramos) || 'la clase'}`}>
@@ -362,7 +363,7 @@ export function HoyView() {
           <div className="space-y-4 min-w-0 lg:row-span-2">
             {!sinNada && (
               <Tarjeta
-                titulo="Evaluaciones"
+                titulo="Próximas evaluaciones"
                 derecha={
                   <button onClick={() => setVistaActiva('modulos')} className="text-[13px] font-semibold hover:underline" style={{ color: 'var(--accent-texto)' }}>
                     Mis asignaturas
@@ -380,7 +381,7 @@ export function HoyView() {
                 </AnilloProgreso>
                 <div className="min-w-0">
                   <p className="text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--neu-ink3)' }}>Enfoque de hoy</p>
-                  <p className="text-[22px] font-extrabold leading-tight" style={{ color: 'var(--neu-ink)' }}>
+                  <p className="titulo-serif text-[26px] leading-tight" style={{ color: 'var(--neu-ink)' }}>
                     {horasMin(minFoco)} <span className="text-[13px] font-medium" style={{ color: suave }}>de {horasMin(metaFoco)}</span>
                   </p>
                 </div>
@@ -415,17 +416,17 @@ export function HoyView() {
           </div>
           {/* en pantallas grandes va bajo «Tu día» (la columna derecha ocupa las dos filas): antes quedaba un hueco ahí */}
           {!sinNada && (
-            <Tarjeta titulo="Repaso y constancia" className="lg:col-start-1">
+            <Tarjeta titulo="Tu avance" className="lg:col-start-1">
               <div className="grid grid-cols-2 gap-3 max-w-md">
                 <button onClick={() => setVistaActiva('colecciones')} className="p-3 rounded-control text-left" style={{ background: 'var(--neu-bg)' }}>
-                  <div className="text-2xl font-bold" style={{ color: 'var(--neu-ink)' }}>{tarjetas}</div>
+                  <div className="titulo-serif text-[28px] leading-tight" style={{ color: 'var(--neu-ink)' }}>{tarjetas}</div>
                   <div className="text-xs" style={{ color: suave }}>{tarjetas === 1 ? 'tarjeta por repasar' : 'tarjetas por repasar'}</div>
                 </button>
                 <div className="p-3 rounded-control" style={{ background: 'var(--neu-bg)' }}>
                   {/* Sin racha no se muestra un «0» que se lea como fracaso: se invita a empezar, sin culpa */}
                   {racha > 0 ? (
                     <>
-                      <div className="text-2xl font-bold" style={{ color: 'var(--neu-ink)' }}>{racha}</div>
+                      <div className="titulo-serif text-[28px] leading-tight" style={{ color: 'var(--neu-ink)' }}>{racha}</div>
                       <div className="text-xs" style={{ color: suave }}>{racha === 1 ? 'día seguido' : 'días seguidos'}</div>
                     </>
                   ) : (
@@ -437,6 +438,9 @@ export function HoyView() {
                 </div>
               </div>
               <p className="text-xs mt-3" style={{ color: suave }}>Cuenta estudiar con apuntes, tarjetas o Práctica, o terminar una tarea.</p>
+              <div className="mt-5 pt-5 border-t" style={{ borderColor: 'var(--neu-line)' }}>
+                <TuAvance />
+              </div>
               <CompartirSemana />
             </Tarjeta>
           )}
