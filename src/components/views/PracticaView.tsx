@@ -1675,7 +1675,7 @@ function SelectorCodigoQuiz({
               />
             </div>
             <p className={`text-xs leading-relaxed mt-2 ${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              Pregunta preguntas sobre este código legal
+              Responde preguntas sobre este código
             </p>
           </motion.button>
         ))}

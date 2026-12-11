@@ -313,7 +313,7 @@ export function ModulosView() {
               <i className={`ti ti-chevron-right transition-transform ${catalogoVisible ? 'rotate-90' : ''}`} style={{ color: 'var(--neu-ink2)' }} aria-hidden="true" />
               <span className={`text-sm font-semibold ${modoOscuro ? 'text-zinc-200' : 'text-zinc-800'}`}>Áreas del derecho</span>
               <span className={`text-xs ${modoOscuro ? 'text-zinc-500' : 'text-zinc-500'}`}>
-                {catalogoVisible ? 'Ocultar' : `Ver las ${modulosOrdenados.length} áreas con sus códigos y temas`}
+                {catalogoVisible ? 'Ocultar' : `Ver las ${modulosOrdenados.length} áreas, separadas de tus asignaturas`}
               </span>
             </button>
             {catalogoVisible && (

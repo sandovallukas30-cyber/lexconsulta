@@ -1079,7 +1079,7 @@ export const MAPAS_MENTALES_PLANTILLA: MapaMentalPlantilla[] = [
   {
     id: 'plantilla-atribuciones-presidente-completo',
     titulo: 'Atribuciones del Presidente — Completo',
-    descripcion: 'Las 4 categorías reales del curso (gubernativas, administrativas, nomogenéticas, control), con el desarrollo completo de las gubernativas.',
+    descripcion: 'Las atribuciones del Presidente en 4 categorías (gubernativas, administrativas, nomogenéticas y de control), con el desarrollo completo de las gubernativas.',
     nodos: [
       { id: 'raiz', texto: 'Atribuciones del Presidente', forma: 'ovalo', tamanoTexto: 'titulo' },
 
@@ -1361,7 +1361,7 @@ export const MAPAS_MENTALES_PLANTILLA: MapaMentalPlantilla[] = [
     // y calcularLayoutRadial en MapasMentalesView.tsx): con 5 ramas de
     // tamaño parejo, quedan repartidas alrededor del título como un mapa
     // mental dibujado a mano, en vez de una columna larga.
-    descripcion: 'Panorama del curso en 5 bloques repartidos alrededor del título — lo fundamental de cada bloque, con referencias directas a los ppts, para repasar de un vistazo antes de entrar al detalle de cada plantilla del curso.',
+    descripcion: 'Panorama de la materia en 5 bloques repartidos alrededor del título, con lo fundamental de cada uno, para repasar de un vistazo antes de entrar al detalle de cada tema.',
     layoutInicial: 'radial',
     nodos: [
       { id: 'dco-raiz', texto: 'Derecho Constitucional\nOrgánico', forma: 'ovalo', tamanoTexto: 'titulo' },

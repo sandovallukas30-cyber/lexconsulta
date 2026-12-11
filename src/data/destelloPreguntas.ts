@@ -1,428 +1,433 @@
 import type { PreguntaDestello } from '../types'
 
+// Banco del quiz. Cada pregunta sale del texto de un artículo que está en
+// src/data (fuente BCN) y la explicación cita ese texto entre « ». El test
+// destelloPreguntas.test.ts comprueba que cada cita exista en el artículo
+// indicado: si agregas una pregunta, cita textual y con el código correcto.
 export const PREGUNTAS_DESTELLO: PreguntaDestello[] = [
   // ============ CONSTITUCIÓN POLÍTICA (con) ============
   {
-    id: 'con-art19-1',
-    articulo: 'Art. 19 CPR',
-    pregunta: '¿Qué derecho se menciona en el artículo 19 número 1 de la Constitución?',
-    descripcionBreve: 'Garantías constitucionales fundamentales',
+    id: 'con-art1-libres-iguales',
+    articulo: 'Art. 1 CPR',
+    pregunta: 'Según el inciso primero del artículo 1 de la Constitución, ¿cómo nacen las personas?',
+    descripcionBreve: 'Bases de la institucionalidad',
     opciones: [
-      'Derecho a la vida y a la integridad física y psíquica',
-      'Derecho a la educación y a la cultura',
-      'Derecho a la seguridad social',
-      'Derecho al trabajo y a la libre elección de profesión',
+      'Libres e iguales en dignidad y derechos',
+      'Iguales ante la ley, pero no en dignidad',
+      'Con los derechos que les reconozca la ley',
+      'Libres, pero sujetas a la soberanía del Estado',
     ],
     respuestaCorrecta: 0,
     codigo: 'con',
     dificultad: 'facil',
-    explicacion:
-      'El artículo 19 nº 1 establece que la Constitución asegura a todas las personas el derecho a la vida y a la integridad física y psíquica. Es el derecho fundamental más básico.',
+    explicacion: 'El artículo 1 parte así: «Las personas nacen libres e iguales en dignidad y derechos.»',
   },
-
   {
-    id: 'con-art19-2',
-    articulo: 'Art. 19 nº 2 CPR',
-    pregunta: '¿Cuál es el contenido del artículo 19 número 2 sobre nacionalidad?',
-    descripcionBreve: 'Nacionalidad y derechos políticos',
+    id: 'con-art20-proteccion',
+    articulo: 'Art. 20 CPR',
+    pregunta: '¿Ante qué tribunal se presenta la acción (recurso) de protección del artículo 20?',
+    descripcionBreve: 'Acción de protección',
     opciones: [
-      'Son chilenos los que viven en territorio nacional',
-      'Son chilenos los que han obtenido naturalización legal',
-      'Solo son chilenos los nacidos en Chile',
-      'La nacionalidad es un derecho irrenunciable',
-    ],
-    respuestaCorrecta: 1,
-    codigo: 'con',
-    dificultad: 'normal',
-    explicacion:
-      'El artículo 19 nº 2 contempla que son chilenos quienes cumplen con los requisitos establecidos en la ley, incluyendo la naturalización.',
-  },
-
-  {
-    id: 'con-art19-9',
-    articulo: 'Art. 19 nº 9 CPR',
-    pregunta:
-      '¿Qué garantiza el artículo 19 número 9 de la Constitución sobre la propiedad?',
-    descripcionBreve: 'Derecho de propiedad y función social',
-    opciones: [
-      'Derecho absoluto sin limitaciones',
-      'El derecho de propiedad sin función social',
-      'El derecho de propiedad con obligaciones que impone su naturaleza',
-      'Que la propiedad es colectiva en zonas urbanas',
+      'La Corte Suprema',
+      'El Tribunal Constitucional',
+      'La Corte de Apelaciones respectiva',
+      'El juzgado de letras del domicilio del afectado',
     ],
     respuestaCorrecta: 2,
     codigo: 'con',
     dificultad: 'normal',
     explicacion:
-      'La Constitución asegura el derecho de propiedad, pero este derecho tiene una función social. No es un derecho absoluto, sino limitado por obligaciones inherentes.',
+      'El afectado «podrá ocurrir por sí o por cualquiera a su nombre, a la Corte de Apelaciones respectiva». La protección no ampara todos los derechos del artículo 19, sino los números que el artículo 20 enumera.',
   },
-
   {
-    id: 'con-art20',
-    articulo: 'Art. 20 CPR',
-    pregunta: '¿Qué acción tutela los derechos fundamentales cuando son infringidos?',
-    descripcionBreve: 'Recurso de amparo y protección',
+    id: 'con-art21-amparo',
+    articulo: 'Art. 21 CPR',
+    pregunta: '¿Qué situación protege la acción de amparo del artículo 21?',
+    descripcionBreve: 'Acción de amparo',
     opciones: [
-      'Solo apelación ante tribunal superior',
-      'Acción de protección o recurso de amparo',
-      'Demanda ordinaria civil',
-      'Denuncia ante la policía',
+      'La privación de la propiedad sin indemnización',
+      'La de quien está arrestado, detenido o preso con infracción de la Constitución o las leyes',
+      'Cualquier acto arbitrario de la administración',
+      'La negativa a entregar información pública',
     ],
     respuestaCorrecta: 1,
     codigo: 'con',
-    dificultad: 'facil',
+    dificultad: 'normal',
     explicacion:
-      'El artículo 20 de la CPR establece dos acciones: la de protección (Art. 20 inciso primero) y el amparo (Art. 21) para resguardar derechos fundamentales.',
+      'Procede para «Todo individuo que se hallare arrestado, detenido o preso con infracción de lo dispuesto en la Constitución o en las leyes». No se confunde con la protección del artículo 20.',
   },
 
   // ============ CÓDIGO CIVIL (civ) ============
   {
-    id: 'civ-art1',
-    articulo: 'Art. 1 CC',
-    pregunta: '¿A quién se entiende por persona según el Código Civil?',
-    descripcionBreve: 'Concepto de persona natural',
+    id: 'civ-art8-ignorancia',
+    articulo: 'Art. 8 CC',
+    pregunta: '¿Desde cuándo nadie puede alegar ignorancia de la ley, según el artículo 8 del Código Civil?',
+    descripcionBreve: 'Presunción de conocimiento de la ley',
     opciones: [
-      'Solo a quienes tienen capacidad contractual',
-      'A los seres humanos desde el nacimiento',
-      'Solo a mayores de edad',
-      'A quienes tienen derechos políticos',
+      'Desde que se aprueba en el Congreso',
+      'Desde que se promulga',
+      'Desde que ha entrado en vigencia',
+      'Seis meses después de publicada',
+    ],
+    respuestaCorrecta: 2,
+    codigo: 'civ',
+    dificultad: 'facil',
+    explicacion: '«Nadie podrá alegar ignorancia de la ley después que ésta haya entrado en vigencia.»',
+  },
+  {
+    id: 'civ-art74-existencia',
+    articulo: 'Art. 74 CC',
+    pregunta: '¿Cuándo principia la existencia legal de toda persona?',
+    descripcionBreve: 'Existencia legal',
+    opciones: [
+      'En la concepción',
+      'Al nacer, esto es, al separarse completamente de su madre',
+      'Al inscribirse en el Registro Civil',
+      'Veinticuatro horas después del parto',
     ],
     respuestaCorrecta: 1,
     codigo: 'civ',
     dificultad: 'facil',
     explicacion:
-      'El artículo 1 CC establece que "La ley considera personas a todos los individuos de la especie humana", desde su nacimiento.',
+      '«La existencia legal de toda persona principia al nacer, esto es, al separarse completamente de su madre.»',
   },
-
   {
-    id: 'civ-art1446',
-    articulo: 'Art. 1446 CC',
-    pregunta: '¿Cuándo es requisito esencial la capacidad en un contrato?',
-    descripcionBreve: 'Requisitos de validez del contrato',
+    id: 'civ-art1445-requisitos',
+    articulo: 'Art. 1445 CC',
+    pregunta: '¿Cuál de estos NO es uno de los requisitos que exige el artículo 1445 para que una persona se obligue?',
+    descripcionBreve: 'Requisitos del acto jurídico',
     opciones: [
-      'Solo en contratos de gran cuantía',
-      'En todos los contratos, sin excepción',
-      'Solo en contratos inmobiliarios',
-      'No es un requisito esencial',
+      'Que sea legalmente capaz',
+      'Que recaiga sobre un objeto lícito',
+      'Que tenga una causa lícita',
+      'Que conste por escrito',
     ],
+    respuestaCorrecta: 3,
+    codigo: 'civ',
+    dificultad: 'normal',
+    explicacion:
+      'El artículo 1445 exige capacidad, consentimiento sin vicio, objeto lícito y causa lícita. Sobre la capacidad agrega: «La capacidad legal de una persona consiste en poderse obligar por sí misma, y sin el ministerio o la autorización de otra.»',
+  },
+  {
+    id: 'civ-art2515-prescripcion',
+    articulo: 'Art. 2515 CC',
+    pregunta: '¿En qué plazo prescriben en general las acciones ordinarias?',
+    descripcionBreve: 'Prescripción extintiva',
+    opciones: ['Tres años', 'Cinco años', 'Diez años', 'Quince años'],
     respuestaCorrecta: 1,
     codigo: 'civ',
     dificultad: 'normal',
     explicacion:
-      'La capacidad es un requisito esencial para la validez de todo contrato. Sin capacidad, el contrato es nulo.',
-  },
-
-  {
-    id: 'civ-art2506',
-    articulo: 'Art. 2506 CC',
-    pregunta: '¿Cuál es el plazo de prescripción ordinaria para deudas?',
-    descripcionBreve: 'Prescripción de acciones ordinarias',
-    opciones: ['3 años', '5 años', '10 años', '15 años'],
-    respuestaCorrecta: 2,
-    codigo: 'civ',
-    dificultad: 'normal',
-    explicacion:
-      'El artículo 2506 CC establece que el plazo ordinario de prescripción para la mayoría de las acciones es de 10 años.',
-  },
-
-  {
-    id: 'civ-art1667',
-    articulo: 'Art. 1667 CC',
-    pregunta: '¿Qué establece el Código Civil sobre la forma de los contratos?',
-    descripcionBreve: 'Libertad de forma de los contratos',
-    opciones: [
-      'Los contratos deben ser siempre por escrito',
-      'Los contratos deben ser autenticados',
-      'Los contratos pueden tomar cualquier forma no prohibida por ley',
-      'Los contratos deben tener testigos',
-    ],
-    respuestaCorrecta: 2,
-    codigo: 'civ',
-    dificultad: 'normal',
-    explicacion:
-      'El artículo 1667 CC establece que "la forma de los contratos no será solemne, sino aquella que las partes acuerden, menos en los casos en que la ley prescriba una forma especial para el valor de ciertos actos o contratos."',
+      '«Este tiempo es en general de tres años para las acciones ejecutivas y de cinco para las ordinarias.»',
   },
 
   // ============ CÓDIGO PENAL (pen) ============
   {
-    id: 'pen-art1',
+    id: 'pen-art1-delito',
     articulo: 'Art. 1 CP',
-    pregunta:
-      '¿Cuál es el principio de aplicación territorial del Código Penal chileno?',
-    descripcionBreve: 'Ámbito de aplicación territorial',
+    pregunta: '¿Cómo define el Código Penal el delito?',
+    descripcionBreve: 'Concepto de delito',
     opciones: [
-      'Se aplica solo dentro de Chile',
-      'Se aplica a delitos cometidos en territorio chileno',
-      'Se aplica a delitos de chilenos en el extranjero',
-      'Opciones B y C son correctas',
+      'Todo hecho que cause daño a otra persona',
+      'Toda acción u omisión voluntaria penada por la ley',
+      'Toda conducta contraria a la moral pública',
+      'Toda infracción que conozca un tribunal penal',
     ],
-    respuestaCorrecta: 3,
+    respuestaCorrecta: 1,
+    codigo: 'pen',
+    dificultad: 'facil',
+    explicacion:
+      '«Es delito toda acción u omisión voluntaria penada por la ley.» Además, esas acciones u omisiones «se reputan siempre voluntarias, a no ser que conste lo contrario.»',
+  },
+  {
+    id: 'pen-art3-clasificacion',
+    articulo: 'Art. 3 CP',
+    pregunta: 'Atendida su gravedad, ¿cómo se dividen los delitos?',
+    descripcionBreve: 'Clasificación de los delitos',
+    opciones: [
+      'Dolosos y culposos',
+      'De acción y de omisión',
+      'Crímenes, simples delitos y faltas',
+      'Graves, menos graves y leves',
+    ],
+    respuestaCorrecta: 2,
+    codigo: 'pen',
+    dificultad: 'facil',
+    explicacion:
+      '«Los delitos, atendida su gravedad, se dividen en crímenes, simples delitos y faltas», según la pena que les asigna la escala general del artículo 21.',
+  },
+  {
+    id: 'pen-art10-menor',
+    articulo: 'Art. 10 CP',
+    pregunta: 'Según el artículo 10 n° 2 del Código Penal, ¿quién está exento de responsabilidad criminal?',
+    descripcionBreve: 'Eximentes: minoría de edad',
+    opciones: [
+      'El menor de catorce años, sin excepción',
+      'El menor de dieciséis años',
+      'El menor de dieciocho años',
+      'El menor de veintiún años',
+    ],
+    respuestaCorrecta: 2,
     codigo: 'pen',
     dificultad: 'normal',
     explicacion:
-      'El Código Penal se aplica tanto a delitos cometidos en territorio nacional como a delitos cometidos por chilenos en el extranjero.',
+      'Está exento «El menor de dieciocho años.» Y agrega: «La responsabilidad de los menores de dieciocho años y mayores de catorce se regulará por lo dispuesto en la ley de responsabilidad penal juvenil.»',
   },
 
+  // ============ CÓDIGO DEL TRABAJO (lab) ============
   {
-    id: 'pen-art10',
-    articulo: 'Art. 10 CP',
-    pregunta: '¿A partir de qué edad comienza la responsabilidad penal en Chile?',
-    descripcionBreve: 'Edad de imputabilidad penal',
+    id: 'lab-art7-contrato',
+    articulo: 'Art. 7 CT',
+    pregunta: 'En el contrato individual de trabajo, ¿en qué condiciones presta servicios el trabajador?',
+    descripcionBreve: 'Concepto de contrato de trabajo',
     opciones: [
-      'A los 14 años',
-      'A los 16 años',
-      'A los 18 años',
-      'A los 21 años',
+      'Con total autonomía',
+      'Bajo dependencia y subordinación del empleador',
+      'Solo por un plazo fijo',
+      'A cambio de una participación en las utilidades',
+    ],
+    respuestaCorrecta: 1,
+    codigo: 'lab',
+    dificultad: 'facil',
+    explicacion:
+      'El trabajador se obliga «a prestar servicios personales bajo dependencia y subordinación del primero», y el empleador «a pagar por estos servicios una remuneración determinada.»',
+  },
+  {
+    id: 'lab-art5-irrenunciables',
+    articulo: 'Art. 5 CT',
+    pregunta: '¿Hasta cuándo son irrenunciables los derechos establecidos por las leyes laborales?',
+    descripcionBreve: 'Irrenunciabilidad de derechos',
+    opciones: [
+      'Mientras subsista el contrato de trabajo',
+      'Solo durante el período de prueba',
+      'Hasta que el trabajador cumpla un año en la empresa',
+      'Nunca: pueden renunciarse por escrito',
     ],
     respuestaCorrecta: 0,
-    codigo: 'pen',
-    dificultad: 'facil',
-    explicacion:
-      'El artículo 10 CP establece que no es punible el menor de 14 años. Desde los 14 años comienza la responsabilidad penal, aunque con limitaciones hasta los 18.',
-  },
-
-  {
-    id: 'pen-art43',
-    articulo: 'Art. 43 CP',
-    pregunta: '¿Qué tipos de penas establece el Código Penal?',
-    descripcionBreve: 'Clasificación de penas',
-    opciones: [
-      'Solo penas privativas de libertad',
-      'Penas aflictivas, infamantes y correccionales',
-      'Solo multas',
-      'Solo privación de derechos',
-    ],
-    respuestaCorrecta: 1,
-    codigo: 'pen',
+    codigo: 'lab',
     dificultad: 'normal',
     explicacion:
-      'El artículo 43 CP clasifica las penas en aflictivas (pena de muerte, presidio, penitenciaría), infamantes (inhabilitación) y correccionales (destierro, presidio menor, confinamiento, etc.).',
+      '«Los derechos establecidos por las leyes laborales son irrenunciables, mientras subsista el contrato de trabajo.»',
   },
-
-  // ============ CÓDIGO DEL TRABAJO (tra) ============
   {
-    id: 'tra-art1',
-    articulo: 'Art. 1 CT',
-    pregunta:
-      '¿Cuál es el objetivo del Código del Trabajo según su artículo 1?',
-    descripcionBreve: 'Objeto y aplicación del Código del Trabajo',
-    opciones: [
-      'Proteger solo a los empleadores',
-      'Regular relaciones entre capital y trabajo',
-      'Establecer salarios únicos',
-      'Prohibir huelgas',
-    ],
-    respuestaCorrecta: 1,
-    codigo: 'tra',
-    dificultad: 'facil',
-    explicacion:
-      'El Código del Trabajo tiene como objeto fundamental "normar las relaciones entre los empleadores y trabajadores de carácter individual y colectivo."',
-  },
-
-  {
-    id: 'tra-art5',
-    articulo: 'Art. 5 CT',
-    pregunta:
-      '¿Qué prohibe el artículo 5 del Código del Trabajo a los empleadores?',
-    descripcionBreve: 'Prohibiciones de discriminación laboral',
-    opciones: [
-      'Despedir trabajadores sin motivo',
-      'Discriminar arbitrariamente en relación al trabajo',
-      'Pagar menos del sueldo mínimo',
-      'Todas las anteriores',
-    ],
-    respuestaCorrecta: 1,
-    codigo: 'tra',
-    dificultad: 'facil',
-    explicacion:
-      'El artículo 5 CT prohibe al empleador realizar discriminaciones arbitrariamente en relación al trabajo, especialmente por motivos de raza, sexo, edad, religión, opinión política, etc.',
-  },
-
-  {
-    id: 'tra-art160',
+    id: 'lab-art160-sin-indemnizacion',
     articulo: 'Art. 160 CT',
-    pregunta:
-      '¿Cuál es el período máximo de prueba en un contrato de trabajo?',
-    descripcionBreve: 'Plazo de contrato a prueba',
+    pregunta: 'El artículo 160 regula el término del contrato…',
+    descripcionBreve: 'Despido por causales disciplinarias',
     opciones: [
-      '15 días',
-      '30 días',
-      '60 días',
-      '90 días',
+      'Por mutuo acuerdo de las partes',
+      'Sin derecho a indemnización alguna, por las causales que enumera',
+      'Por necesidades de la empresa',
+      'Por muerte del trabajador',
     ],
-    respuestaCorrecta: 2,
-    codigo: 'tra',
+    respuestaCorrecta: 1,
+    codigo: 'lab',
     dificultad: 'normal',
     explicacion:
-      'El artículo 160 CT establece que el contrato a prueba tiene una duración máxima de 60 días. Superado este plazo, el contrato se entenderá de duración indefinida.',
-  },
-
-  // ============ CÓDIGO DE FAMILIA (fam) ============
-  {
-    id: 'fam-art15',
-    articulo: 'Art. 15 Ley 19.947',
-    pregunta: '¿A partir de qué edad se puede contraer matrimonio en Chile?',
-    descripcionBreve: 'Edad mínima para matrimonio',
-    opciones: [
-      'A los 16 años',
-      'A los 18 años',
-      'A los 21 años',
-      'Sin límite de edad',
-    ],
-    respuestaCorrecta: 1,
-    codigo: 'fam',
-    dificultad: 'facil',
-    explicacion:
-      'La Ley de Matrimonio Civil (19.947) establece en su artículo 5 que pueden casarse quienes hayan cumplido 18 años. Excepcionalmente, menores de 18 pueden casarse con autorización judicial.',
-  },
-
-  {
-    id: 'fam-pension-alimentos',
-    articulo: 'Art. 203 Código Civil',
-    pregunta:
-      '¿Cuáles son los obligados a proporcionar alimentos según el Código Civil?',
-    descripcionBreve: 'Obligados a dar alimentos',
-    opciones: [
-      'Solo los padres',
-      'Padres, abuelos, hermanos en ciertos casos',
-      'Solo el Estado',
-      'Cualquier persona',
-    ],
-    respuestaCorrecta: 1,
-    codigo: 'fam',
-    dificultad: 'normal',
-    explicacion:
-      'El Código Civil establece en artículos sobre alimentos que están obligados: ascendientes, descendientes, cónyuge, conviviente civil.',
-  },
-
-  {
-    id: 'fam-divorcio-causal',
-    articulo: 'Art. 54 Ley 19.947',
-    pregunta: '¿Cuál de estos es un causal de divorcio en la ley chilena?',
-    descripcionBreve: 'Causales de divorcio',
-    opciones: [
-      'Solo infidelidad',
-      'Culpa de uno de los cónyuges u otro hecho que lo justifique',
-      'Solo abandono del hogar',
-      'Solo incompatibilidad de caracteres',
-    ],
-    respuestaCorrecta: 1,
-    codigo: 'fam',
-    dificultad: 'normal',
-    explicacion:
-      'La Ley 19.947 establece causales de divorcio que incluyen tanto causales de culpa como causales no contenciosas basadas en el mutuo acuerdo o presentación unilateral después de plazos determinados.',
-  },
-
-  // ============ CÓDIGO PROCESAL CIVIL (cpc) ============
-  {
-    id: 'civ-art1-proc',
-    articulo: 'Art. 1 CPC',
-    pregunta: '¿Cuáles son los objetivos del Código de Procedimiento Civil?',
-    descripcionBreve: 'Objeto del Código Procesal Civil',
-    opciones: [
-      'Solo cobrar deudas',
-      'Determinar con certeza los derechos de las partes',
-      'Proteger al demandante siempre',
-      'Prohibir demandas en contra del Estado',
-    ],
-    respuestaCorrecta: 1,
-    codigo: 'civ',
-    dificultad: 'facil',
-    explicacion:
-      'El Código de Procedimiento Civil tiene como objeto fundamental "determinar con certeza los derechos que corresponden a cada uno en las cuestiones en que interese el bien público o privado de los súbditos."',
-  },
-
-  {
-    id: 'civ-art78',
-    articulo: 'Art. 78 CPC',
-    pregunta: '¿Cuál es el plazo para contestar una demanda?',
-    descripcionBreve: 'Plazo de contestación de demanda',
-    opciones: [
-      '5 días',
-      '10 días',
-      '15 días',
-      '30 días',
-    ],
-    respuestaCorrecta: 2,
-    codigo: 'civ',
-    dificultad: 'normal',
-    explicacion:
-      'El artículo 78 CPC establece que el demandado tiene 15 días para contestar la demanda, contados desde la notificación de la misma.',
-  },
-
-  // ============ CÓDIGO PENAL PROCESAL (cpp) ============
-  {
-    id: 'pen-art1-proc',
-    articulo: 'Art. 1 CPP',
-    pregunta:
-      '¿Cuál es el objeto del Código Procesal Penal chileno según su artículo 1?',
-    descripcionBreve: 'Objetivo del proceso penal',
-    opciones: [
-      'Perseguir al imputado a toda costa',
-      'Determinar si la conducta investigada constituye delito y sancionar',
-      'Proteger solo a las víctimas',
-      'Absolver a todos los imputados',
-    ],
-    respuestaCorrecta: 1,
-    codigo: 'pen',
-    dificultad: 'normal',
-    explicacion:
-      'El Código Procesal Penal establece en su artículo 1 que el proceso penal tiene como objeto "determinar si la conducta investigada constituye un delito o simple falta y, en su caso, sancionar al culpable."',
-  },
-
-  {
-    id: 'pen-art96',
-    articulo: 'Art. 96 CPP',
-    pregunta: '¿Quién es el fiscal en el sistema penal chileno?',
-    descripcionBreve: 'Rol del fiscal en el proceso',
-    opciones: [
-      'Un juez que condenará al imputado',
-      'Titular de la acción penal pública que dirige la investigación',
-      'Un funcionario administrativo sin poder decisorio',
-      'El abogado de la parte civil',
-    ],
-    respuestaCorrecta: 1,
-    codigo: 'pen',
-    dificultad: 'facil',
-    explicacion:
-      'El artículo 96 CPP establece que el Fiscal es el titular de la acción penal pública y de la investigación de los hechos constitutivos de delito.',
+      '«El contrato de trabajo termina sin derecho a indemnización alguna cuando el empleador le ponga término invocando una o más de las siguientes causales», como la falta de probidad o el acoso sexual o laboral.',
   },
 
   // ============ CÓDIGO TRIBUTARIO (tri) ============
   {
-    id: 'tri-art1',
-    articulo: 'Art. 1 CT',
-    pregunta:
-      '¿A qué se refiere el principio de igualdad en materia tributaria?',
-    descripcionBreve: 'Principios tributarios',
+    id: 'tri-art1-ambito',
+    articulo: 'Art. 1 CTrib',
+    pregunta: '¿A qué materias se aplica el Código Tributario?',
+    descripcionBreve: 'Ámbito de aplicación',
     opciones: [
-      'Todos deben pagar exactamente lo mismo',
-      'Todos deben contribuir equitativamente a los gastos públicos según su capacidad',
-      'Los ricos no pagan impuestos',
-      'Solo los asalariados pagan impuestos',
+      'A todos los tributos, incluidos los municipales',
+      'Solo a los impuestos al comercio exterior',
+      'Exclusivamente a la tributación fiscal interna de competencia del SII',
+      'A las contribuciones de bienes raíces únicamente',
+    ],
+    respuestaCorrecta: 2,
+    codigo: 'tri',
+    dificultad: 'normal',
+    explicacion:
+      'Sus disposiciones se aplican «exclusivamente a las materias de tributación fiscal interna que sean, según la ley, de la competencia del Servicio de Impuestos Internos.»',
+  },
+  {
+    id: 'tri-art2-supletorio',
+    articulo: 'Art. 2 CTrib',
+    pregunta: '¿Qué normas se aplican en lo no previsto por el Código Tributario y las leyes tributarias?',
+    descripcionBreve: 'Derecho supletorio',
+    opciones: [
+      'Las circulares del SII',
+      'Las normas de derecho común contenidas en leyes generales o especiales',
+      'La costumbre tributaria',
+      'Ninguna: el juez debe abstenerse',
     ],
     respuestaCorrecta: 1,
     codigo: 'tri',
     dificultad: 'normal',
     explicacion:
-      'El principio de igualdad tributaria establece que todos los contribuyentes en situaciones similares deben tributar de manera equitativa según su capacidad de pago.',
+      '«En lo no previsto por este Código y demás leyes tributarias, se aplicarán las normas de derecho común contenidas en leyes generales o especiales.»',
   },
-
   {
-    id: 'tri-art97',
-    articulo: 'Art. 97 Código Tributario',
-    pregunta:
-      '¿Cuál es el plazo de prescripción para que la administración cobre impuestos adeudados?',
-    descripcionBreve: 'Prescripción de acciones tributarias',
-    opciones: ['2 años', '3 años', '5 años', '10 años'],
-    respuestaCorrecta: 2,
+    id: 'tri-art200-plazo',
+    articulo: 'Art. 200 CTrib',
+    pregunta: 'Por regla general, ¿en qué plazo puede el Servicio liquidar, revisar y girar un impuesto?',
+    descripcionBreve: 'Plazo de fiscalización del SII',
+    opciones: ['Un año', 'Tres años', 'Cinco años', 'Diez años'],
+    respuestaCorrecta: 1,
     codigo: 'tri',
     dificultad: 'dificil',
     explicacion:
-      'El artículo 97 del Código Tributario establece que la administración tiene 5 años para cobrar los impuestos que determine estén adeudados.',
+      'Puede hacerlo «dentro del término de tres años contado desde la expiración del plazo legal en que debió efectuarse el pago». El plazo sube a seis años si la declaración no se presentó o fue maliciosamente falsa.',
   },
 
-  // Agregar más preguntas para otros códigos...
+  // ============ CÓDIGO DE PROCEDIMIENTO CIVIL (pci) ============
+  {
+    id: 'pci-art1-ambito',
+    articulo: 'Art. 1 CPC',
+    pregunta: '¿Qué rigen las disposiciones del Código de Procedimiento Civil, según su artículo 1?',
+    descripcionBreve: 'Ámbito del Código de Procedimiento Civil',
+    opciones: [
+      'Solo los juicios ejecutivos',
+      'El procedimiento de las contiendas civiles entre partes y de los actos de jurisdicción no contenciosa',
+      'La organización de los tribunales',
+      'Los procedimientos penales y civiles por igual',
+    ],
+    respuestaCorrecta: 1,
+    codigo: 'pci',
+    dificultad: 'facil',
+    explicacion:
+      '«Las disposiciones de este Código rigen el procedimiento de las contiendas civiles entre partes y de los actos de jurisdicción no contenciosa, cuyo conocimiento corresponda a los Tribunales de Justicia.» La organización de los tribunales está en el Código Orgánico de Tribunales.',
+  },
+  {
+    id: 'pci-art254-demanda',
+    articulo: 'Art. 254 CPC',
+    pregunta: '¿Cuál de estos elementos debe contener la demanda según el artículo 254?',
+    descripcionBreve: 'Requisitos de la demanda',
+    opciones: [
+      'La lista de testigos',
+      'El monto de las costas',
+      'La designación del tribunal ante quien se entabla',
+      'La firma de un receptor judicial',
+    ],
+    respuestaCorrecta: 2,
+    codigo: 'pci',
+    dificultad: 'normal',
+    explicacion:
+      'El primer requisito es «La designación del tribunal ante quien se entabla». También exige, entre otros, «La exposición clara de los hechos y fundamentos de derecho en que se apoya».',
+  },
+  {
+    id: 'pci-art258-emplazamiento',
+    articulo: 'Art. 258 CPC',
+    pregunta: 'Si el demandado es notificado en el territorio jurisdiccional del tribunal, ¿cuál es el término de emplazamiento para contestar la demanda?',
+    descripcionBreve: 'Término de emplazamiento',
+    opciones: ['Diez días', 'Quince días', 'Dieciocho días', 'Treinta días'],
+    respuestaCorrecta: 2,
+    codigo: 'pci',
+    dificultad: 'normal',
+    explicacion:
+      '«El término de emplazamiento para contestar la demanda será de dieciocho días si el demandado es notificado en el territorio jurisdiccional del tribunal en que se haya presentado la demanda.»',
+  },
+
+  // ============ CÓDIGO PROCESAL PENAL (ppe) ============
+  {
+    id: 'ppe-art1-juicio-previo',
+    articulo: 'Art. 1 CPP',
+    pregunta: '¿Qué garantía consagra el artículo 1 del Código Procesal Penal?',
+    descripcionBreve: 'Juicio previo y única persecución',
+    opciones: [
+      'Juicio previo y única persecución',
+      'Derecho a guardar silencio',
+      'Publicidad de la investigación',
+      'Doble instancia obligatoria',
+    ],
+    respuestaCorrecta: 0,
+    codigo: 'ppe',
+    dificultad: 'facil',
+    explicacion:
+      'Su epígrafe es «Juicio previo y única persecución». Dispone que «Toda persona tiene derecho a un juicio previo, oral y público» y que quien fue condenado, absuelto o sobreseído definitivamente no puede ser procesado de nuevo por el mismo hecho.',
+  },
+  {
+    id: 'ppe-art3-ministerio-publico',
+    articulo: 'Art. 3 CPP',
+    pregunta: '¿Quién dirige en forma exclusiva la investigación penal?',
+    descripcionBreve: 'Exclusividad de la investigación',
+    opciones: [
+      'El juez de garantía',
+      'La policía',
+      'El ministerio público',
+      'El tribunal de juicio oral en lo penal',
+    ],
+    respuestaCorrecta: 2,
+    codigo: 'ppe',
+    dificultad: 'facil',
+    explicacion:
+      '«El ministerio público dirigirá en forma exclusiva la investigación de los hechos constitutivos de delito», incluidos los que acreditaren la inocencia del imputado.',
+  },
+  {
+    id: 'ppe-art4-inocencia',
+    articulo: 'Art. 4 CPP',
+    pregunta: 'Según la presunción de inocencia, ¿hasta cuándo una persona no puede ser considerada culpable?',
+    descripcionBreve: 'Presunción de inocencia',
+    opciones: [
+      'Hasta que sea formalizada',
+      'Hasta que se dicte acusación',
+      'Mientras no sea condenada por una sentencia firme',
+      'Hasta que el fiscal cierre la investigación',
+    ],
+    respuestaCorrecta: 2,
+    codigo: 'ppe',
+    dificultad: 'normal',
+    explicacion:
+      '«Ninguna persona será considerada culpable ni tratada como tal en tanto no fuere condenada por una sentencia firme.»',
+  },
+
+  // ============ LEY DE MATRIMONIO CIVIL (mat) ============
+  {
+    id: 'mat-art5-edad',
+    articulo: 'Art. 5 Ley 19.947',
+    pregunta: 'Según el artículo 5 de la Ley de Matrimonio Civil, ¿quiénes no pueden contraer matrimonio por su edad?',
+    descripcionBreve: 'Impedimentos dirimentes',
+    opciones: [
+      'Los menores de dieciséis años',
+      'Los menores de dieciocho años',
+      'Los menores de veintiún años',
+      'Los menores de dieciocho años sin autorización de sus padres',
+    ],
+    respuestaCorrecta: 1,
+    codigo: 'mat',
+    dificultad: 'normal',
+    explicacion:
+      'Entre los impedimentos está «Los menores de dieciocho años». El texto anterior permitía casarse desde los dieciséis con el asentimiento de ciertas personas; hoy ya no.',
+  },
+  {
+    id: 'mat-art54-culpa',
+    articulo: 'Art. 54 Ley 19.947',
+    pregunta: '¿Cuándo puede demandarse el divorcio por culpa según el artículo 54?',
+    descripcionBreve: 'Divorcio por culpa',
+    opciones: [
+      'Cuando los cónyuges lo pidan de común acuerdo',
+      'Por falta imputable al otro cónyuge que constituya una violación grave de los deberes del matrimonio y torne intolerable la vida en común',
+      'Después de un año de matrimonio, sin más requisitos',
+      'Solo por infidelidad comprobada',
+    ],
+    respuestaCorrecta: 1,
+    codigo: 'mat',
+    dificultad: 'normal',
+    explicacion:
+      'Puede pedirlo un cónyuge «por falta imputable al otro, siempre que constituya una violación grave de los deberes y obligaciones que les impone el matrimonio, o de los deberes y obligaciones para con los hijos, que torne intolerable la vida en común.»',
+  },
+  {
+    id: 'mat-art55-comun-acuerdo',
+    articulo: 'Art. 55 Ley 19.947',
+    pregunta: 'Para el divorcio de común acuerdo, ¿por cuánto tiempo debe haber cesado la convivencia?',
+    descripcionBreve: 'Divorcio por cese de convivencia',
+    opciones: [
+      'Más de seis meses',
+      'Más de un año',
+      'Al menos tres años',
+      'Al menos cinco años',
+    ],
+    respuestaCorrecta: 1,
+    codigo: 'mat',
+    dificultad: 'normal',
+    explicacion:
+      'Procede si ambos cónyuges lo piden y acreditan «que ha cesado su convivencia durante un lapso mayor de un año.» El divorcio unilateral por cese de convivencia exige «a lo menos, tres años».',
+  },
 ]
 
 /**

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore'
-import { RUTAS, TITULO_APP, tituloDeVista, vistaDeRuta } from '../services/rutas'
+import { PARAM_ASIGNATURA, RUTAS, TITULO_APP, busquedaDeVista, tituloDeVista, vistaDeRuta } from '../services/rutas'
+import { MODULOS } from '../data/modulos'
 import { useEnfoque } from '../store/useEnfoque'
 import { obtenerMetadata } from '../data/codigosMetadata'
 import type { CodigoTipo } from '../types'
@@ -10,14 +11,9 @@ import type { CodigoTipo } from '../types'
 const RUTA_INICIAL = typeof window === 'undefined' ? '/' : window.location.pathname
 const BUSQUEDA_INICIAL = typeof window === 'undefined' ? '' : window.location.search
 
-/** El Explorador guarda en la dirección qué código y artículo se leen (`?codigo=…&art=…`) para poder
- *  compartir un enlace al artículo. En las demás secciones esos datos sobran. */
-function sinDatosDelExplorador(busqueda: string): string {
-  const p = new URLSearchParams(busqueda)
-  p.delete('codigo')
-  p.delete('art')
-  const s = p.toString()
-  return s ? `?${s}` : ''
+/** ¿Existe la asignatura (o área del catálogo) que pide la dirección? */
+function asignaturaExiste(id: string): boolean {
+  return MODULOS.some((m) => m.id === id) || useStore.getState().ramos.some((r) => r.id === id)
 }
 
 /** Sincroniza la sección activa con la dirección del navegador (cada sección tiene su URL, el botón Atrás
@@ -25,6 +21,7 @@ function sinDatosDelExplorador(busqueda: string): string {
 export function useRutas() {
   const vista = useStore((s) => s.vistaActiva)
   const setVista = useStore((s) => s.setVistaActiva)
+  const asignaturaAbierta = useStore((s) => s.moduloActivoId)
   const primera = useRef(true)
   const [listo, setListo] = useState(false)
 
@@ -32,6 +29,11 @@ export function useRutas() {
   useEffect(() => {
     const pedida = vistaDeRuta(RUTA_INICIAL)
     if (pedida && pedida !== useStore.getState().vistaActiva) setVista(pedida)
+    if (pedida === 'modulos') {
+      // /mis-asignaturas?asignatura=<id> abre esa asignatura; sin el parámetro, la lista
+      const id = new URLSearchParams(BUSQUEDA_INICIAL).get(PARAM_ASIGNATURA)
+      useStore.getState().setModuloActivo(id && asignaturaExiste(id) ? id : null)
+    }
     if (pedida === 'explorador') {
       // enlace a un artículo: /explorador?codigo=codigoCivil&art=Art.%201545
       const p = new URLSearchParams(BUSQUEDA_INICIAL)
@@ -47,7 +49,15 @@ export function useRutas() {
 
   // Atrás / Adelante del navegador
   useEffect(() => {
-    const alNavegar = () => setVista(vistaDeRuta(window.location.pathname) ?? 'hoy')
+    const alNavegar = () => {
+      const destino = vistaDeRuta(window.location.pathname) ?? 'hoy'
+      setVista(destino)
+      if (destino === 'modulos') {
+        const id = new URLSearchParams(window.location.search).get(PARAM_ASIGNATURA)
+        const abierta = id && asignaturaExiste(id) ? id : null
+        if (useStore.getState().moduloActivoId !== abierta) useStore.getState().setModuloActivo(abierta)
+      }
+    }
     window.addEventListener('popstate', alNavegar)
     return () => window.removeEventListener('popstate', alNavegar)
   }, [setVista])
@@ -56,10 +66,11 @@ export function useRutas() {
   useEffect(() => {
     if (!listo) return
     const ruta = RUTAS[vista]
-    if (window.location.pathname !== ruta) {
-      // la primera vez se reemplaza (no ensucia el historial); conserva ?consulta y #ancla (enlaces compartidos)
-      const busqueda = vista === 'explorador' ? window.location.search : sinDatosDelExplorador(window.location.search)
+    // conserva ?consulta y #ancla (enlaces compartidos); en Mis asignaturas suma la asignatura abierta
+    const busqueda = busquedaDeVista(vista, window.location.search, asignaturaAbierta)
+    if (window.location.pathname !== ruta || window.location.search !== busqueda) {
       const destino = ruta + busqueda + window.location.hash
+      // la primera vez se reemplaza (no ensucia el historial)
       if (primera.current) window.history.replaceState(null, '', destino)
       else window.history.pushState(null, '', destino)
     }
@@ -68,5 +79,5 @@ export function useRutas() {
     document.documentElement.dataset.tituloBase = titulo
     // si hay un temporizador en marcha o en pausa, el título lo muestra el motor de Enfoque
     if (useEnfoque.getState().estado === 'detenido') document.title = titulo
-  }, [vista, listo])
+  }, [vista, listo, asignaturaAbierta])
 }

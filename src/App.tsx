@@ -47,6 +47,25 @@ function CargandoVista({ modoOscuro }: { modoOscuro: boolean }) {
   )
 }
 
+/** Mientras baja la Sala de estudio: cubre la pantalla como ella, con un aviso
+ *  de carga, en vez de dejar el clic sin respuesta visible. */
+function CargandoSala({ modoOscuro }: { modoOscuro: boolean }) {
+  return (
+    <div
+      className={`fixed inset-0 z-[85] flex items-center justify-center ${modoOscuro ? 'bg-zinc-900' : 'bg-zinc-50'}`}
+      role="status"
+      aria-busy="true"
+      aria-label="Abriendo la Sala de estudio"
+    >
+      <div className="esqueleto-contenedor flex flex-col items-center gap-4">
+        <div className="esqueleto-bloque h-40 w-40 rounded-full" />
+        <div className="esqueleto-bloque h-4 w-48" />
+        <p className="text-sm" style={{ color: 'var(--neu-ink2)' }}>Abriendo la Sala de estudio…</p>
+      </div>
+    </div>
+  )
+}
+
 const SalaEstudio = lazy(() => import('./components/enfoque/SalaEstudio').then((m) => ({ default: m.SalaEstudio })))
 
 function App() {
@@ -163,7 +182,7 @@ function App() {
       </div>
       <AnimatePresence>
         {salaAbierta && (
-          <Suspense key="sala" fallback={null}>
+          <Suspense key="sala" fallback={<CargandoSala modoOscuro={modoOscuro} />}>
             <SalaEstudio />
           </Suspense>
         )}

@@ -70,19 +70,28 @@ export function ModuloCard({ modulo, progreso, modoOscuro, onClick }: ModuloCard
 
         {/* Estadísticas */}
         <div className="flex items-center justify-between">
+          {/* El catálogo de áreas aún no trae temas cargados: antes mostraba
+              «0/25 temas» con un número fijo y el área se abría vacía. Solo se
+              muestra avance real del usuario. */}
           <div className="flex gap-3 text-xs">
-            <div className={`${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              <span className="font-medium" style={{ color: modulo.color }}>
-                {temasCompletados}
-              </span>
-              /{modulo.temasIncluidos} temas
-            </div>
-            <div className={`${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              <span className="font-medium" style={{ color: modulo.color }}>
-                {porcentaje}%
-              </span>{' '}
-              dominio
-            </div>
+            {temasCompletados > 0 || porcentaje > 0 ? (
+              <>
+                <div className={`${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                  <span className="font-medium" style={{ color: modulo.color }}>
+                    {temasCompletados}
+                  </span>{' '}
+                  {temasCompletados === 1 ? 'tema completado' : 'temas completados'}
+                </div>
+                <div className={`${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                  <span className="font-medium" style={{ color: modulo.color }}>
+                    {porcentaje}%
+                  </span>{' '}
+                  dominio
+                </div>
+              </>
+            ) : (
+              <div className={`${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>Área de consulta</div>
+            )}
           </div>
           <div
             className={`w-5 h-5 rounded-full flex items-center justify-center transition-transform group-hover:translate-x-1 ${

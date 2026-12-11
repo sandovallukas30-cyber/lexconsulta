@@ -127,12 +127,17 @@ function NuevaTarea({ onCreada }: { onCreada: () => void }) {
         <button type="button" onClick={() => setFecha(mananaISO())} aria-pressed={fecha === mananaISO()} className="boton boton-borde">
           Mañana
         </button>
-        <button type="button" onClick={() => setFecha(proximoDiaISO(5))} aria-pressed={fecha === proximoDiaISO(5)} className="boton boton-borde">
-          Viernes
-        </button>
-        <button type="button" onClick={() => setFecha(proximoDiaISO(1))} aria-pressed={fecha === proximoDiaISO(1)} className="boton boton-borde">
-          Lunes
-        </button>
+        {/* El jueves «Viernes» y el domingo «Lunes» eran lo mismo que «Mañana»: se ocultan ese día */}
+        {proximoDiaISO(5) !== mananaISO() && (
+          <button type="button" onClick={() => setFecha(proximoDiaISO(5))} aria-pressed={fecha === proximoDiaISO(5)} className="boton boton-borde">
+            Viernes
+          </button>
+        )}
+        {proximoDiaISO(1) !== mananaISO() && (
+          <button type="button" onClick={() => setFecha(proximoDiaISO(1))} aria-pressed={fecha === proximoDiaISO(1)} className="boton boton-borde">
+            Lunes
+          </button>
+        )}
         <SelectPrima
           aria-label="Prioridad"
           value={prioridad}

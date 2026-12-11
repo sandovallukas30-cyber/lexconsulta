@@ -2,84 +2,28 @@
   "codigo": "Código de Procedimiento Civil",
   "tipo": "pci",
   "fuente": "Ley 1552, publicada 30-AGO-1902",
-  "total_articulos": 930,
+  "total_articulos": 923,
   "total_transitorios": 0,
   "articulos": [
     {
-      "a": "Art. 2",
-      "t": "La Corte Suprema se compondrá de diez miembros i tendrá un solo fiscal.",
+      "a": "Art. 1",
+      "t": "Las disposiciones de este Código rigen el procedimiento de las contiendas civiles entre partes y de los actos de jurisdicción no contenciosa, cuyo conocimiento corresponda a los Tribunales de Justicia.",
       "libro": null,
-      "titulo": null,
+      "titulo": "I — REGLAS GENERALES",
+      "capitulo": null,
+      "parrafo": null
+    },
+    {
+      "a": "Art. 2",
+      "t": "El procedimiento es ordinario o extraordinario.\n\nEs ordinario el que se somete a la tramitación común ordenada por la ley, y extraordinario el que se rige por las disposiciones especiales que para determinados casos ella establece.",
+      "libro": null,
+      "titulo": "I — REGLAS GENERALES",
       "capitulo": null,
       "parrafo": null
     },
     {
       "a": "Art. 3",
-      "t": "Para conocer en los recursos de casacion en el fondo i de revision, la Corte Suprema funcionará en un solo cuerpo con la concurrencia de siete jueces, por lo ménos.\n\nPara el despacho de los demas negacios judiciales, dicha Corte se dividirá en dos salas, ninguna de las cuales podrá funcionar con ménos de cuatro jueces.",
-      "libro": null,
-      "titulo": null,
-      "capitulo": null,
-      "parrafo": null
-    },
-    {
-      "a": "Art. 4",
-      "t": "La distribucion de los miembros de la Corte Suprema entre las dos salas se verificará anualmente por sorteo, el cual se llevará a efecto en audiencia pública el primer dia hábil del año.",
-      "libro": null,
-      "titulo": null,
-      "capitulo": null,
-      "parrafo": null
-    },
-    {
-      "a": "Art. 5",
-      "t": "El conocimiento de las causas de Hacienda, de que conoce actualmente la Corte Suprema, corresponderá a la Corte de Apelaciones de Santiago.\n\nLa representacion del Fisco, en juicio corresponderá a las personas que hoi la ejercen i el Director del Tesoro podrá asumir esta representacion por sí o por medio de mandatario, cuando lo estime por conveniente, cesando en tales casos la representacion de cualquier otro funcionario.",
-      "libro": null,
-      "titulo": null,
-      "capitulo": null,
-      "parrafo": null
-    },
-    {
-      "a": "Art. 6",
-      "t": "Corresponderá a las Cortes de Apelaciones conocer en todos los asuntos que segun la Lei de Organizacion i Atribuciones de las Municipalidades, son actualmente de la competencia de la Corte Suprema.",
-      "libro": null,
-      "titulo": null,
-      "capitulo": null,
-      "parrafo": null
-    },
-    {
-      "a": "Art. 7",
-      "t": "Las funciones del Fiscal de la Corte Suprema i de los fiscales de las Cortes de Apelaciones, se limitarán a los negocios judiciales i a los de carácter administrativo en que una lei requiera especialmente su intervencion.",
-      "libro": null,
-      "titulo": null,
-      "capitulo": null,
-      "parrafo": null
-    },
-    {
-      "a": "Art. 8",
-      "t": "Los miembros de la Corte Suprema i el fiscal de este Tribunal gozarán del sueldo anual de quince mil pesos. El presidente tendrá una gratificacion, tambien anual, de mil pesos.\n\nLos relatores i el secretario de la misma Corte percibirán un sueldo igual al designado a los jueces de letras de Santiago.\n\nEl oficial primero de la Secretaría de la Corte de Casacion tendrá un sueldo anual de tres mil quinientos pesos.",
-      "libro": null,
-      "titulo": null,
-      "capitulo": null,
-      "parrafo": null
-    },
-    {
-      "a": "Art. 9",
-      "t": "Para los efectos de la jubilacion de los empleados a que se refiere el artículo anterior solo se tomará en cuenta el setenta i cinco por ciento de los sueldos que respectivamente se les asigna, sin perjuicio de lo dispuesto en la lei número 1,146, de 28 de Diciembre de 1898.",
-      "libro": null,
-      "titulo": null,
-      "capitulo": null,
-      "parrafo": null
-    },
-    {
-      "a": "Art. 10",
-      "t": "Los que hubieren desempeñado los cargos de Presidente de la República, Ministros de Estado, delegados presidenciales regionales, delegados presidenciales provinciales o gobernadores regionales no podrán ser nombrados miembros de los Tribunales Superiores de Justicia, Jueces letrados, fiscales, promotores fiscales, ni relatores, ya sea en propiedad, ya interinamente o como suplentes, sino un año despues de haber cesado en el desempeño de sus funciones administrativas.\n\nARTICULOS TRANSITORIOS {ARTS. PRI-4}\n\nARTICULO PRIMERO. Las disposiciones contenidas en los artículos 2.° i siguientes de esta lei, principiarán a rejir en la fecha espresada en el artículo 1.° La Corte Suprema continuará conociendo de las causas de Hacienda i de las reclamaciones municipales que estuvieren pendientes ante dicho Tribunal en la fecha indicada, no obstante lo dispuesto en los artículo 5.° i 6.°",
-      "libro": null,
-      "titulo": null,
-      "capitulo": null,
-      "parrafo": null
-    },
-    {
-      "a": "Art. 1",
-      "t": "Las disposiciones de este Código rigen el procedimiento de las contiendas civiles entre partes y de los actos de jurisdicción no contenciosa, cuyo conocimiento corresponda a los Tribunales de Justicia.",
+      "t": "Se aplicará el procedimiento ordinario en todas las gestiones, trámites y actuaciones que no estén sometidos a una regla especial diversa, cualquiera que sea su naturaleza.",
       "libro": null,
       "titulo": "I — REGLAS GENERALES",
       "capitulo": null,

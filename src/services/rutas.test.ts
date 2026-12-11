@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RUTAS, rutaConocida, tituloDeVista, vistaDeRuta } from './rutas'
+import { RUTAS, busquedaDeVista, rutaConocida, tituloDeVista, vistaDeRuta } from './rutas'
 
 describe('rutas de las secciones', () => {
   it('cada sección tiene su dirección y se reconoce de vuelta', () => {
@@ -22,5 +22,13 @@ describe('rutas de las secciones', () => {
   })
   it('el título lleva el nombre de la sección', () => {
     expect(tituloDeVista('tareas')).toBe('Tareas · Prima Lex')
+  })
+  it('Mis asignaturas guarda la asignatura abierta en la dirección', () => {
+    expect(busquedaDeVista('modulos', '', 'ramo-123')).toBe('?asignatura=ramo-123')
+    expect(busquedaDeVista('modulos', '?asignatura=ramo-123', null)).toBe('')
+  })
+  it('cada sección deja fuera los datos de las otras y conserva lo demás', () => {
+    expect(busquedaDeVista('explorador', '?codigo=civ&art=Art.+1&asignatura=x', 'x')).toBe('?codigo=civ&art=Art.+1')
+    expect(busquedaDeVista('tareas', '?codigo=civ&art=Art.+1&consulta=abc', 'x')).toBe('?consulta=abc')
   })
 })

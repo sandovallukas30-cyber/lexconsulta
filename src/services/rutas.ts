@@ -50,3 +50,22 @@ export function rutaConocida(ruta: string): boolean {
 export function tituloDeVista(vista: VistaId): string {
   return `${TITULOS[vista]} · Prima Lex`
 }
+
+/** Parámetro de la dirección que guarda la asignatura (o área) abierta en Mis asignaturas:
+ *  /mis-asignaturas?asignatura=<id>. Así Atrás vuelve a la lista y recargar deja la asignatura abierta.
+ *  Las asignaturas viven en este dispositivo o cuenta: el enlace sirve para volver, no para compartir. */
+export const PARAM_ASIGNATURA = 'asignatura'
+
+/** La parte «?…» que corresponde a la sección: el Explorador conserva `codigo` y `art`, Mis asignaturas
+ *  lleva `asignatura` si hay una abierta, y en las demás secciones esos datos sobran. */
+export function busquedaDeVista(vista: VistaId, busquedaActual: string, asignaturaAbierta: string | null): string {
+  const p = new URLSearchParams(busquedaActual)
+  if (vista !== 'explorador') {
+    p.delete('codigo')
+    p.delete('art')
+  }
+  p.delete(PARAM_ASIGNATURA)
+  if (vista === 'modulos' && asignaturaAbierta) p.set(PARAM_ASIGNATURA, asignaturaAbierta)
+  const s = p.toString()
+  return s ? `?${s}` : ''
+}

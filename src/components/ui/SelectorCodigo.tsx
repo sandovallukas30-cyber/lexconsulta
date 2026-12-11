@@ -70,7 +70,8 @@ export function SelectorCodigo({ titulo, descripcion, onElegir }: Props) {
   const mostrarCodigos = catFiltro !== 'especiales'
   const leyesEspeciales = catFiltro === 'todos' || catFiltro === 'especiales' ? disponibles.filter((c) => c.categoria === 'especiales') : []
   const tratadosDisponibles = catFiltro === 'todos' ? disponibles.filter((c) => c.categoria === 'tratados') : []
-  const cuentaCat = (cat: string) => (cat === 'todos' ? todosLosCodigos.length : cat === 'especiales' ? disponibles.filter((c) => c.categoria === 'especiales').length : todosLosCodigos.filter((c) => c.categoria === cat).length)
+  // «Todos» muestra códigos, leyes especiales y tratados: su número los cuenta a todos (antes contaba solo los códigos)
+  const cuentaCat = (cat: string) => (cat === 'todos' ? disponibles.length : cat === 'especiales' ? disponibles.filter((c) => c.categoria === 'especiales').length : todosLosCodigos.filter((c) => c.categoria === cat).length)
   const LIMITE_INICIAL = 6
   const codigosVisibles = verTodosCodigos || q || catFiltro !== 'todos' ? codigosDisponibles : codigosDisponibles.slice(0, LIMITE_INICIAL)
 
