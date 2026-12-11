@@ -203,10 +203,7 @@ function ListaColecciones() {
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 mb-6">
           <div>
             <h1 className="titulo-pagina">Colecciones</h1>
-            <p className={`text-sm mt-1.5 max-w-md ${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              Junta artículos de cualquier código bajo un mismo tema, para estudiarlos
-              todos juntos sin ir cambiando de pantalla.
-            </p>
+            <p className="subtitulo-pagina">Junta artículos de distintos códigos bajo un mismo tema.</p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             <input

@@ -92,7 +92,7 @@ export function SelectorCodigo({ titulo, descripcion, onElegir }: Props) {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="mb-5">
           <h1 className="titulo-pagina">{titulo}</h1>
-          <p className="text-sm mt-1" style={{ color: 'var(--neu-ink2)' }}>{descripcion}</p>
+          <p className="subtitulo-pagina">{descripcion}</p>
         </motion.div>
 
         <div className="flex flex-wrap items-center gap-3 mb-4">

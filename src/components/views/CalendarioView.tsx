@@ -531,7 +531,7 @@ export function CalendarioView() {
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="titulo-pagina">Calendario</h1>
-            <p className={`text-sm mt-1 ${e.suave}`}>Tus clases, evaluaciones y tareas en un solo lugar.</p>
+            <p className="subtitulo-pagina">Tus clases, evaluaciones y tareas en un solo lugar.</p>
           </div>
           <div className="flex items-center gap-2">
             <Segmentado<'mes' | 'semana'>

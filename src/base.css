@@ -92,12 +92,15 @@
   --subtitulo-pagina-tam: 0.875rem; /* 14 px */
 }
 .titulo-pagina { font-family: var(--font-titulo); font-size: var(--titulo-pagina-tam); font-weight: var(--titulo-pagina-peso); line-height: 1.15; letter-spacing: -0.02em; color: var(--neu-ink); }
-/* Con la barra superior (teléfono y tablet vertical) el título de la sección ya está arriba: el de la página queda
-   solo para lectores de pantalla, para no repetirlo. */
+/* Teléfono y tablet vertical: el nombre de la sección se ve arriba en tamaño medio y la descripción se oculta,
+   para que el contenido suba. En pantallas grandes la descripción queda como una sola línea gris bajo el título. */
 @media (max-width: 1099px) {
-  .titulo-pagina:not(.titulo-visible) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  :root { --titulo-pagina-tam: 1.5rem; /* 24 px */ }
 }
-.subtitulo-pagina { font-size: var(--subtitulo-pagina-tam); line-height: 1.45; color: var(--neu-ink2); }
+.subtitulo-pagina { margin-top: 0.25rem; font-size: var(--subtitulo-pagina-tam); line-height: 1.45; color: var(--neu-ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1099px) {
+  .subtitulo-pagina { display: none; }
+}
 
 html, body, #root { background: var(--neu-bg) var(--grano); color: var(--neu-ink); }
 /* Pantallas bajas (iPad en horizontal, computadores chicos): el menú lateral se compacta para que quepa sin desplazarse.

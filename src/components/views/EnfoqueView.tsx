@@ -557,37 +557,43 @@ export function EnfoqueView() {
   return (
     <div className={`h-full overflow-y-auto ${e.modoOscuro ? 'bg-zinc-900' : 'bg-zinc-50'}`}>
       <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-5">
-        <header>
-          <h1 className="titulo-pagina">Enfoque</h1>
-          <p className={`text-sm mt-1 ${e.suave}`}>Estudia en bloques con descansos. El reloj sigue corriendo aunque cambies de sección.</p>
-        </header>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Segmentado<Pestana>
-            id="enfoque-pestana"
-            etiqueta="Secciones de Enfoque"
-            valor={pestana}
-            onChange={setPestana}
-            opciones={[
-              { valor: 'temporizador', texto: 'Temporizador' },
-              { valor: 'estadisticas', texto: 'Estadísticas' },
-              { valor: 'historial', texto: 'Historial' },
-            ]}
-          />
-          {/* accesos a pantalla completa: arriba a la derecha, donde se ven desde cualquier pestaña */}
-          <div className="flex items-center gap-2 ml-auto">
+        {/* Título con los accesos a pantalla completa al lado, como íconos, para que el temporizador quede más arriba */}
+        <header className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="titulo-pagina">Enfoque</h1>
+            <p className="subtitulo-pagina">Estudia en bloques con descansos. El reloj sigue aunque cambies de sección.</p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => {
                 registrarUso('enfoque.concentracion')
                 setConcentracion(true)
               }}
-              className="boton boton-suave" title="Pantalla completa con el temporizador y tu fondo">
-              <i className="ti ti-arrows-maximize" aria-hidden="true" /> Modo concentración
+              className="boton boton-suave boton-icono"
+              aria-label="Modo concentración"
+              title="Modo concentración: pantalla completa con el temporizador y tu fondo">
+              <i className="ti ti-arrows-maximize" aria-hidden="true" />
             </button>
-            <button onClick={() => useSala.getState().abrir()} className="boton boton-suave" title="Estudia con un video de YouTube y el temporizador a la vista">
-              <i className="ti ti-brand-youtube" aria-hidden="true" /> Sala de estudio
+            <button
+              onClick={() => useSala.getState().abrir()}
+              className="boton boton-suave boton-icono"
+              aria-label="Sala de estudio"
+              title="Sala de estudio: un video de YouTube con el temporizador a la vista">
+              <i className="ti ti-brand-youtube" aria-hidden="true" />
             </button>
           </div>
-        </div>
+        </header>
+        <Segmentado<Pestana>
+          id="enfoque-pestana"
+          etiqueta="Secciones de Enfoque"
+          valor={pestana}
+          onChange={setPestana}
+          opciones={[
+            { valor: 'temporizador', texto: 'Temporizador' },
+            { valor: 'estadisticas', texto: 'Estadísticas' },
+            { valor: 'historial', texto: 'Historial' },
+          ]}
+        />
         {pestana === 'temporizador' && (
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
             <div className="lg:col-span-3">

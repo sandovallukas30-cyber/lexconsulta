@@ -281,7 +281,7 @@ export function ModulosView() {
         <div className="flex flex-wrap items-start gap-3">
           <div className="basis-full sm:basis-0 flex-1 min-w-0">
             <h1 className="titulo-pagina">Mis asignaturas</h1>
-            <p className="text-sm mt-1" style={{ color: 'var(--neu-ink2)' }}>Las asignaturas que cursas este semestre y sus evaluaciones. Más abajo, las áreas del derecho: un catálogo general para explorar, aparte de tu malla.</p>
+            <p className="subtitulo-pagina">Las asignaturas que cursas este semestre y sus evaluaciones.</p>
           </div>
           <button
             onClick={() => setRespaldoAbierto(true)}

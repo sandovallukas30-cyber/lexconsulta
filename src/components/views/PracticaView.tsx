@@ -162,9 +162,7 @@ function MenuSeleccionJuegos({
           className="mb-6"
         >
           <h1 className="titulo-pagina">Práctica</h1>
-          <p className="text-sm mt-1 max-w-xl" style={{ color: 'var(--neu-ink2)' }}>
-            Repasa lo que guardaste o juega para practicar el derecho chileno.
-          </p>
+          <p className="subtitulo-pagina">Repasa lo que guardaste o juega para practicar el derecho chileno.</p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

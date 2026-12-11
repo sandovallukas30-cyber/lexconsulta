@@ -307,7 +307,7 @@ export function TareasView() {
       <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
         <header>
           <h1 className="titulo-pagina">Tareas</h1>
-          <p className={`text-sm mt-1 ${c.suave}`}>
+          <p className="subtitulo-pagina">
             {cuentas.todas === 0
               ? 'Anota lo que tienes pendiente y ponle fecha.'
               : `${cuentas.todas} ${cuentas.todas === 1 ? 'pendiente' : 'pendientes'}${cuentas.hoy > 0 ? ` · ${cuentas.hoy} para hoy` : ''}`}

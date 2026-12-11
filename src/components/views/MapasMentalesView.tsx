@@ -264,9 +264,7 @@ function ListaMapas({
         <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
           <div className="min-w-0">
             <h1 className="titulo-pagina">Mapas mentales</h1>
-            <p className="text-sm mt-1 max-w-xl" style={{ color: 'var(--neu-ink2)' }}>
-              Diagramas libres para estructurar un tema: formas, tamaños de texto y conexiones, sin depender del texto oficial de un artículo.
-            </p>
+            <p className="subtitulo-pagina">Diagramas libres para estructurar un tema, con formas y conexiones.</p>
           </div>
           <button onClick={onCrear} className="boton boton-primario flex-shrink-0">
             <i className="ti ti-plus text-base" aria-hidden="true" />
