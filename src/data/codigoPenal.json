@@ -2,7 +2,7 @@
   "codigo": "Código Penal",
   "tipo": "pen",
   "fuente": "Código Penal, publicado 12-NOV-1874, última versión 28-NOV-2025",
-  "total_articulos": 672,
+  "total_articulos": 673,
   "total_transitorios": 0,
   "articulos": [
     {
@@ -5231,7 +5231,15 @@
     },
     {
       "a": "Art. 484",
-      "t": "Incurren en el delito de daños y están sujetos a las penas de este párrafo, los que en la propiedad ajena causaren alguno que no se halle comprendido en el párrafo anterior.\n\nART 485.\n\nSerán castigados con la pena de reclusión menor en sus grados medio a máximo y multa de once a veinte unidades tributarias mensuales, los que causaren daño cuyo importe exceda de cuarenta unidades tributarias mensuales:\n\n1.° Con la mira de impedir el libre ejercicio de la autoridad o en venganza de sus determinaciones, bien se cometiere el delito contra empleados públicos, bien contra particulares que, como testigos o de cualquiera otra manera, hayan contribuido o puedan contribuir a la ejecución o aplicación de las leyes;\n\n2.° Produciendo, por cualquier medio, infección o contagio en animales o aves domésticas;\n\n3.° Empleando sustancias venenosas o corrosivas;\n\n4.° En cuadrilla y en despoblado;\n\n5.° En archivos, registros, bibliotecas o museos públicos;\n\n6.° En puentes, caminos, paseos u otros bienes de uso público;\n\n7.° En tumbas, signos conmemorativos, monumentos, estatuas, cuadros u otros objetos de arte colocados en edificios o lugares públicos;\n\n8.° Arruinando al perjudicado;\n\n9.° En medios de transporte público de pasajeros o en bienes o infraestructura asociada a dicha actividad.\n\n10.º Causando la interrupción o interferencia de uno o más servicios públicos o domiciliarios, tales como electricidad, gas, agua, alcantarillado, colectores de aguas lluvia o telecomunicaciones.",
+      "t": "Incurren en el delito de daños y están sujetos a las penas de este párrafo, los que en la propiedad ajena causaren alguno que no se halle comprendido en el párrafo anterior.",
+      "libro": "SEGUNDO — CRÍMENES Y SIMPLES DELITOS Y SUS PENAS.",
+      "titulo": "NOVENO — CRÍMENES Y SIMPLES DELITOS CONTRA LA PROPIEDAD. § I. De la apropiación de las cosas muebles ajenas contra",
+      "capitulo": null,
+      "parrafo": null
+    },
+    {
+      "a": "Art. 485",
+      "t": "Serán castigados con la pena de reclusión menor en sus grados medio a máximo y multa de once a veinte unidades tributarias mensuales, los que causaren daño cuyo importe exceda de cuarenta unidades tributarias mensuales:\n\n1.° Con la mira de impedir el libre ejercicio de la autoridad o en venganza de sus determinaciones, bien se cometiere el delito contra empleados públicos, bien contra particulares que, como testigos o de cualquiera otra manera, hayan contribuido o puedan contribuir a la ejecución o aplicación de las leyes;\n\n2.° Produciendo, por cualquier medio, infección o contagio en animales o aves domésticas;\n\n3.° Empleando sustancias venenosas o corrosivas;\n\n4.° En cuadrilla y en despoblado;\n\n5.° En archivos, registros, bibliotecas o museos públicos;\n\n6.° En puentes, caminos, paseos u otros bienes de uso público;\n\n7.° En tumbas, signos conmemorativos, monumentos, estatuas, cuadros u otros objetos de arte colocados en edificios o lugares públicos;\n\n8.° Arruinando al perjudicado;\n\n9.° En medios de transporte público de pasajeros o en bienes o infraestructura asociada a dicha actividad.\n\n10.º Causando la interrupción o interferencia de uno o más servicios públicos o domiciliarios, tales como electricidad, gas, agua, alcantarillado, colectores de aguas lluvia o telecomunicaciones.",
       "libro": "SEGUNDO — CRÍMENES Y SIMPLES DELITOS Y SUS PENAS.",
       "titulo": "NOVENO — CRÍMENES Y SIMPLES DELITOS CONTRA LA PROPIEDAD. § I. De la apropiación de las cosas muebles ajenas contra",
       "capitulo": null,

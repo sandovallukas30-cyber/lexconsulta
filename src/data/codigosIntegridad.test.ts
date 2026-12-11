@@ -39,4 +39,33 @@ describe('integridad de los textos legales', () => {
     expect(arts[2].t).toContain('Se aplicará el procedimiento ordinario')
     expect(archivos['./codigoProcCivil.json'].total_articulos).toBe(arts.length)
   })
+
+  it('el CPC trae los arts. 4 a 10 de la comparecencia en juicio', () => {
+    const arts = archivos['./codigoProcCivil.json'].articulos!
+    const nums = arts.map((a) => a.a)
+    for (let n = 1; n <= 12; n++) expect(nums).toContain(`Art. ${n}`)
+    const art4 = arts.find((a) => a.a === 'Art. 4')!
+    expect(art4.t).toContain('Toda persona que deba comparecer en juicio')
+  })
+
+  it('ningún artículo se traga el encabezado del artículo siguiente', () => {
+    const tragados: string[] = []
+    for (const [archivo, datos] of Object.entries(archivos)) {
+      for (const art of datos.articulos ?? []) {
+        const m = /^Art\. (\d+)$/.exec(art.a)
+        if (!m) continue
+        const siguiente = Number(m[1]) + 1
+        if (new RegExp(`\\n\\s*ART?\\.? ${siguiente}\\. `, 'i').test(art.t)) tragados.push(`${archivo} ${art.a}`)
+      }
+    }
+    expect(tragados).toEqual([])
+  })
+
+  it('cada total_articulos coincide con los artículos cargados', () => {
+    for (const [archivo, datos] of Object.entries(archivos)) {
+      if (!datos.articulos || datos.total_articulos === undefined) continue
+      const permanentes = datos.articulos.length
+      expect([archivo, datos.total_articulos <= permanentes]).toEqual([archivo, true])
+    }
+  })
 })

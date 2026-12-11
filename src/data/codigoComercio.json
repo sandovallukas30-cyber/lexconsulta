@@ -2,7 +2,7 @@
   "codigo": "Código de Comercio",
   "tipo": "com",
   "fuente": "Código de Comercio, publicado 23-NOV-1865",
-  "total_articulos": 1523,
+  "total_articulos": 1524,
   "total_transitorios": 0,
   "articulos": [
     {
@@ -4271,7 +4271,15 @@
     },
     {
       "a": "Art. 530",
-      "t": "Riesgos que asume el asegurador. El asegurador responde de los riesgos descritos en la póliza, con excepción de las situaciones expresamente excluidas por ella.\n\nA falta de estipulación, el asegurador responde de todos los riesgos que por su naturaleza correspondan, salvo los excluidos por la ley.\n\nArt 531. Siniestro. Presunción de cobertura y excepciones. El siniestro se presume ocurrido por un evento que hace responsable al asegurador.\n\nEl asegurador puede acreditar que el siniestro ha sido causado por un hecho que no lo constituye en responsable de sus consecuencias, según el contrato o la ley.",
+      "t": "Riesgos que asume el asegurador. El asegurador responde de los riesgos descritos en la póliza, con excepción de las situaciones expresamente excluidas por ella.\n\nA falta de estipulación, el asegurador responde de todos los riesgos que por su naturaleza correspondan, salvo los excluidos por la ley.",
+      "libro": "II — DE LOS CONTRATOS Y OBLIGACIONES MERCANTILES EN GENERAL",
+      "titulo": "VIII — Del contrato de seguro Sección Primera. Normas comunes a todo tipo de seguros",
+      "capitulo": null,
+      "parrafo": null
+    },
+    {
+      "a": "Art. 531",
+      "t": "Siniestro. Presunción de cobertura y excepciones. El siniestro se presume ocurrido por un evento que hace responsable al asegurador.\n\nEl asegurador puede acreditar que el siniestro ha sido causado por un hecho que no lo constituye en responsable de sus consecuencias, según el contrato o la ley.",
       "libro": "II — DE LOS CONTRATOS Y OBLIGACIONES MERCANTILES EN GENERAL",
       "titulo": "VIII — Del contrato de seguro Sección Primera. Normas comunes a todo tipo de seguros",
       "capitulo": null,
