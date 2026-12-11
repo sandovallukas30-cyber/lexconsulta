@@ -3,7 +3,7 @@ import type { Modulo, Ramo } from '../../types'
 import { coleccionesDeModulo } from '../../services/modulosAcademico'
 import { confirmarSalida } from '../../services/guardiaCambios'
 import { disenoDe, profesoresDe, tintaPastel } from '../../services/disenoRamo'
-import { VERDE, type Tab } from './moduloDetalle/utilidades'
+import { type Tab } from './moduloDetalle/utilidades'
 import { TabResumen } from './moduloDetalle/TabResumen'
 import { TabClases } from './moduloDetalle/TabClases'
 import { TabExamenes } from './moduloDetalle/TabExamenes'
@@ -228,7 +228,7 @@ export function ModuloDetalle({ modulo, modoOscuro, onVolver, tabInicial, onEdit
               aria-selected={grupo === g.id}
               aria-label={g.etiquetaCorta ? g.label : undefined}
               // en celular las cuatro caben a lo ancho (ícono arriba, texto abajo) en vez de cortarse la última fuera de la pantalla
-              className={`flex flex-1 sm:flex-none flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-3 py-2 sm:py-2.5 min-h-[44px] text-xs sm:text-sm leading-tight text-center font-semibold border-b-2 -mb-px transition-colors sm:whitespace-nowrap ${
+              className={`flex flex-1 sm:flex-none flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-3 py-2 sm:py-2.5 min-h-[44px] text-xs sm:text-sm leading-tight text-center font-semibold rounded-full transition-colors sm:whitespace-nowrap ${
                 grupo === g.id
                   ? 'border-current'
                   : 'border-transparent'
@@ -237,7 +237,7 @@ export function ModuloDetalle({ modulo, modoOscuro, onVolver, tabInicial, onEdit
                   ? modoOscuro ? 'text-white' : 'text-zinc-900'
                   : modoOscuro ? 'text-zinc-500 hover:text-zinc-300' : 'text-zinc-500 hover:text-zinc-700'
               }`}
-              style={grupo === g.id ? { color: 'var(--accent-texto)', borderColor: VERDE } : undefined}
+              style={grupo === g.id ? { background: 'var(--tinta-boton)', color: 'var(--tinta-boton-texto)' } : { background: 'var(--neu-bg3)', color: 'var(--neu-ink2)' }}
             >
               <i className={`ti ${g.icono} text-base`} aria-hidden="true" />
               <span className="max-sm:break-words">{g.etiquetaCorta ? <><span className="sm:hidden">{g.etiquetaCorta}</span><span className="max-sm:hidden">{g.label}</span></> : g.label}</span>

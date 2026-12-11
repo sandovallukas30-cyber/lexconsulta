@@ -173,7 +173,7 @@ function MenuSeleccionJuegos({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => onSeleccionar('repaso')}
-              className={`group text-left rounded-2xl border-2 p-6 transition-all hover:shadow-lg hover:-translate-y-1 md:col-span-2 lg:col-span-3 ${
+              className={`tarjeta-practica group text-left rounded-[26px] border-2 p-6 transition-all hover:-translate-y-1 md:col-span-2 lg:col-span-3 ${
                 modoOscuro ? 'bg-zinc-800/40 border-[var(--accent-700)]' : 'bg-white border-[var(--accent-500)]'
               }`}
             >
@@ -201,7 +201,7 @@ function MenuSeleccionJuegos({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => onSeleccionar('mazo')}
-            className={`group text-left rounded-2xl border-2 p-6 transition-all hover:shadow-lg hover:-translate-y-1 md:col-span-2 lg:col-span-3 ${
+            className={`tarjeta-practica group text-left rounded-[26px] border-2 p-6 transition-all hover:-translate-y-1 md:col-span-2 lg:col-span-3 ${
               modoOscuro ? 'bg-zinc-800/40 border-zinc-800 hover:border-[var(--accent-700)]' : 'bg-white border-zinc-200 hover:border-[var(--accent-500)]'
             }`}
           >
@@ -225,7 +225,7 @@ function MenuSeleccionJuegos({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => onSeleccionar('simulacro')}
-            className={`group text-left rounded-2xl border-2 p-6 transition-all hover:shadow-lg hover:-translate-y-1 md:col-span-2 lg:col-span-3 ${
+            className={`tarjeta-practica group text-left rounded-[26px] border-2 p-6 transition-all hover:-translate-y-1 md:col-span-2 lg:col-span-3 ${
               modoOscuro ? 'bg-zinc-800/40 border-zinc-800 hover:border-[var(--accent-700)]' : 'bg-white border-zinc-200 hover:border-[var(--accent-500)]'
             }`}
           >
@@ -249,7 +249,7 @@ function MenuSeleccionJuegos({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, delay: 0 }}
             onClick={() => onSeleccionar('pasapalabra')}
-            className={`group text-left rounded-2xl border-2 p-6 transition-all hover:shadow-lg hover:-translate-y-1 ${
+            className={`tarjeta-practica group text-left rounded-[26px] border-2 p-6 transition-all hover:-translate-y-1 ${
               modoOscuro
                 ? 'bg-zinc-800/40 border-zinc-800 hover:border-[var(--accent-700)]'
                 : 'bg-white border-zinc-200 hover:border-[var(--accent-500)]'
@@ -289,7 +289,7 @@ function MenuSeleccionJuegos({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, delay: 0.1 }}
             onClick={() => onSeleccionar('quiz')}
-            className={`group text-left rounded-2xl border-2 p-6 transition-all hover:shadow-lg hover:-translate-y-1 ${
+            className={`tarjeta-practica group text-left rounded-[26px] border-2 p-6 transition-all hover:-translate-y-1 ${
               modoOscuro
                 ? 'bg-zinc-800/40 border-zinc-800 hover:border-[var(--accent-700)]'
                 : 'bg-white border-zinc-200 hover:border-[var(--accent-500)]'
@@ -328,7 +328,7 @@ function MenuSeleccionJuegos({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, delay: 0.2 }}
             onClick={() => onSeleccionar('ahorcado')}
-            className={`group text-left rounded-2xl border-2 p-6 transition-all hover:shadow-lg hover:-translate-y-1 ${
+            className={`tarjeta-practica group text-left rounded-[26px] border-2 p-6 transition-all hover:-translate-y-1 ${
               modoOscuro
                 ? 'bg-zinc-800/40 border-zinc-800 hover:border-[var(--accent-700)]'
                 : 'bg-white border-zinc-200 hover:border-[var(--accent-500)]'

@@ -248,17 +248,17 @@ input[type='checkbox']:not(.sin-neu):checked::after { content: ''; width: 10px; 
 }
 .boton-fantasma { color: var(--neu-ink2); }
 .boton-primario, .boton[aria-pressed='true'] {
-  background: var(--accent-base);
-  color: #fff;
+  background: var(--tinta-boton);
+  color: var(--tinta-boton-texto);
   box-shadow: none;
 }
-:root[data-tema='oscuro'] .boton-primario, :root[data-tema='oscuro'] .boton[aria-pressed='true'] { background: var(--accent-400); color: #171a30; }
+:root[data-tema='oscuro'] .boton-primario, :root[data-tema='oscuro'] .boton[aria-pressed='true'] { background: var(--tinta-boton); color: var(--tinta-boton-texto); }
 @media (hover: hover) {
   .boton-suave:hover:not(:disabled), .boton-borde:hover:not(:disabled) { background: var(--neu-card); color: var(--accent-texto); box-shadow: var(--neu-plana); }
   .boton-fantasma:hover:not(:disabled) { background: var(--neu-bg3); color: var(--neu-ink); }
 }
 .boton:active:not(:disabled) { box-shadow: var(--neu-presionada-chica); transform: none; }
-.boton-primario:active:not(:disabled) { filter: brightness(0.95); box-shadow: inset 3px 3px 7px rgba(0, 0, 0, 0.25); }
+.boton-primario:active:not(:disabled) { filter: brightness(0.92); }
 :root[data-tema='oscuro'] .boton-suave, :root[data-tema='oscuro'] .boton-borde { background: var(--neu-card); color: var(--neu-ink); }
 :root[data-tema='oscuro'] .boton-fantasma { color: var(--neu-ink2); }
 @media (hover: hover) {
@@ -369,3 +369,16 @@ main :is(.max-w-3xl):is([class*='sm:mx-auto']) { max-width: calc(48rem / var(--z
     radial-gradient(45% 60% at 62% 55%, rgb(150 170 195 / 0.25), transparent 70%),
     linear-gradient(180deg, #1e2733 0%, #2b3644 100%);
 }
+
+/* Tareas: cada fila es su propia tarjeta con borde fino (nuevo estilo) */
+.fila-tarea-tarjeta > li { background: var(--neu-card); border: 1px solid var(--neu-line); border-radius: 20px; padding-inline: 1rem; }
+
+/* Práctica: tarjetas de color suave con ícono en círculo blanco y flecha en círculo oscuro (nuevo estilo) */
+.tarjeta-practica { border-color: transparent !important; background-color: var(--pastel-lila) !important; box-shadow: none !important; }
+.tarjeta-practica:nth-child(5n+2) { background-color: var(--pastel-cielo) !important; }
+.tarjeta-practica:nth-child(5n+3) { background-color: var(--pastel-menta) !important; }
+.tarjeta-practica:nth-child(5n+4) { background-color: var(--pastel-durazno) !important; }
+.tarjeta-practica:nth-child(5n+5) { background-color: var(--pastel-rosa) !important; }
+.tarjeta-practica span.w-12 { background: var(--neu-card) !important; border-radius: 9999px !important; }
+.tarjeta-practica span.w-12 i { color: var(--neu-ink) !important; }
+.tarjeta-practica i.ti-arrow-right { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 9999px; background: var(--tinta-boton); color: var(--tinta-boton-texto) !important; font-size: 16px; }

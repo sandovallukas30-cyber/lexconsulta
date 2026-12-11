@@ -49,17 +49,19 @@ function Dibujo({ diseno }: { diseno: DisenoRamo }) {
 }
 
 export function BandaRamo({
-  color, diseno, className = '', style, children,
+  color, diseno, className = '', style, children, suave = true,
 }: {
   color: string
   diseno: DisenoRamo
   className?: string
   style?: React.CSSProperties
   children?: React.ReactNode
+  /** El dibujo se ve apenas (casi plano, como en el nuevo estilo); `false` en el selector de diseño. */
+  suave?: boolean
 }) {
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ background: colorPastel(color), ...style }}>
-      <svg className="absolute inset-0 w-full h-full" viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <svg className="absolute inset-0 w-full h-full" style={{ opacity: suave ? 0.28 : 1 }} viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
         <Dibujo diseno={diseno} />
       </svg>
       <div className="relative h-full">{children}</div>

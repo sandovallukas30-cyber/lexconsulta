@@ -83,7 +83,7 @@ function NuevaTarea({ onCreada }: { onCreada: () => void }) {
   }
 
   return (
-    <form onSubmit={enviar} className={`rounded-tarjeta border p-3 sm:p-4 shadow-tarjeta ${c.tarjeta}`}>
+    <form onSubmit={enviar} className="rounded-tarjeta p-3 sm:p-4" style={{ background: 'var(--pastel-lila)' }}>
       <div className="flex gap-2">
         <input
           value={titulo}
@@ -316,19 +316,17 @@ export function TareasView() {
         <NuevaTarea onCreada={() => setFiltro((f) => (f === 'hechas' ? 'todas' : f))} />
 
         <div className="flex flex-wrap items-center gap-2 justify-between">
-          <div role="group" aria-label="Filtrar tareas" className="flex w-full sm:w-auto sm:inline-flex gap-1 p-1 rounded-xl" style={{ background: 'var(--neu-bg3)' }}>
+          <div role="group" aria-label="Filtrar tareas" className="flex w-full sm:w-auto sm:inline-flex gap-1.5">
             {FILTROS.map((f) => (
               <button
                 key={f.id}
                 onClick={() => setFiltro(f.id)}
                 aria-pressed={filtro === f.id}
-                className={`sin-tactil pointer-coarse:min-h-11 min-h-9 flex-1 sm:flex-none justify-center px-1.5 sm:px-3.5 rounded-lg text-[13px] sm:text-sm font-semibold inline-flex items-center gap-1 sm:gap-2 transition-colors ${
-                  filtro === f.id ? 'shadow-sm' : 'text-[var(--neu-ink3)]'
-                }`}
-                style={filtro === f.id ? { background: 'var(--neu-card)', color: 'var(--accent-texto)' } : undefined}
+                className="sin-tactil pointer-coarse:min-h-11 min-h-9 flex-1 sm:flex-none justify-center px-1.5 sm:px-4 rounded-full text-[13px] sm:text-sm font-semibold inline-flex items-center gap-1 sm:gap-2 transition-colors"
+                style={filtro === f.id ? { background: 'var(--tinta-boton)', color: 'var(--tinta-boton-texto)' } : { background: 'var(--neu-bg3)', color: 'var(--neu-ink2)' }}
               >
                 {f.etiqueta}
-                <span className="text-[12px] tabular-nums px-1.5 rounded-full" style={{ background: filtro === f.id ? 'color-mix(in srgb, var(--accent-base) 12%, transparent)' : 'transparent' }}>
+                <span className="text-[12px] tabular-nums px-1.5 rounded-full" style={{ opacity: 0.7 }}>
                   {cuentas[f.id]}
                 </span>
               </button>
@@ -368,8 +366,8 @@ export function TareasView() {
                     {g.detalle && <span className="text-[13px]" style={{ color: 'var(--neu-ink3)' }}>{g.detalle}</span>}
                   </h2>
                 )}
-                <div className={`rounded-tarjeta border px-4 shadow-tarjeta ${c.tarjeta}`}>
-                  <ul className={`divide-y ${c.modoOscuro ? 'divide-zinc-800' : 'divide-zinc-100'}`}>
+                <div>
+                  <ul className="space-y-2 fila-tarea-tarjeta">
                     <AnimatePresence initial={false}>
                       {g.tareas.map((t) => (
                         <ItemLista key={t.id}>

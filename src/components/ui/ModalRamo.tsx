@@ -319,7 +319,7 @@ export function ModalRamo({ abierto, ramoEditando, onCerrar }: Props) {
                     className="rounded-lg overflow-hidden text-left transition-transform"
                     style={{ boxShadow: diseno === d.id ? `0 0 0 2px ${modoOscuro ? '#121620' : '#ffffff'}, 0 0 0 4px ${color}` : 'none', transform: diseno === d.id ? 'scale(1.03)' : 'scale(1)' }}
                   >
-                    <BandaRamo color={color} diseno={d.id} className="h-11" />
+                    <BandaRamo color={color} diseno={d.id} suave={false} className="h-11" />
                     <span className={`block text-[11px] font-semibold text-center py-1 ${modoOscuro ? 'bg-zinc-800 text-zinc-300' : 'bg-zinc-100 text-zinc-600'}`}>{d.nombre}</span>
                   </button>
                 ))}

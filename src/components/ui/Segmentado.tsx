@@ -17,7 +17,7 @@ export function Segmentado<T extends string>({
   llena?: boolean
 }) {
   return (
-    <div role="group" aria-label={etiqueta} className={`neu-pressed p-1.5 gap-1 max-w-full ${llena ? 'flex flex-wrap w-full !rounded-2xl' : 'inline-flex !rounded-full'}`}>
+    <div role="group" aria-label={etiqueta} className={`sin-neu bg-[var(--neu-bg3)] p-1.5 gap-1 max-w-full ${llena ? 'flex flex-wrap w-full !rounded-2xl' : 'inline-flex !rounded-full'}`}>
       {opciones.map((o) => {
         const activo = o.valor === valor
         return (
@@ -28,14 +28,14 @@ export function Segmentado<T extends string>({
             disabled={deshabilitado && !activo}
             onClick={() => onChange(o.valor)}
             className={`sin-tactil relative ${grande ? 'h-11 px-6 text-[15px]' : llena ? 'h-10 pointer-coarse:h-11 flex-auto min-w-[30%] sm:min-w-0 px-3 text-[13px] whitespace-nowrap' : 'h-9 pointer-coarse:h-11 px-4 text-[13px]'} rounded-full font-bold transition-colors disabled:opacity-40 ${
-              activo ? 'text-[var(--accent-texto)]' : 'text-[var(--neu-ink3)] hover:text-[var(--neu-ink2)]'
+              activo ? 'text-[var(--tinta-boton-texto)] font-semibold' : 'text-[var(--neu-ink2)] hover:text-[var(--neu-ink)]'
             }`}
           >
             {activo && (
               <motion.span
                 layoutId={`pildora-${id}`}
                 className="absolute inset-0 rounded-full"
-                style={{ background: 'var(--neu-bg)', boxShadow: 'var(--neu-chica)' }}
+                style={{ background: 'var(--tinta-boton)' }}
                 transition={{ type: 'spring', stiffness: 500, damping: 38 }}
               />
             )}

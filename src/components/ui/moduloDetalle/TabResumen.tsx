@@ -17,9 +17,9 @@ function fechaCorta(fecha: string): string {
 }
 
 /** Tarjeta del resumen: título pequeño, contenido y, si hace falta, una acción. */
-function Panel({ titulo, icono, children }: { titulo: string; icono: string; children: React.ReactNode }) {
+function Panel({ titulo, icono, children, fondo }: { titulo: string; icono: string; children: React.ReactNode; fondo?: string }) {
   return (
-    <section className="neu-raised p-4 flex flex-col gap-3 min-w-0" aria-label={titulo}>
+    <section className="neu-raised p-4 flex flex-col gap-3 min-w-0" style={fondo ? { background: fondo, boxShadow: 'none' } : undefined} aria-label={titulo}>
       <h2 className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-wide" style={{ color: 'var(--neu-ink3)' }}>
         <i className={`ti ${icono} text-base`} style={{ color: 'var(--accent-texto)' }} aria-hidden="true" />
         {titulo}
@@ -169,7 +169,7 @@ export function TabResumen({
           </div>
         </Panel>
 
-        <Panel titulo="Tu nota" icono="ti-chart-line">
+        <Panel titulo="Tu nota" icono="ti-chart-line" fondo="var(--pastel-menta)">
           {notas.estado === 'sin-datos' ? (
             <>
               <p className="text-xs" style={suave}>Cuando agregues tus evaluaciones, aquí verás tu promedio y cuánto necesitas para aprobar.</p>

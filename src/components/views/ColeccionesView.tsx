@@ -242,7 +242,7 @@ function ListaColecciones() {
         </div>
 
         {ordenadas.length === 0 ? (
-          <EmptyState onCrear={() => setModalNueva(true)} modoOscuro={modoOscuro} />
+          <EmptyState onCrear={() => setModalNueva(true)} />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <AnimatePresence>
@@ -355,33 +355,26 @@ function SeccionPlantillas({
   )
 }
 
-function EmptyState({ onCrear, modoOscuro }: { onCrear: () => void; modoOscuro: boolean }) {
+function EmptyState({ onCrear }: { onCrear: () => void }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="text-center py-20"
+      className="rounded-[26px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4"
+      style={{ background: 'var(--pastel-lila)' }}
     >
-      <div
-        className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
-        style={{ background: modoOscuro ? 'color-mix(in srgb, var(--accent-base) 15%, transparent)' : 'color-mix(in srgb, var(--accent-base) 6%, transparent)' }}
-      >
-        <i className="ti ti-stack-2 text-3xl" style={{ color: 'var(--accent-texto)' }} />
+      <div className="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: 'var(--neu-card)' }}>
+        <i className="ti ti-stack-2 text-3xl" style={{ color: 'var(--neu-ink)' }} />
       </div>
-      <h2 className={`text-lg font-semibold mb-2 ${modoOscuro ? 'text-white' : 'text-zinc-900'}`}>
-        Aún no tienes colecciones
-      </h2>
-      <p className={`text-sm max-w-sm mx-auto mb-6 leading-relaxed ${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
-        Por ejemplo: "Extinción de los contratos" con los Art. 1545, 1567 y 1698 del
-        Código Civil, todos a la vista, sin cambiar de pantalla.
-      </p>
-      <button
-        onClick={onCrear}
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white transition-opacity hover:opacity-90"
-        style={{ background: VERDE }}
-      >
-        <i className="ti ti-plus text-base" />
+      <div className="flex-1 min-w-0">
+        <h2 className="text-lg font-bold mb-1" style={{ color: 'var(--neu-ink)' }}>Aún no tienes colecciones</h2>
+        <p className="text-sm leading-relaxed" style={{ color: 'var(--neu-ink2)' }}>
+          Por ejemplo: «Extinción de los contratos» con los Art. 1545, 1567 y 1698 del Código Civil, todos a la vista, sin cambiar de pantalla.
+        </p>
+      </div>
+      <button onClick={onCrear} className="boton boton-primario flex-shrink-0 px-5">
+        <i className="ti ti-plus text-base" aria-hidden="true" />
         Crear tu primera colección
       </button>
     </motion.div>

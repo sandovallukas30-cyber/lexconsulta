@@ -139,7 +139,7 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
   // el anillo: en Pomodoro se vacía; en Flowtime se llena con cada bloque del largo de un Pomodoro
   const bloque = Math.max(60_000, s.ajustes.foco * 60_000)
   const progreso = flow ? (ms % bloque) / bloque || (ms > 0 ? 1 : 0) : s.totalMs ? ms / s.totalMs : 0
-  const color = 'var(--accent-base)' // el acento que elige la persona, también en los descansos
+  const color = 'var(--tinta-boton)' // tinta oscura (en oscuro, clara), también en los descansos
   const detenido = s.estado === 'detenido'
 
   const pendientes = useMemo(
@@ -215,7 +215,7 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
         <button
           onClick={corriendo ? s.pausar : alIniciar}
           className="boton boton-primario px-8 min-w-[140px]"
-          style={{ background: color }}
+          style={{ background: color, color: 'var(--tinta-boton-texto)' }}
         >
           <i className={`ti ${corriendo ? 'ti-player-pause' : 'ti-player-play'}`} aria-hidden="true" />
           {corriendo ? 'Pausar' : s.estado === 'pausado' ? 'Reanudar' : 'Iniciar'}
