@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useStore } from '../../store/useStore'
 import { useAjustes } from '../../store/useAjustes'
@@ -26,6 +26,7 @@ export function TarjetaPerfil() {
   const meta = useEnfoque((e) => e.ajustes.metaDia)
   const [eligiendo, setEligiendo] = useState(false)
   const idSelector = useId()
+  const refSelector = useRef<HTMLElement>(null)
 
   const nombre = perfil?.nombre ?? 'Sin cuenta'
   const racha = calcularRachaEstudio(dias)
@@ -91,7 +92,7 @@ export function TarjetaPerfil() {
               <div key={c.etiqueta} className="px-2 py-3 text-center" style={i > 0 ? { boxShadow: 'inset 1px 0 0 var(--neu-line)' } : undefined}>
                 <dd className="text-xl font-bold tabular-nums leading-none" style={{ color: 'var(--neu-ink)' }}>
                   {c.valor}
-                  {c.unidad && <span className="text-sm font-semibold ml-0.5" style={{ color: 'var(--neu-ink2)' }}> {c.unidad}</span>}
+                  {c.unidad && <span className="text-sm leading-none font-semibold ml-0.5" style={{ color: 'var(--neu-ink2)' }}> {c.unidad}</span>}
                 </dd>
                 <dt className="text-xs mt-1.5 flex items-center justify-center gap-1" style={{ color: 'var(--neu-ink2)' }}>
                   <i className={`ti ${c.icono}`} aria-hidden="true" /> {c.etiqueta}
@@ -113,6 +114,8 @@ export function TarjetaPerfil() {
         {eligiendo && (
           <motion.section
             id={idSelector}
+            ref={refSelector}
+            onAnimationComplete={() => refSelector.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })}
             aria-label="Elegir foto de perfil"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
