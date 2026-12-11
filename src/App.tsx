@@ -164,13 +164,13 @@ function App() {
 
   return (
     <div
-      className={`h-full w-full overflow-hidden bg-[var(--marco-fondo)] escritorio:p-3 ${modoOscuro ? 'dark' : ''}`}
+      className={`h-full w-full overflow-hidden bg-[var(--marco-fondo)] ${modoOscuro ? 'dark' : ''}`}
     >
       <a href="#contenido" className="saltar-contenido">Saltar al contenido</a>
       {/* En escritorio la app es un marco flotante: menú con degradado a la izquierda y un panel blanco redondeado a la derecha */}
-      <div className="marco-app flex h-full w-full overflow-hidden bg-[var(--neu-bg)] escritorio:bg-[image:var(--marco-lateral)] escritorio:rounded-[26px] escritorio:shadow-[var(--sombra-marco)]">
+      <div className="marco-app flex h-full w-full overflow-hidden bg-[var(--neu-bg)] escritorio:bg-[image:var(--marco-lateral)]">
       <Sidebar />
-      <div className="panel-app flex-1 flex flex-col overflow-hidden relative bg-[var(--neu-bg)] escritorio:m-3 escritorio:ml-0 escritorio:rounded-[26px]">
+      <div className="panel-app flex-1 flex flex-col overflow-hidden relative bg-[var(--neu-bg)] escritorio:rounded-l-[26px]">
         <MigasDePan />
         <div className="flex-1 flex overflow-hidden">
           <main id="contenido" ref={refContenido} tabIndex={-1} data-vista={vistaActiva} className="flex-1 overflow-y-auto outline-none">
