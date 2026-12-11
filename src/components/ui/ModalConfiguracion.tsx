@@ -1,22 +1,17 @@
-import { DONACION_URL } from '../../config'
-import { ApoyarPrimaLex } from './ApoyarPrimaLex'
+import { TarjetaPerfil } from './TarjetaPerfil'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useStore } from '../../store/useStore'
 import { useAjustes } from '../../store/useAjustes'
 import { useCuenta } from '../../store/useCuenta'
 import { useDialogo } from '../../hooks/useDialogo'
-import { cuentasDisponibles } from '../../services/supabase'
 import { fechaUltimoRespaldo } from '../../services/respaldo'
 import { usoDisponible } from '../../services/uso'
 import { esAdministrador } from '../../services/panelUso'
 import { TEMAS, type TemaColorId } from '../../theme'
-import { AVATARES_ANIMALES } from '../../data/avataresAnimales'
 import { BARRA_INFERIOR_DEFECTO, BARRA_INFERIOR_MAX, DESTINOS_NAVEGACION, barraInferiorValida } from '../../data/destinosNavegacion'
 import { cargarFuenteLectura, esFuenteLectura, FUENTES_LECTURA, FUENTE_LECTURA_DEFECTO } from '../../services/fuentesLectura'
 import type { PestanaConfig, VistaId } from '../../types'
-import { AvatarAnimal } from './AvatarAnimal'
-import { AvatarUsuario } from './AvatarUsuario'
 import { Segmentado } from './Segmentado'
 import { ModalCodigos } from './ModalCodigos'
 import { ModalRespaldo } from './ModalRespaldo'
@@ -51,7 +46,7 @@ const GRUPOS: { nombre: string; secciones: Seccion[] }[] = [
   {
     nombre: 'Tú',
     secciones: [
-      { id: 'perfil', etiqueta: 'Perfil', icono: 'ti-user-circle', titulo: 'Tu perfil', descripcion: 'Quién eres en Prima Lex y cómo te ves.' },
+      { id: 'perfil', etiqueta: 'Perfil', icono: 'ti-user-circle', titulo: 'Tu perfil' },
     ],
   },
   {
@@ -174,7 +169,7 @@ export function ModalConfiguracion({ abierto, onCerrar, pestanaInicial = 'perfil
                 <h3 className="text-xl font-extrabold" style={{ color: 'var(--neu-ink)' }}>{seccion.titulo}</h3>
                 {seccion.descripcion && <p className="text-sm mt-0.5 mb-5" style={{ color: 'var(--neu-ink2)' }}>{seccion.descripcion}</p>}
                 {!seccion.descripcion && <div className="mb-4" />}
-                {pestana === 'perfil' && <SeccionPerfil modoOscuro={modoOscuro} />}
+                {pestana === 'perfil' && <SeccionPerfil />}
                 {pestana === 'apariencia' && <SeccionApariencia modoOscuro={modoOscuro} />}
                 {pestana === 'lectura' && <SeccionLectura />}
                 {pestana === 'avisos' && <><Grupo modoOscuro={modoOscuro}><AjusteAvisos /></Grupo><div className="mt-4"><Grupo modoOscuro={modoOscuro}><AjusteConfirmaciones /></Grupo></div></>}
@@ -233,79 +228,8 @@ function Grupo({ titulo, descripcion, children, modoOscuro }: { titulo?: string;
   )
 }
 
-function SeccionPerfil({ modoOscuro }: { modoOscuro: boolean }) {
-  const perfil = useCuenta((s) => s.perfil)
-  const abrirCuenta = useCuenta((s) => s.abrirModal)
-  const animal = useAjustes((s) => s.avatarAnimal)
-  const poner = useAjustes((s) => s.set)
-  const nombre = perfil?.nombre ?? 'Sin cuenta'
-  return (
-    <>
-      <Grupo modoOscuro={modoOscuro}>
-        <div className="flex items-center gap-3.5">
-          <AvatarUsuario nombre={perfil?.nombre ?? 'Prima Lex'} url={perfil?.avatar ?? null} grande />
-          <div className="min-w-0 flex-1">
-            <p className="font-bold truncate" style={{ color: 'var(--neu-ink)' }}>{nombre}</p>
-            <p className="text-sm truncate" style={{ color: 'var(--neu-ink2)' }}>
-              {perfil ? perfil.email : 'Tus datos se guardan solo en este dispositivo.'}
-            </p>
-          </div>
-        </div>
-        {cuentasDisponibles && (
-          <div className="flex flex-wrap items-center gap-3">
-            <button onClick={abrirCuenta} className="boton boton-suave">
-              <i className={`ti ${perfil ? 'ti-settings-2' : 'ti-login'}`} aria-hidden="true" />
-              {perfil ? 'Gestionar mi cuenta' : 'Entrar o crear una cuenta'}
-            </button>
-            <p className="text-xs flex-1 min-w-[200px]" style={{ color: 'var(--neu-ink3)' }}>
-              {perfil ? 'Sincronización, cerrar sesión y eliminar la cuenta.' : 'Con una cuenta, tus apuntes y tareas se respaldan y se ven en todos tus dispositivos.'}
-            </p>
-          </div>
-        )}
-      </Grupo>
-
-      {DONACION_URL && (
-        <Grupo titulo="Apoyar Prima Lex" modoOscuro={modoOscuro}>
-          <ApoyarPrimaLex />
-        </Grupo>
-      )}
-
-      <Grupo titulo="Foto de perfil" descripcion="Elige un animal. Se guarda en este dispositivo." modoOscuro={modoOscuro}>
-        <div role="radiogroup" aria-label="Foto de perfil" className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-7 gap-2">
-          <OpcionAvatar activa={animal === null} etiqueta={perfil?.avatar ? 'Mi foto' : 'Inicial'} onClick={() => poner({ avatarAnimal: null })}>
-            {perfil?.avatar ? (
-              <img src={perfil.avatar} alt="" referrerPolicy="no-referrer" className="w-16 h-16 rounded-full object-cover" />
-            ) : (
-              <span className="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-extrabold text-white" style={{ background: 'var(--accent-base)' }} aria-hidden="true">
-                {(perfil?.nombre ?? 'Prima Lex').trim().charAt(0).toUpperCase() || '?'}
-              </span>
-            )}
-          </OpcionAvatar>
-          {AVATARES_ANIMALES.map((a) => (
-            <OpcionAvatar key={a.id} activa={animal === a.id} etiqueta={a.nombre} onClick={() => poner({ avatarAnimal: a.id })}>
-              <AvatarAnimal id={a.id} className="w-16 h-16" />
-            </OpcionAvatar>
-          ))}
-        </div>
-      </Grupo>
-    </>
-  )
-}
-
-function OpcionAvatar({ activa, etiqueta, onClick, children }: { activa: boolean; etiqueta: string; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={activa}
-      onClick={onClick}
-      className="sin-tactil flex flex-col items-center gap-1.5 rounded-2xl p-2 transition-all hover:-translate-y-0.5"
-      style={activa ? { background: 'color-mix(in srgb, var(--accent-base) 12%, transparent)', boxShadow: '0 0 0 2px var(--accent-base)' } : undefined}
-    >
-      {children}
-      <span className="text-xs font-semibold" style={{ color: activa ? 'var(--accent-texto)' : 'var(--neu-ink2)' }}>{etiqueta}</span>
-    </button>
-  )
+function SeccionPerfil() {
+  return <TarjetaPerfil />
 }
 
 function SeccionApariencia({ modoOscuro }: { modoOscuro: boolean }) {
