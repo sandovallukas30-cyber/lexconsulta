@@ -119,6 +119,13 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
   const unidadesRamo = useStore((st) => (s.ramoId ? st.academicoModulos[s.ramoId]?.unidades : undefined)) ?? []
   const [panel, setPanel] = useState<'ajustes' | 'ambiente' | null>(null)
   const alternar = (p: 'ajustes' | 'ambiente') => setPanel((a) => (a === p ? null : p))
+  // Escape cierra el panel lateral
+  useEffect(() => {
+    if (!panel) return
+    const alTeclear = (ev: KeyboardEvent) => ev.key === 'Escape' && setPanel(null)
+    window.addEventListener('keydown', alTeclear)
+    return () => window.removeEventListener('keydown', alTeclear)
+  }, [panel])
   const conFondo = useConFondo()
   const fondoId = useEnfoqueLocal((st) => st.fondo)
   const sonidoId = useEnfoqueLocal((st) => st.sonido)
