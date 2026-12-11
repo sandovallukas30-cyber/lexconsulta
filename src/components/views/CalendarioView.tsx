@@ -554,7 +554,7 @@ export function CalendarioView() {
   const tareas = useStore((s) => s.tareasPlan)
   const ramos = useStore((s) => s.ramos)
   const hoy = hoyISO()
-  const [modo, setModo] = useState<'mes' | 'semana'>('semana')
+  const [modo, setModo] = useState<'mes' | 'semana'>(() => (typeof window !== 'undefined' && window.innerWidth < 700 ? 'mes' : 'semana'))
   const [ancla, setAncla] = useState(hoy)
   const [seleccion, setSeleccion] = useState(hoy)
   const [tipos, setTipos] = useState<Set<TipoItem>>(new Set(TODOS))
