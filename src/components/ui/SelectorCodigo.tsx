@@ -104,12 +104,11 @@ export function SelectorCodigo({ titulo, descripcion, onElegir }: Props) {
               onChange={(e) => setFiltro(e.target.value)}
               placeholder="Nombre o número (ej. 18.290)"
               aria-label="Filtrar códigos y leyes"
-              className={`w-full rounded-xl pl-10 pr-3 min-h-[48px] text-sm outline-none border campo-foco transition-colors focus:border-[var(--accent-base)] ${
-                modoOscuro ? 'bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500' : 'bg-white border-zinc-200 text-zinc-900 placeholder:text-zinc-400'
-              }`}
+              className="w-full rounded-full pl-10 pr-3 min-h-[44px] text-sm outline-none border border-transparent campo-foco transition-colors focus:border-[var(--accent-base)]"
+              style={{ background: 'var(--neu-bg3)', color: 'var(--neu-ink)' }}
             />
           </div>
-          <div role="group" aria-label="Tipo de norma" className="inline-flex flex-wrap gap-1 p-1 rounded-xl" style={{ background: 'var(--neu-bg3)' }}>
+          <div role="group" aria-label="Tipo de norma" className="inline-flex flex-wrap gap-1.5">
             {CATEGORIAS.map((cat) => {
               const activa = catFiltro === cat.id
               return (
@@ -117,8 +116,8 @@ export function SelectorCodigo({ titulo, descripcion, onElegir }: Props) {
                   key={cat.id}
                   onClick={() => setCatFiltro(cat.id)}
                   aria-pressed={activa}
-                  className={`sin-tactil pointer-coarse:min-h-11 min-h-10 px-3.5 rounded-lg text-sm font-semibold transition-colors ${activa ? 'shadow-sm' : 'text-[var(--neu-ink3)]'}`}
-                  style={activa ? { background: 'var(--neu-card)', color: 'var(--neu-ink)' } : undefined}
+                  className="sin-tactil pointer-coarse:min-h-11 min-h-10 px-4 rounded-full text-sm font-semibold transition-colors"
+                  style={activa ? { background: 'var(--tinta-boton)', color: 'var(--tinta-boton-texto)' } : { background: 'var(--neu-bg3)', color: 'var(--neu-ink2)' }}
                 >
                   {cat.etiqueta}
                   {cat.id === 'todos' && <span className="ml-1.5 text-[12px] tabular-nums opacity-70">{cuentaCat('todos')}</span>}
@@ -333,6 +332,8 @@ interface CodigoCardProps {
   delay: number
 }
 
+const PASTELES = ['var(--pastel-lila)', 'var(--pastel-cielo)', 'var(--pastel-rosa)', 'var(--pastel-durazno)', 'var(--pastel-menta)']
+
 function CodigoCard({ codigo, onClick, modoOscuro, delay }: CodigoCardProps) {
   return (
     <motion.button
@@ -355,9 +356,9 @@ function CodigoCard({ codigo, onClick, modoOscuro, delay }: CodigoCardProps) {
       <div className="flex items-start gap-3 mb-2 sm:mb-3">
         <span
           className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
-          style={{ background: modoOscuro ? 'color-mix(in srgb, var(--accent-base) 19%, transparent)' : 'color-mix(in srgb, var(--accent-base) 8%, transparent)' }}
+          style={{ background: PASTELES[[...codigo.tipo].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PASTELES.length] }}
         >
-          <i className="ti ti-book-2 text-xl" style={{ color: 'var(--accent-texto)' }} />
+          <i className="ti ti-book-2 text-xl" style={{ color: 'var(--neu-ink)' }} />
         </span>
         <div className="flex-1 min-w-0">
           <h3 title={codigo.nombre} className={`text-[17px] font-bold leading-tight line-clamp-2 ${modoOscuro ? 'text-white' : 'text-zinc-900'}`}>

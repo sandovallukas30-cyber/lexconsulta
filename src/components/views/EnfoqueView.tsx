@@ -21,10 +21,7 @@ import { SelectorRamo } from '../ui/SelectorRamo'
 import { colorRamo, hoyISO, nombreRamo } from '../../services/tareasPlan'
 import {
   horasMin,
-  lunesDe,
   minutosEnFecha,
-  minutosPorDia,
-  minutosPorRamo,
   mmss,
   NOMBRE_MODO,
   rachaMeta,
@@ -34,7 +31,6 @@ import {
 
 const ModoConcentracion = lazy(() => import('../enfoque/ModoConcentracion').then((m) => ({ default: m.ModoConcentracion })))
 
-const DIA_INICIAL = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 
 function useEstilos() {
   const modoOscuro = useStore((s) => s.modoOscuro)
@@ -90,23 +86,20 @@ function Paso({
 }
 
 /** Botón grande que abre un panel (Ajustes, Fondo y sonido): con ícono, título y un resumen de lo elegido. */
-function BotonPanel({ icono, titulo, resumen, abierto, onClick }: { icono: string; titulo: string; resumen: string; abierto: boolean; onClick: () => void }) {
+function BotonPastel({ icono, titulo, resumen, fondo, abierto, onClick }: { icono: string; titulo: string; resumen: string; fondo: string; abierto: boolean; onClick: () => void }) {
   return (
     <button
-      type="button"
       onClick={onClick}
       aria-expanded={abierto}
-      className="sin-neu flex items-center gap-3 p-3.5 min-h-[68px] w-full text-left rounded-[18px] transition-shadow"
-      style={{ background: 'var(--neu-card)', boxShadow: abierto ? 'var(--neu-presionada)' : 'var(--neu-elevada)', color: 'var(--neu-ink)' }}
+      className="flex items-center gap-3 text-left rounded-2xl px-4 py-3 min-h-[56px] transition-transform active:scale-[0.98]"
+      style={{ background: fondo, color: 'var(--neu-ink)', outline: abierto ? '2px solid var(--tinta-boton)' : 'none', outlineOffset: '-2px' }}
     >
-      <span className="w-11 h-11 rounded-[14px] flex items-center justify-center flex-shrink-0" style={{ boxShadow: 'var(--neu-chica)', color: 'var(--accent-texto)' }}>
-        <i className={`ti ${icono} text-xl`} aria-hidden="true" />
+      <i className={`ti ${icono} text-xl`} aria-hidden="true" />
+      <span className="flex-1 min-w-0">
+        <span className="block text-[11px] font-semibold" style={{ color: 'var(--neu-ink2)' }}>{titulo}</span>
+        <span className="block text-sm font-bold truncate">{resumen}</span>
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-bold">{titulo}</span>
-        <span className="block text-xs leading-snug" style={{ color: 'var(--neu-ink2)' }}>{resumen}</span>
-      </span>
-      <i className={`ti ti-chevron-right transition-transform flex-shrink-0 ${abierto ? 'rotate-90' : ''}`} style={{ color: 'var(--neu-ink3)' }} aria-hidden="true" />
+      <i className={`ti ti-chevron-down text-sm transition-transform ${abierto ? 'rotate-180' : ''}`} aria-hidden="true" />
     </button>
   )
 }
@@ -176,6 +169,71 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
       {/* el fondo elegido se ve aquí mismo (no solo en el modo concentración); con ese modo abierto no se dibuja dos veces */}
       {!concentracion && <FondoEnfoque />}
       <div className="relative z-10 w-full flex flex-col items-center">
+      <div className="w-full max-w-md mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label className="block">
+          <span className={`block text-xs font-medium mb-1 ${e.suave}`}>¿De qué asignatura?</span>
+          <SelectorRamo
+            valor={s.ramoId}
+            onChange={(v) => s.setObjetivo(v, v === s.ramoId ? s.tareaId : null)}
+            className={e.campo}
+            etiqueta="Asignatura de la sesión"
+            textoVacio="Sin asignatura"
+          />
+        </label>
+        {unidadesRamo.length > 0 && (
+          <label className="block sm:col-span-2 sm:order-last">
+            <span className={`block text-xs font-medium mb-1 ${e.suave}`}>¿Qué unidad?</span>
+            <SelectPrima aria-label="Unidad de la sesión" value={s.unidadId ?? ''} onChange={(ev) => s.setUnidad(ev.target.value || null)} className={e.campo}>
+              <option value="">Todo el ramo</option>
+              {unidadesRamo.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.nombre}
+                </option>
+              ))}
+            </SelectPrima>
+          </label>
+        )}
+        <label className="block">
+          <span className={`block text-xs font-medium mb-1 ${e.suave}`}>¿Con qué tarea?</span>
+          <SelectPrima
+            aria-label="Tarea de la sesión"
+            value={s.tareaId ?? ''}
+            onChange={(ev) => {
+              const t = tareas.find((x) => x.id === ev.target.value)
+              s.setObjetivo(t?.ramoId ?? s.ramoId, t?.id ?? null)
+            }}
+            className={e.campo}
+          >
+            <option value="">Sin tarea</option>
+            {pendientes.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.titulo}
+              </option>
+            ))}
+          </SelectPrima>
+        </label>
+      </div>
+
+      {detenido && !flow && s.modo === 'foco' && (
+        <div className="flex items-center justify-center gap-1.5 mt-4 flex-wrap" role="group" aria-label="Duraciones rápidas">
+          {DURACIONES.map((d) => {
+            const activa = s.ajustes.foco === d.foco && s.ajustes.corto === d.corto
+            return (
+              <button
+                key={d.foco}
+                onClick={() => s.ajustar({ foco: d.foco, corto: d.corto, largo: d.largo })}
+                aria-pressed={activa}
+                title={`${d.foco} min de enfoque, ${d.corto} de descanso`}
+                aria-label={`${d.foco} · ${d.corto}: ${d.foco} minutos de enfoque y ${d.corto} de descanso`}
+                className={`boton boton-chico ${activa ? 'boton-primario' : 'boton-fantasma'}`}
+              >
+                {d.foco} · {d.corto}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
       <Segmentado<Modo>
         id="modo"
         etiqueta="Modo del temporizador"
@@ -189,10 +247,10 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
         ]}
       />
 
-      <div className="my-6">
+      <div className="my-4">
         <AnilloProgreso
           progreso={progreso}
-          tamano={260}
+          tamano={210}
           grosor={14}
           color={color}
           modoOscuro={e.modoOscuro}
@@ -242,26 +300,6 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
         </p>
       )}
 
-      {detenido && !flow && s.modo === 'foco' && (
-        <div className="flex items-center justify-center gap-1.5 mt-4 flex-wrap" role="group" aria-label="Duraciones rápidas">
-          {DURACIONES.map((d) => {
-            const activa = s.ajustes.foco === d.foco && s.ajustes.corto === d.corto
-            return (
-              <button
-                key={d.foco}
-                onClick={() => s.ajustar({ foco: d.foco, corto: d.corto, largo: d.largo })}
-                aria-pressed={activa}
-                title={`${d.foco} min de enfoque, ${d.corto} de descanso`}
-                aria-label={`${d.foco} · ${d.corto}: ${d.foco} minutos de enfoque y ${d.corto} de descanso`}
-                className={`boton boton-chico ${activa ? 'boton-primario' : 'boton-fantasma'}`}
-              >
-                {d.foco} · {d.corto}
-              </button>
-            )
-          })}
-        </div>
-      )}
-
       <div className="flex items-center justify-center gap-2 mt-4 flex-wrap">
         {!flow && s.estado !== 'detenido' && (
           <button onClick={() => { s.extender(5); avisar.info('Se sumaron 5 minutos a este tramo') }} className="boton boton-fantasma boton-chico" title="Sumar 5 minutos a este tramo" aria-label="Sumar 5 minutos a este tramo">
@@ -287,88 +325,32 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
         ))}
       </div>
 
-      <div className="w-full max-w-md mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label className="block">
-          <span className={`block text-xs font-medium mb-1 ${e.suave}`}>¿De qué asignatura?</span>
-          <SelectorRamo
-            valor={s.ramoId}
-            onChange={(v) => s.setObjetivo(v, v === s.ramoId ? s.tareaId : null)}
-            className={e.campo}
-            etiqueta="Asignatura de la sesión"
-            textoVacio="Sin asignatura"
-          />
-        </label>
-        {unidadesRamo.length > 0 && (
-          <label className="block sm:col-span-2 sm:order-last">
-            <span className={`block text-xs font-medium mb-1 ${e.suave}`}>¿Qué unidad?</span>
-            <SelectPrima aria-label="Unidad de la sesión" value={s.unidadId ?? ''} onChange={(ev) => s.setUnidad(ev.target.value || null)} className={e.campo}>
-              <option value="">Todo el ramo</option>
-              {unidadesRamo.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.nombre}
-                </option>
-              ))}
-            </SelectPrima>
-          </label>
-        )}
-        <label className="block">
-          <span className={`block text-xs font-medium mb-1 ${e.suave}`}>¿Con qué tarea?</span>
-          <SelectPrima
-            aria-label="Tarea de la sesión"
-            value={s.tareaId ?? ''}
-            onChange={(ev) => {
-              const t = tareas.find((x) => x.id === ev.target.value)
-              s.setObjetivo(t?.ramoId ?? s.ramoId, t?.id ?? null)
-            }}
-            className={e.campo}
-          >
-            <option value="">Sin tarea</option>
-            {pendientes.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.titulo}
-              </option>
-            ))}
-          </SelectPrima>
-        </label>
+      <div className="w-full max-w-xl mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <BotonPastel icono="ti-adjustments-horizontal" titulo="Técnica" resumen={flow ? 'Flowtime' : 'Pomodoro'} fondo="var(--pastel-lila)" abierto={panel === 'ajustes'} onClick={() => alternar('ajustes')} />
+        <BotonPastel icono="ti-photo" titulo="Fondo" resumen={nombreFondo} fondo="var(--pastel-cielo)" abierto={panel === 'ambiente'} onClick={() => alternar('ambiente')} />
+        <BotonPastel icono="ti-volume" titulo="Sonido" resumen={sonidoId !== 'apagado' && nombreSonido ? nombreSonido : 'Silencio'} fondo="var(--pastel-menta)" abierto={panel === 'ambiente'} onClick={() => alternar('ambiente')} />
       </div>
-
-      <div className="mt-6 pt-5 w-full max-w-md flex flex-col items-center gap-3 border-t" style={{ borderColor: 'var(--neu-line)' }}>
-        <p className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--neu-ink3)' }}>Técnica de estudio</p>
-        <Segmentado<Tecnica>
-          id="tecnica"
-          etiqueta="Técnica"
-          grande
-          valor={s.tecnica}
-          onChange={s.setTecnica}
-          deshabilitado={!detenido}
-          opciones={[
-            { valor: 'pomodoro', texto: 'Pomodoro' },
-            { valor: 'flowtime', texto: 'Flowtime' },
-          ]}
-        />
-        <p className={`text-xs text-center max-w-sm ${e.suave}`}>
-          {flow
-            ? 'Flowtime: el reloj sube mientras te concentras y paras cuando quieras; el descanso se sugiere según cuánto enfocaste.'
-            : `Pomodoro: ${s.ajustes.foco} min de enfoque y ${s.ajustes.corto} de descanso; cada ${s.ajustes.cada} enfoques, un descanso largo de ${s.ajustes.largo}.`}
-        </p>
-
-        <div className="grid grid-cols-2 gap-3 w-full mt-2">
-          <BotonPanel
-            icono="ti-adjustments-horizontal"
-            titulo="Ajustes"
-            resumen={`${s.ajustes.foco} · ${s.ajustes.corto} · ${s.ajustes.largo} min`}
-            abierto={panel === 'ajustes'}
-            onClick={() => alternar('ajustes')}
+      {panel === 'ajustes' && (
+        <div className="w-full max-w-md mt-4 flex flex-col items-center gap-3">
+          <Segmentado<Tecnica>
+            id="tecnica"
+            etiqueta="Técnica"
+            grande
+            valor={s.tecnica}
+            onChange={s.setTecnica}
+            deshabilitado={!detenido}
+            opciones={[
+              { valor: 'pomodoro', texto: 'Pomodoro' },
+              { valor: 'flowtime', texto: 'Flowtime' },
+            ]}
           />
-          <BotonPanel
-            icono="ti-photo"
-            titulo="Fondo y sonido"
-            resumen={`${nombreFondo}${sonidoId !== 'apagado' && nombreSonido ? (nombreSonido === nombreFondo ? ' · con sonido' : ` · ${nombreSonido}`) : ''}`}
-            abierto={panel === 'ambiente'}
-            onClick={() => alternar('ambiente')}
-          />
+          <p className={`text-xs text-center max-w-sm ${e.suave}`}>
+            {flow
+              ? 'Flowtime: el reloj sube mientras te concentras y paras cuando quieras; el descanso se sugiere según cuánto enfocaste.'
+              : `Pomodoro: ${s.ajustes.foco} min de enfoque y ${s.ajustes.corto} de descanso; cada ${s.ajustes.cada} enfoques, un descanso largo de ${s.ajustes.largo}.`}
+          </p>
         </div>
-      </div>
+      )}
 
       {panel === 'ambiente' && (
         <div className="w-full max-w-md mt-4">
@@ -402,19 +384,13 @@ function Resumen() {
   const e = useEstilos()
   const sesiones = useEnfoque((s) => s.sesiones)
   const ajustes = useEnfoque((s) => s.ajustes)
-  const ramos = useStore((s) => s.ramos)
   const hoy = hoyISO()
   const minHoy = minutosEnFecha(sesiones, hoy)
   const racha = rachaMeta(sesiones, ajustes.metaDia, hoy)
-  const semana = useMemo(() => minutosPorDia(sesiones, hoy, 7), [sesiones, hoy])
-  const maxSemana = Math.max(ajustes.metaDia, ...semana.map((d) => d.minutos), 1)
-  const totalSemana = semana.reduce((a, d) => a + d.minutos, 0)
-  const porRamo = useMemo(() => minutosPorRamo(sesiones, lunesDe(hoy)).slice(0, 5), [sesiones, hoy])
-  const maxRamo = Math.max(1, ...porRamo.map((r) => r.minutos))
 
   return (
     <div className="space-y-4">
-      <section className={`${e.tarjeta} flex items-center gap-5`} aria-label="Meta del día">
+      <section className={`${e.tarjeta} flex items-center gap-5`} style={{ background: 'var(--pastel-durazno)', borderColor: 'transparent' }} aria-label="Meta del día">
         <AnilloProgreso progreso={minHoy / Math.max(1, ajustes.metaDia)} tamano={96} grosor={9} modoOscuro={e.modoOscuro} etiqueta={`${minHoy} de ${ajustes.metaDia} minutos hoy`}>
           <span className={`text-lg font-bold tabular-nums ${e.titulo}`}>{Math.round(Math.min(1, minHoy / Math.max(1, ajustes.metaDia)) * 100)}%</span>
         </AnilloProgreso>
@@ -428,56 +404,6 @@ function Resumen() {
         </div>
       </section>
 
-      <section className={e.tarjeta} aria-label="Últimos 7 días">
-        <div className="flex items-baseline justify-between mb-3">
-          <h2 className={`text-sm font-semibold ${e.modoOscuro ? 'text-zinc-200' : 'text-zinc-800'}`}>Últimos 7 días</h2>
-          <span className={`text-xs ${e.suave}`}>{horasMin(totalSemana)}</span>
-        </div>
-        <div className="flex items-end gap-2">
-          {semana.map((d) => {
-            // altura en píxeles: un % no funciona dentro de un contenedor flex sin alto fijo
-            const alto = d.minutos > 0 ? Math.max(6, Math.round((d.minutos / maxSemana) * 88)) : 4
-            const [a, m, dd] = d.fecha.split('-').map(Number)
-            const dow = (new Date(a, m - 1, dd).getDay() + 6) % 7
-            const esHoy = d.fecha === hoy
-            return (
-              <div key={d.fecha} className="flex-1 flex flex-col items-center gap-1.5" title={`${d.fecha}: ${horasMin(d.minutos)}`}>
-                <div className="w-full flex items-end" style={{ height: 88 }}>
-                  <div
-                    className="w-full rounded-md transition-all"
-                    style={{
-                      height: alto,
-                      background: d.minutos >= ajustes.metaDia ? 'var(--accent-base)' : d.minutos > 0 ? 'color-mix(in srgb, var(--accent-base) 45%, transparent)' : e.modoOscuro ? '#1c2230' : '#e6eaf1',
-                    }}
-                  />
-                </div>
-                <span className={`text-[11px] font-semibold ${esHoy ? '' : e.suave}`} style={esHoy ? { color: 'var(--accent-texto)' } : undefined}>
-                  {DIA_INICIAL[dow]}
-                </span>
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
-      {porRamo.length > 0 && (
-        <section className={e.tarjeta} aria-label="Esta semana por asignatura">
-          <h2 className={`text-sm font-semibold mb-3 ${e.modoOscuro ? 'text-zinc-200' : 'text-zinc-800'}`}>Esta semana por asignatura</h2>
-          <ul className="space-y-2.5">
-            {porRamo.map((r) => (
-              <li key={r.ramoId ?? 'sin'}>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className={`truncate ${e.modoOscuro ? 'text-zinc-300' : 'text-zinc-700'}`}>{nombreRamo(r.ramoId, ramos) ?? 'Sin asignatura'}</span>
-                  <span className={`flex-shrink-0 ml-2 ${e.suave}`}>{horasMin(r.minutos)}</span>
-                </div>
-                <div className={`h-2 rounded-full overflow-hidden ${e.modoOscuro ? 'bg-zinc-800' : 'bg-zinc-100'}`}>
-                  <div className="h-full rounded-full" style={{ width: `${(r.minutos / maxRamo) * 100}%`, background: colorRamo(r.ramoId, ramos) }} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   )
 }

@@ -80,7 +80,7 @@ export function RamoFicha({ ramo, modulos, onClick, onEditar }: Props) {
               {ramo.semestre && <div className="text-[11px] font-semibold opacity-90 mb-0.5">{ramo.semestre}</div>}
               <h3 className="text-[17px] font-extrabold leading-tight line-clamp-2" style={{ fontFamily: 'var(--font-head)' }}>{ramo.nombre}</h3>
             </div>
-            <i className={`ti ${icono} text-3xl flex-shrink-0 opacity-90`} aria-hidden="true" />
+            <span className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,.85)', color: '#1d1f2e' }}><i className={`ti ${icono} text-xl`} aria-hidden="true" /></span>
           </div>
         </BandaRamo>
 
