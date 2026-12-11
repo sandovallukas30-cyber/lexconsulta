@@ -278,7 +278,7 @@ export function TabExamenes({
             </p>
           )}
 
-          <div className={`p-4 rounded-tarjeta border ${modoOscuro ? 'bg-zinc-800/40 border-zinc-800' : 'bg-zinc-50 border-zinc-200'}`}>
+          <div className="p-4 rounded-tarjeta" style={{ background: 'var(--pastel-lila)' }}>
             <div className="flex items-center justify-between gap-3 mb-3">
               <span className={`text-xs font-semibold ${modoOscuro ? 'text-zinc-300' : 'text-zinc-600'}`}>Calculadora de nota necesaria</span>
               <div className="flex items-center gap-1.5">

@@ -283,7 +283,7 @@ export function SimulacroPractica({ onVolver, inicial }: { onVolver: () => void;
               </p>
             </section>
           ) : (
-            <section className="neu-raised p-5 space-y-4" aria-label="Armar simulacro">
+            <section className="neu-raised p-5 space-y-4" style={{ background: 'var(--pastel-cielo)', boxShadow: 'none' }} aria-label="Armar simulacro">
               <Segmentado<Modo>
                 id="modo-prueba"
                 etiqueta="Tipo de pregunta"

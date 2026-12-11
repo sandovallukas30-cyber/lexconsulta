@@ -455,13 +455,106 @@ function ProximosDias({ desde }: { desde: string }) {
   )
 }
 
+const PASTEL_RAMOS = ['var(--pastel-lila)', 'var(--pastel-cielo)', 'var(--pastel-rosa)', 'var(--pastel-durazno)', 'var(--pastel-menta)']
+const HORA_INI = 7
+const HORA_FIN = 22
+const ALTO_HORA = 52
+
+/** Semana por horas (como en el diseño): una columna por día, las clases y evaluaciones con hora puestas en su franja y las tareas sin hora en una fila abajo. */
+function SemanaPorHoras({ dias, items, hoy }: { dias: string[]; items: Map<string, ItemCalendario[]>; hoy: string }) {
+  const ramos = useStore((s) => s.ramos)
+  const color = (id: string | null) => {
+    const i = id ? ramos.findIndex((r) => r.id === id) : -1
+    return PASTEL_RAMOS[(i < 0 ? 0 : i) % PASTEL_RAMOS.length]
+  }
+  const horas = Array.from({ length: HORA_FIN - HORA_INI }, (_, i) => HORA_INI + i)
+  const minutos = (h: string) => {
+    const [a, b] = h.split(':').map(Number)
+    return a * 60 + (b || 0)
+  }
+  const conHora = (it: ItemCalendario) => it.tipo !== 'tarea' && !!it.hora && minutos(it.hora) >= HORA_INI * 60 && minutos(it.hora) < HORA_FIN * 60
+  return (
+    <section className="overflow-x-auto" aria-label="Semana por horas">
+      <div className="min-w-[760px]">
+        <div className="grid" style={{ gridTemplateColumns: '48px repeat(7, 1fr)' }}>
+          <span />
+          {dias.map((f, i) => {
+            const esHoy = f === hoy
+            return (
+              <div key={f} className="flex justify-center py-1">
+                <span
+                  className="px-3 py-1 rounded-full text-[13px] font-semibold"
+                  style={esHoy ? { background: 'var(--tinta-boton)', color: 'var(--tinta-boton-texto)' } : { color: 'var(--neu-ink2)' }}
+                >
+                  {DIAS[i]} · {Number(f.slice(8))}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+        <div className="grid relative" style={{ gridTemplateColumns: '48px repeat(7, 1fr)' }}>
+          <div>
+            {horas.map((h) => (
+              <div key={h} className="text-[12px] text-right pr-2" style={{ height: ALTO_HORA, color: 'var(--neu-ink3)' }}>
+                {String(h).padStart(2, '0')}:00
+              </div>
+            ))}
+          </div>
+          {dias.map((f) => (
+            <div key={f} className="relative border-l" style={{ borderColor: 'var(--neu-line)', height: ALTO_HORA * horas.length }}>
+              {horas.map((h) => (
+                <div key={h} className="absolute left-0 right-0 border-t" style={{ top: (h - HORA_INI) * ALTO_HORA, borderColor: 'var(--neu-line)' }} />
+              ))}
+              {(items.get(f) ?? []).filter(conHora).map((it) => (
+                <button
+                  key={it.id}
+                  onClick={() => abrirRamo(it.ramoId)}
+                  className="absolute left-1 right-1 rounded-[14px] px-2 py-1 text-left overflow-hidden"
+                  style={{
+                    top: ((minutos(it.hora!) - HORA_INI * 60) / 60) * ALTO_HORA + 2,
+                    height: ALTO_HORA * 1.3 - 4,
+                    background: it.tipo === 'evaluacion' ? 'var(--pastel-rosa)' : color(it.ramoId),
+                    color: 'var(--neu-ink)',
+                    opacity: it.hecha ? 0.55 : 1,
+                  }}
+                  title={`${it.titulo} · ${it.hora}`}
+                >
+                  <span className="block text-[12px] font-bold leading-tight line-clamp-2">{it.titulo}</span>
+                  <span className="block text-[11px]" style={{ color: 'var(--neu-ink2)' }}>{it.hora}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="grid pt-2 mt-1 border-t" style={{ gridTemplateColumns: '48px repeat(7, 1fr)', borderColor: 'var(--neu-line)' }}>
+          <span className="text-[12px] pt-2" style={{ color: 'var(--neu-ink3)' }}>Tareas</span>
+          {dias.map((f) => (
+            <div key={f} className="px-1 space-y-1">
+              {(items.get(f) ?? []).filter((it) => !conHora(it)).map((it) => (
+                <button
+                  key={it.id}
+                  onClick={() => abrirRamo(it.ramoId)}
+                  className="w-full rounded-[12px] px-2 py-1.5 text-left text-[12px] font-semibold line-clamp-2"
+                  style={{ background: color(it.ramoId), color: 'var(--neu-ink)', opacity: it.hecha ? 0.55 : 1 }}
+                >
+                  {it.titulo}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function CalendarioView() {
   const e = useEstilos()
   const academico = useStore((s) => s.academicoModulos)
   const tareas = useStore((s) => s.tareasPlan)
   const ramos = useStore((s) => s.ramos)
   const hoy = hoyISO()
-  const [modo, setModo] = useState<'mes' | 'semana'>('mes')
+  const [modo, setModo] = useState<'mes' | 'semana'>('semana')
   const [ancla, setAncla] = useState(hoy)
   const [seleccion, setSeleccion] = useState(hoy)
   const [tipos, setTipos] = useState<Set<TipoItem>>(new Set(TODOS))
@@ -609,29 +702,7 @@ export function CalendarioView() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-7 gap-3 items-start">
-            {semana.map((f, i) => {
-              const delDia = items.get(f) ?? []
-              const esHoy = f === hoy
-              const hayEval = delDia.some((x) => x.tipo === 'evaluacion' && !x.hecha)
-              return (
-                <section
-                  key={f}
-                  className={`${e.tarjeta} relative isolate p-3 ${esHoy ? 'ring-2 ring-[var(--accent-base)]' : ''} ${hayEval ? '!border-transparent !bg-transparent !shadow-none' : ''}`}
-                  aria-label={fechaLarga(f)}
-                >
-                  {hayEval && <ContornoOla radio={18} />}
-                  <div className="flex items-baseline gap-2 mb-1">
-                    <span className={`text-xs font-semibold uppercase tracking-wide ${esHoy ? '' : e.suave}`} style={esHoy ? { color: 'var(--accent-texto)' } : undefined}>
-                      {DIAS[i]}
-                    </span>
-                    <span className={`text-lg font-bold ${e.titulo}`}>{Number(f.slice(8))}</span>
-                  </div>
-                  <ListaDelDia fecha={f} items={delDia} />
-                </section>
-              )
-            })}
-          </div>
+          <SemanaPorHoras dias={semana} items={items} hoy={hoy} />
         )}
       </div>
       {importando && <ModalImportarICS eventos={importando} onCerrar={() => setImportando(null)} />}

@@ -129,7 +129,7 @@ export function ModuloDetalle({ modulo, modoOscuro, onVolver, tabInicial, onEdit
         </nav>
 
         <BandaRamo color={modulo.color} diseno={disenoDe(ramo ?? { id: modulo.id })} className="rounded-tarjeta mb-6 shadow-tarjeta">
-          <div className="p-4 sm:p-6 flex flex-col gap-3" style={{ color: tinta }}>
+          <div className="p-4 sm:p-5 flex flex-col gap-2.5" style={{ color: tinta }}>
             {/* en celular los botones quedan como íconos en la esquina, para no robarle espacio al nombre del ramo */}
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3.5 min-w-0 flex-1">

@@ -132,7 +132,7 @@ export function TabClases({ moduloId, clases, modoOscuro }: { moduloId: string; 
       ) : (
         <div className="space-y-2">
           {ordenadas.map((c) => (
-            <div key={c.id} className={`flex items-start gap-3 p-3 rounded-tarjeta border ${modoOscuro ? 'bg-zinc-800/60 border-zinc-800' : 'bg-white border-zinc-200'}`}>
+            <div key={c.id} className={`flex items-center gap-3 p-3 rounded-tarjeta border ${modoOscuro ? 'bg-zinc-800/60 border-zinc-800' : 'bg-white border-zinc-200'}`}>
               <button onClick={() => toggleCompletada(c.id)} className="mt-0.5 flex-shrink-0">
                 <i
                   className={`ti ${c.completada ? 'ti-square-rounded-check' : 'ti-square-rounded'} text-lg`}
@@ -152,22 +152,22 @@ export function TabClases({ moduloId, clases, modoOscuro }: { moduloId: string; 
                   </button>
                 </div>
                 {c.notas && <p className={`text-xs mt-1 ${modoOscuro ? 'text-zinc-500' : 'text-zinc-500'}`}>{c.notas}</p>}
-                {c.fecha <= hoy && (
-                  <div className="flex gap-1.5 mt-1.5" role="group" aria-label="Asistencia">
-                    <button onClick={() => marcarAsistencia(c.id, true)} aria-pressed={c.asistio === true} className="boton boton-chico boton-suave">
-                      Fui
-                    </button>
-                    <button
-                      onClick={() => marcarAsistencia(c.id, false)}
-                      aria-pressed={c.asistio === false}
-                      className={`boton boton-chico ${c.asistio === false ? '' : 'boton-suave'}`}
-                      style={c.asistio === false ? { background: '#dc2626', color: '#fff' } : undefined}
-                    >
-                      Falté
-                    </button>
-                  </div>
-                )}
               </div>
+              {c.fecha <= hoy && (
+                <div className="flex gap-1.5 flex-shrink-0 self-center" role="group" aria-label="Asistencia">
+                  <button onClick={() => marcarAsistencia(c.id, true)} aria-pressed={c.asistio === true} className="boton boton-chico boton-suave">
+                    Fui
+                  </button>
+                  <button
+                    onClick={() => marcarAsistencia(c.id, false)}
+                    aria-pressed={c.asistio === false}
+                    className={`boton boton-chico ${c.asistio === false ? '' : 'boton-suave'}`}
+                    style={c.asistio === false ? { background: '#dc2626', color: '#fff' } : undefined}
+                  >
+                    Falté
+                  </button>
+                </div>
+              )}
               <BotonEliminar onClick={() => eliminar(c.id)} modoOscuro={modoOscuro} />
             </div>
           ))}
@@ -186,7 +186,7 @@ function PanelAsistencia({ r, modoOscuro }: { r: ReturnType<typeof resumenAsiste
   else if (r.margen >= 0) linea = `Te ${r.margen === 1 ? 'queda' : 'quedan'} ${r.margen} ${r.margen === 1 ? 'falta' : 'faltas'} para mantener el ${r.min}% de asistencia.`
   else linea = `Ya superaste el límite de faltas por ${-r.margen} (mínimo ${r.min}%).`
   return (
-    <div className={`flex items-center gap-4 p-4 rounded-tarjeta border mb-4 ${modoOscuro ? 'bg-zinc-800/60 border-zinc-800' : 'bg-white border-zinc-200'}`}>
+    <div className="flex items-center gap-4 p-4 rounded-tarjeta mb-4" style={{ background: r.estado === 'riesgo' ? 'var(--pastel-rosa)' : r.estado === 'bien' ? 'var(--pastel-menta)' : 'var(--pastel-durazno)' }}>
       <div className={`text-2xl font-bold tabular-nums ${color}`}>{r.pct === null ? '—' : `${r.pct}%`}</div>
       <div className="min-w-0">
         <div className={`text-sm font-semibold ${modoOscuro ? 'text-zinc-200' : 'text-zinc-800'}`}>

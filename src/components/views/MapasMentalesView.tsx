@@ -277,7 +277,7 @@ function ListaMapas({
           <span className="text-[13px]" style={{ color: 'var(--neu-ink3)' }}>{mapas.length}</span>
         </div>
         {mapas.length === 0 ? (
-          <p className="text-center text-sm py-10" style={{ color: 'var(--neu-ink3)' }}>
+          <p className="text-center text-sm py-5 rounded-[22px]" style={{ color: 'var(--neu-ink2)', background: 'var(--pastel-cielo)' }}>
             Aún no tienes mapas mentales.
           </p>
         ) : (
@@ -340,7 +340,7 @@ function ListaMapas({
                   className="w-full text-left flex items-center gap-3 px-4 py-3 rounded-xl border transition-colors hover:bg-[var(--neu-bg3)]"
                   style={{ background: 'var(--neu-card)', borderColor: 'var(--neu-line)' }}
                 >
-                  <i className="ti ti-template text-lg flex-shrink-0" style={{ color: 'var(--accent-texto)' }} aria-hidden="true" />
+                  <span className="w-9 h-9 rounded-[10px] flex items-center justify-center flex-shrink-0" style={{ background: 'var(--pastel-lila)' }}><i className="ti ti-sitemap text-lg" style={{ color: 'var(--neu-ink)' }} aria-hidden="true" /></span>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-sm font-semibold truncate" style={{ color: 'var(--neu-ink)' }}>{p.titulo}</h3>
                     <p className="text-xs truncate" style={{ color: 'var(--neu-ink2)' }}>{p.descripcion}</p>
