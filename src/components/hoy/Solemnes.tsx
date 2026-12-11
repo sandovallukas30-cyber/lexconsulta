@@ -103,7 +103,7 @@ export function Solemnes() {
           <li
             key={`${x.moduloId}-${x.evaluacion.id}`}
             className="tarjeta-tinta rounded-[22px] p-5 relative overflow-hidden"
-            style={{ background: 'var(--neu-ink)', color: 'var(--neu-card)' }}
+            style={{ background: 'var(--pastel-lila)', color: 'var(--neu-ink)' }}
           >
             <span className="absolute left-0 top-0 bottom-0 w-1.5" style={{ background: colorAsig }} aria-hidden="true" />
             <div className="flex items-center justify-between gap-3">
@@ -123,7 +123,7 @@ export function Solemnes() {
               ) : (
                 <>
                   <span className="titulo-serif text-[64px] leading-none tabular-nums">{x.dias}</span>
-                  <span className="titulo-serif italic text-[28px] leading-none opacity-90">días</span>
+                  <span className="text-[26px] font-semibold leading-none opacity-80">días</span>
                 </>
               )}
             </p>
@@ -138,13 +138,13 @@ export function Solemnes() {
                 <button
                   onClick={() => crearPlan(x.moduloId, x.evaluacion)}
                   className="sin-neu boton flex-1 justify-center"
-                  style={{ background: 'var(--neu-card)', color: 'var(--neu-ink)' }}
+                  style={{ background: 'var(--tinta-boton)', color: 'var(--tinta-boton-texto)' }}
                 >
                   {plan.length > 0 ? 'Rehacer el plan' : 'Armar plan de estudio'}
                 </button>
               )}
               {plan.length > 0 && (
-                <button onClick={() => setVista('tareas')} className="sin-neu boton boton-chico" style={{ background: 'transparent', color: 'var(--neu-card)' }}>
+                <button onClick={() => setVista('tareas')} className="sin-neu boton boton-chico" style={{ background: 'transparent', color: 'var(--neu-ink)' }}>
                   Ver el plan <i className="ti ti-chevron-right" aria-hidden="true" />
                 </button>
               )}

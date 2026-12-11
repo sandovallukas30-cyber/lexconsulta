@@ -200,19 +200,19 @@ export function HoyView() {
                 <li key={d.fecha}>
                   <button
                     onClick={() => setDiaSel(d.fecha)}
-                    className={`w-full text-center sm:text-left rounded-2xl px-0.5 sm:px-2.5 py-2 transition-colors ${elegido ? '' : 'hover:bg-[var(--neu-bg3)]'}`}
+                    className="w-full text-center sm:text-left rounded-2xl px-0.5 sm:px-3 py-2.5 transition-colors"
                     style={{
-                      background: elegido ? 'var(--neu-card)' : undefined,
-                      boxShadow: elegido ? 'var(--neu-elevada)' : undefined,
+                      background: elegido ? 'var(--tinta-boton)' : 'var(--neu-bg3)',
+                      color: elegido ? 'var(--tinta-boton-texto)' : undefined,
                     }}
                     aria-pressed={elegido}
                     aria-current={esDiaHoy ? 'date' : undefined}
                     aria-label={`${fechaLargaISO(d.fecha)}${resumen ? `: ${resumen}` : ''}`}
                   >
-                    <span className="block text-[13px] font-bold tracking-wide" style={{ color: 'var(--neu-ink3)' }}>
+                    <span className="block text-[13px] font-bold tracking-wide" style={{ color: elegido ? 'inherit' : 'var(--neu-ink3)' }}>
                       <span className="block sm:inline text-[11px] sm:text-[12px] tracking-[0.08em]">{nombreDia(d.fecha)}</span>{' '}
-                      <span className="titulo-serif text-[20px]" style={{ color: 'var(--neu-ink)' }}>{Number(d.fecha.slice(8))}</span>
-                      {esDiaHoy && <span className="inline-block w-1.5 h-1.5 rounded-full ml-1.5 align-middle" style={{ background: 'var(--neu-ink)' }} aria-hidden="true" />}
+                      <span className="text-[20px]" style={{ color: elegido ? 'inherit' : 'var(--neu-ink)' }}>{Number(d.fecha.slice(8))}</span>
+                      {esDiaHoy && <span className="inline-block w-1.5 h-1.5 rounded-full ml-1.5 align-middle" style={{ background: elegido ? 'currentColor' : 'var(--neu-ink)' }} aria-hidden="true" />}
                     </span>
                     {/* celular: 7 días en una fila; en vez del texto, un punto (rojo = evaluación) */}
                     <span className="sm:hidden flex justify-center gap-0.5 h-2 mt-0.5" aria-hidden="true">

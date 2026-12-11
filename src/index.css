@@ -11,18 +11,18 @@
    Los valores reales los sobreescribe JS al cargar el tema persistido del usuario.
    Si JS no corre, esta paleta garantiza que la app sigue luciendo como siempre. */
 :root {
-  --accent-50:  #f4f2ee;
-  --accent-100: #e9e6df;
-  --accent-200: #d8d3c9;
-  --accent-300: #bdb6a8;
-  --accent-400: #ece7dd;
-  --accent-500: #6f695e;
-  --accent-600: #3a3732;
-  --accent-700: #24221f;
-  --accent-800: #1b1a17;
-  --accent-900: #141311;
-  --accent-950: #0d0c0b;
-  --accent-base: #1c1b19;
+  --accent-50:  #eeeefd;
+  --accent-100: #e4e4fc;
+  --accent-200: #cfd0f9;
+  --accent-300: #b0b2f4;
+  --accent-400: #8689ff;
+  --accent-500: #6b6eee;
+  --accent-600: #5457e0;
+  --accent-700: #4346c4;
+  --accent-800: #36389c;
+  --accent-900: #2b2e58;
+  --accent-950: #1d1f3d;
+  --accent-base: #5457E0;
 }
 
 /* === Tokens de diseño (C5) ===
@@ -37,7 +37,7 @@
   /* Serifa de siempre para los textos jurídicos (títulos y números de artículos): Georgia y compañía */
   --font-serif: Georgia, Cambria, 'Times New Roman', Times, serif;
   /* Títulos con serifa (identidad jurídica): Literata, la misma de la lectura. */
-  --font-titulo: 'Literata Variable', Georgia, 'Times New Roman', serif;
+  --font-titulo: var(--font-sans);
 
   /* Grises cálidos, de papel (reemplazan al zinc neutro de Tailwind; antes tenían un matiz azulado).
      Claro: 50 = fondo de página, 100 = barra lateral, 200 = bordes. Oscuro:
