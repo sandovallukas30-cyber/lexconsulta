@@ -22,6 +22,7 @@ import { MigasDePan } from './components/layout/MigasDePan'
 import { vistas } from './vistas'
 import { useMotorEnfoque } from './hooks/useMotorEnfoque'
 import { LimiteError } from './components/ui/LimiteError'
+import { LaboratorioLateral } from './components/layout/LaboratorioLateral'
 
 // solo se descarga si alguien abre un enlace para importar una colección
 const ModalConfirmarImportacion = lazy(() =>
@@ -167,6 +168,7 @@ function App() {
       className={`h-full w-full overflow-hidden bg-[var(--marco-fondo)] ${modoOscuro ? 'dark' : ''}`}
     >
       <a href="#contenido" className="saltar-contenido">Saltar al contenido</a>
+      <LaboratorioLateral />
       {/* En escritorio la app es un marco flotante: menú con degradado a la izquierda y un panel blanco redondeado a la derecha */}
       <div className="marco-app flex h-full w-full overflow-hidden bg-[var(--neu-bg)] escritorio:bg-[image:var(--marco-lateral)]">
       <Sidebar />

@@ -382,3 +382,13 @@ main :is(.max-w-3xl):is([class*='sm:mx-auto']) { max-width: calc(48rem / var(--z
 .tarjeta-practica span.w-12 { background: var(--neu-card) !important; border-radius: 9999px !important; }
 .tarjeta-practica span.w-12 i { color: var(--neu-ink) !important; }
 .tarjeta-practica i.ti-arrow-right { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 9999px; background: var(--tinta-boton); color: var(--tinta-boton-texto) !important; font-size: 16px; }
+
+/* LABORATORIO: degradados alternativos del menú lateral (solo rama laboratorio) */
+:root[data-lateral='lila-rosa'] { --marco-lateral: linear-gradient(155deg, #e1e1fa 0%, #efe6f6 45%, #f8eaf0 100%); }
+:root[data-lateral='menta-celeste'] { --marco-lateral: linear-gradient(155deg, #d6f1e4 0%, #dff0f5 50%, #e6f1fa 100%); }
+:root[data-lateral='durazno-rosa'] { --marco-lateral: linear-gradient(155deg, #fbe9cf 0%, #fae3e3 50%, #f7e0ec 100%); }
+:root[data-lateral='lila-celeste'] { --marco-lateral: linear-gradient(155deg, #dcdcf8 0%, #dfe6f6 50%, #d9ebf6 100%); }
+:root[data-tema='oscuro'][data-lateral='lila-rosa'] { --marco-lateral: linear-gradient(155deg, #26244a 0%, #2a2142 50%, #31203a 100%); }
+:root[data-tema='oscuro'][data-lateral='menta-celeste'] { --marco-lateral: linear-gradient(155deg, #17302a 0%, #172a35 50%, #172338 100%); }
+:root[data-tema='oscuro'][data-lateral='durazno-rosa'] { --marco-lateral: linear-gradient(155deg, #33271a 0%, #301f27 50%, #2e1d33 100%); }
+:root[data-tema='oscuro'][data-lateral='lila-celeste'] { --marco-lateral: linear-gradient(155deg, #25264d 0%, #1f2a4a 50%, #1b3042 100%); }
