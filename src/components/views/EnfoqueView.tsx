@@ -97,8 +97,8 @@ function BotonPastel({ icono, titulo, resumen, fondo, abierto, onClick }: { icon
     >
       <i className={`ti ${icono} text-xl`} aria-hidden="true" />
       <span className="flex-1 min-w-0">
-        <span className="block text-[11px] font-semibold" style={{ color: 'var(--neu-ink2)' }}>{titulo}</span>
-        <span className="block text-sm font-bold truncate">{resumen}</span>
+        <span className="block text-xs font-semibold" style={{ color: 'var(--neu-ink)', opacity: 0.8 }}>{titulo}</span>
+        <span className="block text-[15px] font-bold truncate">{resumen}</span>
       </span>
       <i className={`ti ti-chevron-down text-sm transition-transform ${abierto ? 'rotate-180' : ''}`} aria-hidden="true" />
     </button>

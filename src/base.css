@@ -53,11 +53,11 @@
 :root[data-tema='oscuro'] {
   --marco-fondo: #0a0b14;
   --marco-lateral: linear-gradient(155deg, #1b2236 0%, #171b2c 45%, #14172a 100%);
-  --pastel-lila: #2a2c58;
-  --pastel-menta: #1c3c2c;
-  --pastel-durazno: #3f3015;
-  --pastel-rosa: #45233a;
-  --pastel-cielo: #1a3345;
+  --pastel-lila: #363a78;
+  --pastel-menta: #245339;
+  --pastel-durazno: #574214;
+  --pastel-rosa: #5e2e4d;
+  --pastel-cielo: #214a63;
   --tinta-boton: #eef0fb;
   --sombra-marco: 0 24px 60px rgba(0, 0, 0, 0.5);
   --neu-bg: #14172a;
@@ -71,9 +71,9 @@
   --neu-ink2: #bcb5a8;
   --neu-ink3: #b3ac9f;
   --neu-ok: #4bcf92;
-  --neu-ok-soft: #1c3c2c;
+  --neu-ok-soft: #245339;
   --neu-warn: #f2bd5c;
-  --neu-warn-soft: #3f3015;
+  --neu-warn-soft: #574214;
   --neu-danger: #f3807f;
   --texto-ok: #34d399;
   --texto-mal: #f87171;

@@ -45,7 +45,7 @@ export function CompararArticulos({ codigo, articulo, onCerrar }: { codigo: Codi
 
   // se llama como función (no como <Columna/>) para no volver a montarla en cada cambio
   const columna = ({ cod, art, texto, lista }: { cod: CodigoTipo; art: string; texto: string; lista: TrozoComparado[] | null }) => (
-    <section className="min-w-0 rounded-control p-3 sm:p-4 flex flex-col" style={{ background: 'var(--neu-bg)' }} aria-label={`${art} de ${nombreCortoMetadata(cod)}`}>
+    <section className="min-w-0 rounded-control p-3 sm:p-4 flex flex-col" style={{ background: 'var(--pastel-cielo)' }} aria-label={`${art} de ${nombreCortoMetadata(cod)}`}>
       <p className="text-sm font-bold" style={{ color: 'var(--accent-texto)' }}>
         {art} <span className="font-semibold" style={suave}>· {nombreCortoMetadata(cod)}</span>
       </p>

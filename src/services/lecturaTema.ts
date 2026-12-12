@@ -22,13 +22,13 @@ export const TEMAS_LECTURA: Record<
   }
 > = {
   claro: {
-    bg: 'bg-white',
-    border: 'border-zinc-200',
-    text: 'text-zinc-900',
-    textSoft: 'text-zinc-500',
-    chipBg: 'bg-zinc-100',
-    hoverSuave: 'hover:bg-zinc-100',
-    chipHover: 'hover:bg-zinc-200',
+    bg: 'bg-[#ffffff]',
+    border: 'border-[#e4e4e7]',
+    text: 'text-[#18181b]',
+    textSoft: 'text-[#71717a]',
+    chipBg: 'bg-[#f4f4f5]',
+    hoverSuave: 'hover:bg-[#f4f4f5]',
+    chipHover: 'hover:bg-[#e4e4e7]',
     icono: 'ti-sun',
     siguienteTema: 'oscuro',
     tituloBoton: 'Cambiar a tema oscuro',

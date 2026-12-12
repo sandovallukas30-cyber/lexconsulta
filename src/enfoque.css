@@ -208,5 +208,5 @@
 .enf-pastel { display: flex; align-items: center; gap: 10px; border: 0; border-radius: 16px; padding: 8px 16px; min-width: 170px; font: inherit; color: var(--neu-ink); text-align: left; cursor: pointer; }
 .enf-pastel i { font-size: 18px; }
 .enf-pastel span { display: flex; flex-direction: column; line-height: 1.2; }
-.enf-pastel small { font-size: 11px; color: var(--neu-ink2); }
-.enf-pastel b { font-size: 14px; }
+.enf-pastel small { font-size: 12px; color: var(--neu-ink); opacity: .8; }
+.enf-pastel b { font-size: 15px; }
