@@ -2349,7 +2349,7 @@ function NodoMental(props: NodeProps<NodoFlow>) {
             }}
             title="Nota al margen — clic para editar"
             className="nodrag nopan absolute z-20 text-right text-[10px] leading-tight italic hover:underline cursor-text"
-            style={{ top: '100%', right: -4, marginTop: 3, width: 150, color: '#dc2626' }}
+            style={{ top: '100%', right: -4, marginTop: 3, width: 150, color: 'var(--neu-ink)' }}
           >
             {data.nota}
           </button>

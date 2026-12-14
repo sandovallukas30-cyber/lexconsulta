@@ -1,5 +1,4 @@
 import type { DisenoRamo } from '../../types'
-import { colorPastel } from '../../services/disenoRamo'
 
 /** Franja de color de un ramo con un diseño suave encima (formas grandes y simples, sin burbujas).
  *  Se usa arriba de las fichas de Módulos y en la cabecera del ramo. El contenido va encima,
@@ -49,7 +48,7 @@ function Dibujo({ diseno }: { diseno: DisenoRamo }) {
 }
 
 export function BandaRamo({
-  color, diseno, className = '', style, children, suave = true,
+  diseno, className = '', style, children, suave = true,
 }: {
   color: string
   diseno: DisenoRamo
@@ -60,7 +59,7 @@ export function BandaRamo({
   suave?: boolean
 }) {
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ background: suave ? 'var(--tinte)' : colorPastel(color), ...style }}>
+    <div className={`relative overflow-hidden ${className}`} style={{ background: suave ? 'var(--tinte)' : 'var(--relleno)', ...style }}>
       <svg className="absolute inset-0 w-full h-full" style={{ opacity: suave ? 0.28 : 1 }} viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
         <Dibujo diseno={diseno} />
       </svg>

@@ -93,7 +93,7 @@ function BotonPastel({ icono, titulo, resumen, fondo, abierto, onClick }: { icon
       onClick={onClick}
       aria-expanded={abierto}
       className="flex items-center gap-3 text-left rounded-2xl px-4 py-3 min-h-[56px] transition-transform active:scale-[0.98]"
-      style={{ background: fondo, color: 'var(--neu-ink)', outline: abierto ? '2px solid var(--tinta-boton)' : 'none', outlineOffset: '-2px' }}
+      style={{ background: fondo, color: 'var(--neu-ink)', outline: abierto ? '2px solid var(--trazo)' : 'none', outlineOffset: '-2px' }}
     >
       <i className={`ti ${icono} text-xl`} aria-hidden="true" />
       <span className="flex-1 min-w-0">
@@ -140,7 +140,7 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
   // el anillo: en Pomodoro se vacía; en Flowtime se llena con cada bloque del largo de un Pomodoro
   const bloque = Math.max(60_000, s.ajustes.foco * 60_000)
   const progreso = flow ? (ms % bloque) / bloque || (ms > 0 ? 1 : 0) : s.totalMs ? ms / s.totalMs : 0
-  const color = 'var(--tinta-boton)' // tinta oscura (en oscuro, clara), también en los descansos
+  const color = 'var(--trazo)' // tinta oscura (en oscuro, clara), también en los descansos
   const detenido = s.estado === 'detenido'
 
   const pendientes = useMemo(
@@ -281,7 +281,7 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
         <button
           onClick={corriendo ? s.pausar : alIniciar}
           className="boton boton-primario px-8 min-w-[140px]"
-          style={{ background: color, color: 'var(--tinta-boton-texto)' }}
+          style={{ background: 'var(--tinta-boton)', color: 'var(--tinta-boton-texto)' }}
         >
           <i className={`ti ${corriendo ? 'ti-player-pause' : 'ti-player-play'}`} aria-hidden="true" />
           {corriendo ? 'Pausar' : s.estado === 'pausado' ? 'Reanudar' : 'Iniciar'}

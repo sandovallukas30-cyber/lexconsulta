@@ -78,13 +78,13 @@ export function ModuloCard({ modulo, progreso, modoOscuro, onClick }: ModuloCard
             {temasCompletados > 0 || porcentaje > 0 ? (
               <>
                 <div className={`${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                  <span className="font-medium" style={{ color: modulo.color }}>
+                  <span className="font-medium">
                     {temasCompletados}
                   </span>{' '}
                   {temasCompletados === 1 ? 'tema completado' : 'temas completados'}
                 </div>
                 <div className={`${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                  <span className="font-medium" style={{ color: modulo.color }}>
+                  <span className="font-medium">
                     {porcentaje}%
                   </span>{' '}
                   dominio

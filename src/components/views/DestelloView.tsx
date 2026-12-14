@@ -222,7 +222,7 @@ function PantallaJuego({
                       ? {
                           borderColor: seleccionada && !esCorrecta ? '#ef4444' : '#22c55e',
                           background: seleccionada && !esCorrecta ? 'rgba(239,68,68,0.1)' : 'rgba(34,197,94,0.1)',
-                          color: seleccionada && !esCorrecta ? '#ef4444' : '#22c55e',
+                          color: 'var(--neu-ink)',
                         }
                       : undefined
                   }

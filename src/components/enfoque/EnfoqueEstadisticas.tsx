@@ -44,7 +44,7 @@ function Barras({ datos, meta, alto = 150, descripcion }: { datos: Barra[]; meta
           <div key={i} className="flex-1 h-full flex items-end" title={d.titulo}>
             <i
               className="block w-full rounded-t-lg"
-              style={{ height: `${Math.max(d.valor > 0 ? 3 : 0, (d.valor / max) * 100)}%`, background: d.resalta ? 'var(--tinta-boton)' : 'color-mix(in srgb, var(--tinta-boton) 70%, transparent)' }}
+              style={{ height: `${Math.max(d.valor > 0 ? 3 : 0, (d.valor / max) * 100)}%`, background: d.resalta ? 'var(--trazo)' : 'color-mix(in srgb, var(--trazo) 55%, transparent)' }}
             />
           </div>
         ))}

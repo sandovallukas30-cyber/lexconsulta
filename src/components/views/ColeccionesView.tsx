@@ -2656,7 +2656,7 @@ function VistaPizarra({
                         seleccionada ? 'shadow-md' : 'shadow-sm'
                       }`}
                       style={{
-                        color: familia.color,
+                        color: 'var(--neu-ink)',
                         background: modoOscuro ? `${familia.color}26` : `${familia.color}1A`,
                         borderColor: seleccionada ? familia.color : `${familia.color}40`,
                       }}
@@ -2854,7 +2854,7 @@ function MenuTipoRelacion({
         {FAMILIAS_RELACION.map((familia, fi) => (
           <div key={familia.label}>
             {fi > 0 && <div className={`my-1 mx-2 border-t ${modoOscuro ? 'border-zinc-800' : 'border-zinc-100'}`} />}
-            <div className="px-3 pt-1 pb-0.5 text-[9px] uppercase tracking-wide font-semibold" style={{ color: familia.color }}>
+            <div className="px-3 pt-1 pb-0.5 text-[9px] uppercase tracking-wide font-semibold" style={{ color: 'var(--neu-ink)' }}>
               {familia.label}
             </div>
             {familia.tipos.map((id) => {
@@ -2868,7 +2868,7 @@ function MenuTipoRelacion({
                     modoOscuro ? 'hover:bg-zinc-800 text-zinc-200' : 'hover:bg-zinc-50 text-zinc-700'
                   }`}
                 >
-                  <i className={`ti ${t.icono} text-sm flex-shrink-0`} style={{ color: familia.color }} />
+                  <i className={`ti ${t.icono} text-sm flex-shrink-0`} style={{ color: 'var(--neu-ink)' }} />
                   {NOMBRE_RELACION[id]}
                 </button>
               )

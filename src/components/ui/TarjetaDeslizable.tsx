@@ -69,7 +69,7 @@ export function TarjetaDeslizable({ children, habilitada, etiquetas, ejes = 'xy'
       <motion.span
         aria-hidden="true"
         className={`pointer-events-none absolute z-10 px-3 py-1 rounded-lg border-2 text-sm font-extrabold uppercase tracking-wider bg-white/85 ${posicion}`}
-        style={{ opacity: op, color: e.color, borderColor: e.color }}
+        style={{ opacity: op, color: 'var(--neu-ink)', borderColor: e.color }}
       >
         {e.texto}
       </motion.span>

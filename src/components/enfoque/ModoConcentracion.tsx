@@ -151,7 +151,7 @@ export function ModoConcentracion({ onCerrar }: { onCerrar: () => void }) {
           progreso={progreso}
           tamano={tamanoAnillo}
           grosor={16}
-          color="var(--tinta-boton)"
+          color="var(--trazo)"
           modoOscuro={modoOscuro}
           etiqueta={`${flow ? 'Flowtime' : NOMBRE_MODO[modo]}: ${mmss(mostrados)}`}
         >

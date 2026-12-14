@@ -29,7 +29,7 @@ export function Placeholder({ icono, titulo, descripcion, badge = 'En construcci
           className="inline-block px-3 py-1 rounded-full text-xs font-medium"
           style={{
             background: modoOscuro ? '#78350f30' : '#fef3c7',
-            color: modoOscuro ? '#fcd34d' : '#92400e',
+            color: 'var(--neu-ink)',
           }}
         >
           {badge}
