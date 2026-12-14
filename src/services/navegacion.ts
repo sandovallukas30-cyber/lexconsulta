@@ -33,6 +33,7 @@ const NOMBRES_VISTA: Partial<Record<VistaId, string>> = {
   explorador: 'Explorador',
   colecciones: 'Colecciones',
   practica: 'Práctica',
+  herramientas: 'Herramientas',
 }
 
 /** "Derecho Civil I", "Explorador · Código Civil", "Colecciones". */

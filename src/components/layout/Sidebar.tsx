@@ -35,12 +35,13 @@ const itemsAcademicos: ItemMenu[] = [
   { id: 'colecciones', icono: 'ti-stack-2', label: 'Colecciones' },
   { id: 'mapasmentales', icono: 'ti-hierarchy-2', label: 'Mapas mentales' },
   { id: 'practica', icono: 'ti-puzzle', label: 'Práctica' },
+  { id: 'herramientas', icono: 'ti-calculator', label: 'Herramientas' },
 ]
 
 // secciones del menú, con su título (se ocultan al retraer el menú)
 const GRUPOS: { titulo: string; items: ItemMenu[]; conCodigos?: boolean }[] = [
   { titulo: 'Menú principal', items: [...itemsSemana, ...itemsAcademicos.filter((i) => i.id === 'modulos' || i.id === 'practica')] },
-  { titulo: 'Biblioteca', items: itemsAcademicos.filter((i) => i.id === 'explorador' || i.id === 'colecciones' || i.id === 'mapasmentales'), conCodigos: true },
+  { titulo: 'Biblioteca', items: itemsAcademicos.filter((i) => i.id === 'explorador' || i.id === 'colecciones' || i.id === 'mapasmentales' || i.id === 'herramientas'), conCodigos: true },
 ]
 
 export function Sidebar() {

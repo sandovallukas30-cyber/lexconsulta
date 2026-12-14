@@ -1,6 +1,8 @@
 import { SelectPrima } from '../ui/SelectPrima'
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../../store/useStore'
+import { useVigilancia } from '../../services/vigilanciaLey'
+import { useHerramientas } from '../../store/useHerramientas'
 import { LoQueSigue } from '../hoy/LoQueSigue'
 import { Solemnes } from '../hoy/Solemnes'
 import { CompartirSemana } from '../hoy/CompartirSemana'
@@ -63,6 +65,28 @@ type ItemDia =
   | { tipo: 'clase'; orden: string; moduloId: string; id: string; tema: string; hora?: string; sala?: string; asistio?: boolean }
   | { tipo: 'evaluacion'; orden: string; moduloId: string; id: string; nombre: string; ponderacion: number; nota: number | null }
   | { tipo: 'tarea'; orden: string; id: string; titulo: string; ramoId: string | null; prioridad: 'alta' | 'media' | 'baja' }
+
+function AvisoCambiosLey() {
+  const n = useVigilancia((s) => s.cambios.length)
+  const setVistaActiva = useStore((s) => s.setVistaActiva)
+  if (n === 0) return null
+  return (
+    <button
+      onClick={() => {
+        useHerramientas.getState().setPestana('cambios')
+        setVistaActiva('herramientas')
+      }}
+      className="sin-neu w-full flex items-center gap-3 rounded-2xl p-4 text-left"
+      style={{ background: 'var(--pastel-cielo)', color: 'var(--neu-ink)' }}
+    >
+      <i className="ti ti-gavel text-xl" aria-hidden="true" />
+      <span className="flex-1 text-[14px] font-bold">
+        {n === 1 ? 'Cambió un artículo que guardaste' : `Cambiaron ${n} artículos que guardaste`}
+      </span>
+      <i className="ti ti-chevron-right" aria-hidden="true" />
+    </button>
+  )
+}
 
 export function HoyView() {
   const modoOscuro = useStore((s) => s.modoOscuro)
@@ -166,6 +190,7 @@ export function HoyView() {
           </h1>
         </header>
 
+        <AvisoCambiosLey />
         <LoQueSigue />
 
         {sinNada && <PrimerosPasos />}

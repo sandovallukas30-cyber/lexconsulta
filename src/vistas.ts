@@ -19,6 +19,7 @@ const cargadores: Record<VistaId, Cargador> = {
   colecciones: () => import('./components/views/ColeccionesView').then((m) => ({ default: m.ColeccionesView })),
   mapasmentales: () => import('./components/views/MapasMentalesView').then((m) => ({ default: m.MapasMentalesView })),
   practica: () => import('./components/views/PracticaView').then((m) => ({ default: m.PracticaView })),
+  herramientas: () => import('./components/views/HerramientasView').then((m) => ({ default: m.HerramientasView })),
 }
 
 export const vistas = Object.fromEntries(

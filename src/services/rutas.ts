@@ -11,6 +11,7 @@ export const RUTAS: Record<VistaId, string> = {
   colecciones: '/colecciones',
   mapasmentales: '/mapas-mentales',
   practica: '/practica',
+  herramientas: '/herramientas',
 }
 
 const TITULOS: Record<VistaId, string> = {
@@ -23,6 +24,7 @@ const TITULOS: Record<VistaId, string> = {
   colecciones: 'Colecciones',
   mapasmentales: 'Mapas mentales',
   practica: 'Práctica',
+  herramientas: 'Herramientas',
 }
 
 export const TITULO_APP = 'Prima Lex — tu semestre de Derecho, ordenado'

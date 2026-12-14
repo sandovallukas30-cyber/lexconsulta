@@ -1,6 +1,6 @@
 import { Sidebar } from './components/layout/Sidebar'
 import { PARAM_IMPORTAR, coleccionDeOrigen, decodificarColeccion } from './services/compartirColeccion'
-import { useEffect, useRef, lazy, Suspense } from 'react'
+import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useStore } from './store/useStore'
 import { useAplicarAjustes } from './hooks/useAplicarAjustes'
@@ -9,6 +9,10 @@ import { useCuentaInit } from './hooks/useCuentaInit'
 import { ModalCuenta } from './components/ui/ModalCuenta'
 import { useSala, PARAM_SALA } from './store/useSala'
 import { avisar } from './store/useAvisos'
+import { HASH_INICIAL, mapaDesdeHash, PREFIJO_HASH } from './services/compartirMapa'
+import { ModalImportarMapa } from './components/ui/CompartirMapa'
+import { useVigilancia } from './services/vigilanciaLey'
+import type { MapaMental } from './types'
 import { aplicarTema } from './theme'
 import { Omnibar } from './components/ui/Omnibar'
 import { PanelAtajos } from './components/ui/PanelAtajos'
@@ -126,6 +130,23 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Mapa mental recibido por enlace (#mapa=…): se pregunta antes de agregarlo
+  const [mapaRecibido, setMapaRecibido] = useState<MapaMental | null>(null)
+  useEffect(() => {
+    if (!HASH_INICIAL.startsWith(PREFIJO_HASH)) return
+    window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    void mapaDesdeHash(HASH_INICIAL).then((mapa) => {
+      if (mapa) setMapaRecibido(mapa)
+      else avisar.error('El enlace del mapa no es válido o está incompleto.')
+    })
+  }, [])
+
+  // Un rato después de abrir, compara los artículos guardados con los textos vigentes
+  useEffect(() => {
+    const t = window.setTimeout(() => void useVigilancia.getState().revisar().catch(() => {}), 6000)
+    return () => window.clearTimeout(t)
+  }, [])
+
   // Aplicar el tema de color al :root cada vez que cambia. Se ejecuta también
   // al montar la app, así si el usuario tenía guardada una preferencia previa
   // (vía persist), la app aparece con su tema desde el primer pintado.
@@ -199,6 +220,19 @@ function App() {
       <AnimatePresence>
         {omnibarAbierto && <Omnibar onClose={() => setOmnibarAbierto(false)} />}
       </AnimatePresence>
+      {mapaRecibido && (
+        <ModalImportarMapa
+          mapa={mapaRecibido}
+          onCancelar={() => setMapaRecibido(null)}
+          onConfirmar={() => {
+            useStore.getState().restaurarMapaMental(mapaRecibido)
+            useStore.getState().setMapaMentalActivo(mapaRecibido.id)
+            setVistaActiva('mapasmentales')
+            setMapaRecibido(null)
+            avisar.exito('Mapa agregado')
+          }}
+        />
+      )}
       {coleccionParaImportar && (
         <Suspense fallback={null}>
         <ModalConfirmarImportacion

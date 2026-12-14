@@ -14,6 +14,7 @@ const NOMBRE_VISTA: Record<VistaUso, string> = {
   colecciones: 'Colecciones',
   mapasmentales: 'Mapas mentales',
   practica: 'Práctica',
+  herramientas: 'Herramientas',
 }
 const NOMBRE_DISPOSITIVO: Record<DispositivoUso, string> = { movil: 'Celular', tablet: 'Tablet', escritorio: 'Computador' }
 

@@ -8,7 +8,7 @@
 // dispositivo. Solo CONTADORES: «esta función se usó N veces» y «en esta pantalla hubo N segundos de uso activo».
 
 /** Pantallas de la app (coinciden con VistaId). */
-export const VISTAS_USO = ['hoy', 'tareas', 'enfoque', 'calendario', 'modulos', 'explorador', 'colecciones', 'mapasmentales', 'practica'] as const
+export const VISTAS_USO = ['hoy', 'tareas', 'enfoque', 'calendario', 'modulos', 'explorador', 'colecciones', 'mapasmentales', 'practica', 'herramientas'] as const
 export type VistaUso = (typeof VISTAS_USO)[number]
 
 export const DISPOSITIVOS_USO = ['movil', 'tablet', 'escritorio'] as const

@@ -43,6 +43,8 @@ import { ModalApunteDesdeMapa } from '../ui/ModalApunteDesdeMapa'
 import '@fontsource-variable/inter'
 import { PanelConsultaArticulos } from '../ui/PanelConsultaArticulos'
 import { avisar } from '../../store/useAvisos'
+import { mapaDesdeTexto } from '../../services/compartirMapa'
+import { ModalCompartirMapa } from '../ui/CompartirMapa'
 import { confirmar } from '../../services/confirmar'
 
 const VERDE = 'var(--accent-base)'
@@ -257,6 +259,16 @@ function ListaMapas({
   onEliminar: (id: string) => void
 }) {
   const [plantillasAbiertas, setPlantillasAbiertas] = useState(mapas.length === 0)
+  const restaurar = useStore((s) => s.restaurarMapaMental)
+  const importar = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const archivo = e.target.files?.[0]
+    e.target.value = ''
+    if (!archivo) return
+    const mapa = archivo.size < 2_000_000 ? mapaDesdeTexto(await archivo.text()) : null
+    if (!mapa) return avisar.error('Ese archivo no es un mapa de Prima Lex.')
+    restaurar(mapa)
+    avisar.exito('Mapa importado')
+  }
   const fecha = (ms: number) => new Date(ms).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' })
   return (
     <div className="fuente-mapa-mental h-full overflow-y-auto">
@@ -266,10 +278,17 @@ function ListaMapas({
             <h1 className="titulo-pagina">Mapas mentales</h1>
             <p className="subtitulo-pagina">Diagramas libres para estructurar un tema, con formas y conexiones.</p>
           </div>
-          <button onClick={onCrear} className="boton boton-primario flex-shrink-0">
-            <i className="ti ti-plus text-base" aria-hidden="true" />
-            Nuevo mapa mental
-          </button>
+          <div className="flex gap-2 flex-shrink-0">
+            <label className="boton boton-suave min-h-11 cursor-pointer focus-within:outline-2">
+              <i className="ti ti-upload text-base" aria-hidden="true" />
+              Importar
+              <input type="file" accept=".json,application/json" className="sr-only" onChange={importar} />
+            </label>
+            <button onClick={onCrear} className="boton boton-primario">
+              <i className="ti ti-plus text-base" aria-hidden="true" />
+              Nuevo mapa mental
+            </button>
+          </div>
         </div>
 
         <div className="flex items-baseline gap-2 mb-3">
@@ -750,6 +769,7 @@ function MapaMentalDetalle({
   const actualizarMapaMental = useStore((s) => s.actualizarMapaMental)
   const [crearApunte, setCrearApunte] = useState(false)
   const [crearTarjetas, setCrearTarjetas] = useState(false)
+  const [compartiendo, setCompartiendo] = useState(false)
   // Colección vinculada (si alguna) — ver Coleccion.mapaMentalVinculado en
   // types/index.ts: un solo lado guarda el vínculo, acá solo se consulta.
   const coleccionVinculada = useStore((s) => s.colecciones.find((c) => c.mapaMentalVinculado === mapa.id))
@@ -1588,6 +1608,15 @@ function MapaMentalDetalle({
                   }
                 />
                 <FilaMenuCabecera
+                  icono="ti-share-2"
+                  titulo="Compartir"
+                  detalle="Enlace o archivo: quien lo reciba obtiene su propia copia."
+                  onClick={() => {
+                    cerrar()
+                    setCompartiendo(true)
+                  }}
+                />
+                <FilaMenuCabecera
                   icono="ti-printer"
                   titulo="Exportar a PDF"
                   detalle="Abre el diálogo de impresión: elige «Guardar como PDF»."
@@ -1631,6 +1660,7 @@ function MapaMentalDetalle({
       </div>
 
       <VistaImprimibleMapaMental mapa={mapa} />
+      {compartiendo && <ModalCompartirMapa mapa={mapa} onCerrar={() => setCompartiendo(false)} />}
       {crearApunte && <ModalApunteDesdeMapa mapa={mapa} onCerrar={() => setCrearApunte(false)} />}
       {crearTarjetas && <ModalApunteDesdeMapa mapa={mapa} modo="tarjetas" onCerrar={() => setCrearTarjetas(false)} />}
 

@@ -78,6 +78,7 @@ export type VistaId =
   | 'colecciones'
   | 'mapasmentales'
   | 'practica'
+  | 'herramientas'
 
 /** Tema propio del modo lectura del Explorador -- independiente del claro/
  * oscuro general de la app. "papel" es un tercer tema cálido pensado solo

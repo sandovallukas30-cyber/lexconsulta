@@ -20,6 +20,7 @@ export const DESTINOS_NAVEGACION: DestinoNavegacion[] = [
   { id: 'colecciones', icono: 'ti-stack-2', corto: 'Colecciones', largo: 'Colecciones' },
   { id: 'mapasmentales', icono: 'ti-hierarchy-2', corto: 'Mapas', largo: 'Mapas mentales' },
   { id: 'practica', icono: 'ti-puzzle', corto: 'Práctica', largo: 'Práctica' },
+  { id: 'herramientas', icono: 'ti-calculator', corto: 'Herramientas', largo: 'Herramientas' },
 ]
 
 export const BARRA_INFERIOR_DEFECTO: VistaId[] = ['hoy', 'explorador', 'modulos', 'enfoque']
