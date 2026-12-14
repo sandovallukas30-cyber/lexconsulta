@@ -7,7 +7,7 @@ import { useState, useMemo, useEffect, useRef, useCallback, useDeferredValue, ty
 import { obtenerCodigo } from '../../services/codigos'
 import { citadoPor } from '../../services/citadoPor'
 import { createPortal, flushSync } from 'react-dom'
-import { motion, AnimatePresence, animate, useMotionValue } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../../store/useStore'
 import { useProgresoScroll } from '../../hooks/useProgresoScroll'
 import { useEsMovil } from '../../hooks/useEsMovil'
@@ -218,106 +218,103 @@ function ExploradorInterno({ tipoActivo, onCambiarCodigo }: { tipoActivo: Codigo
   // carrusel. En escritorio (mouse) se mantiene el cambio con fundido.
   const tactil = useMemo(() => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches, [])
   const esTactil = tactil
-  const desplazamientoX = useMotionValue(0)
+  // El gesto mueve directamente el DOM, sin volver a dibujar la pantalla: los dos vecinos están siempre montados fuera
+  // de la vista y mientras el dedo se mueve solo cambia un `transform`. Al soltar termina con una transición CSS, que
+  // sigue fluida aunque el hilo principal esté ocupado.
   const refPista = useRef<HTMLDivElement>(null)
-  const [arrastrando, setArrastrando] = useState(false)
-  // Mientras hay texto seleccionado (para resaltar o citar) el artículo no se desliza: framer-motion apaga la selección de
-  // texto (`user-select: none`) en lo que se arrastra, y un gesto de selección no debe cambiar de artículo.
-  const [haySeleccion, setHaySeleccion] = useState(false)
-  const haySeleccionRef = useRef(false)
-  // Un dedo que se queda quieto más de ~0,25 s es el inicio de una selección (pulsación larga): desde ahí, y hasta soltar, el
-  // artículo no se desliza aunque el dedo se mueva para extender la selección.
-  const [pulsacionLarga, setPulsacionLarga] = useState(false)
-  const temporizadorPulsacion = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const pulsandoLargo = useRef(false)
-  const origenPulsacion = useRef({ x: 0, y: 0 })
-  const iniciarPulsacion = (e: React.PointerEvent) => {
-    origenPulsacion.current = { x: e.clientX, y: e.clientY }
-    clearTimeout(temporizadorPulsacion.current)
-    temporizadorPulsacion.current = setTimeout(() => {
-      pulsandoLargo.current = true
-      setPulsacionLarga(true)
-    }, 250)
-  }
-  // si el dedo se mueve antes de 0,25 s es un deslizamiento, no el comienzo de una selección
-  const moverPulsacion = (e: React.PointerEvent) => {
-    if (pulsandoLargo.current) return
-    if (Math.hypot(e.clientX - origenPulsacion.current.x, e.clientY - origenPulsacion.current.y) > 10) clearTimeout(temporizadorPulsacion.current)
-  }
-  const terminarPulsacion = () => {
-    clearTimeout(temporizadorPulsacion.current)
-    // el fin del arrastre de framer llega justo después de soltar: la marca se apaga un instante más tarde
-    setTimeout(() => { pulsandoLargo.current = false }, 80)
-    setPulsacionLarga(false)
-  }
-  useEffect(() => {
-    if (!esTactil) return
-    const alCambiar = () => {
-      const hay = !(window.getSelection()?.isCollapsed ?? true)
-      haySeleccionRef.current = hay
-      setHaySeleccion(hay)
-    }
-    document.addEventListener('selectionchange', alCambiar)
-    return () => document.removeEventListener('selectionchange', alCambiar)
-  }, [esTactil])
-  // los vecinos se alinean con lo que se ve (el artículo puede estar leído hasta la mitad)
-  const [topVecinos, setTopVecinos] = useState(0)
+  const refPrevio = useRef<HTMLDivElement>(null)
+  const refSiguiente = useRef<HTMLDivElement>(null)
   const cambiandoArticulo = useRef(false)
-  // Los vecinos se preparan en un momento libre después de abrir un artículo (ocultos, sin alto): así el gesto no
-  // tiene que montarlos justo cuando el dedo ya se está moviendo, que era lo que lo hacía sentirse trabado.
-  const [vecinosListos, setVecinosListos] = useState(false)
-  const idArticuloActual = seleccionado?.a
-  useEffect(() => {
-    if (!esTactil) return
-    setVecinosListos(false)
-    const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback
-    const cancelar = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback
-    if (ric && cancelar) {
-      const id = ric(() => setVecinosListos(true), { timeout: 600 })
-      return () => cancelar(id)
+  const gesto = useRef<{ x: number; y: number; eje: 'x' | 'y' | null; dx: number; ux: number; ut: number; vx: number } | null>(null)
+  const mover = (x: number, transicion = '') => {
+    const p = refPista.current
+    if (!p) return
+    p.style.transition = transicion
+    p.style.transform = x ? `translate3d(${x}px, 0, 0)` : ''
+  }
+  // en reposo no queda `transform` ni `will-change`: con ellos las ventanas fijas del artículo se abrirían mal ubicadas
+  const reposo = () => {
+    mover(0)
+    if (refPista.current) refPista.current.style.willChange = ''
+  }
+  // los vecinos se alinean con lo que se ve (el artículo puede estar leído hasta la mitad)
+  const alinearVecinos = () => {
+    const y = refArticulo.current?.scrollTop ?? 0
+    for (const v of [refPrevio.current, refSiguiente.current]) if (v) v.style.transform = y ? `translate3d(0, ${y}px, 0)` : ''
+  }
+  const asentar = (x: number, ms: number, alTerminar: () => void) => {
+    const p = refPista.current
+    if (!p) return alTerminar()
+    const fin = () => {
+      window.clearTimeout(respaldo)
+      p.removeEventListener('transitionend', porTransicion)
+      alTerminar()
     }
-    const id = window.setTimeout(() => setVecinosListos(true), 350)
-    return () => window.clearTimeout(id)
-  }, [esTactil, idArticuloActual])
-  // `desdeArrastre`: el dedo ya traía el artículo en movimiento; se sigue con un resorte que parte de su velocidad
-  // (sin pausa ni cambio de ritmo al soltar). Con botón o teclado se hace un deslizamiento suave de duración fija.
-  const deslizarA = (dir: 1 | -1, vx = 0, desdeArrastre = false) => {
+    const porTransicion = (e: Event) => {
+      if (e.target === p) fin()
+    }
+    // por si el navegador no avisa que terminó (pestaña en segundo plano, animaciones apagadas)
+    const respaldo = window.setTimeout(fin, ms + 80)
+    p.addEventListener('transitionend', porTransicion)
+    mover(x, `transform ${ms}ms cubic-bezier(0.22, 0.61, 0.36, 1)`)
+  }
+  // `desde` y `vx` (px/ms): el dedo ya traía el artículo en movimiento; se sigue a su ritmo. Con botón o teclado se hace
+  // un deslizamiento de duración fija.
+  const deslizarA = (dir: 1 | -1, vx = 0, desde = 0) => {
     const destino = dir === 1 ? siguiente : anterior
     if (!destino || cambiandoArticulo.current) return
     cambiandoArticulo.current = true
-    if (!desdeArrastre) {
-      setTopVecinos(refArticulo.current?.scrollTop ?? 0)
-      setArrastrando(true)
-    }
-    const ancho = refPista.current?.offsetWidth ?? window.innerWidth
-    const lanzar = () => {
-      animate(desplazamientoX, -dir * ancho, {
-        ...(desdeArrastre
-          ? { type: 'spring' as const, stiffness: 380, damping: 40, mass: 1, velocity: vx, restDelta: 1, restSpeed: 40 }
-          : { duration: 0.34, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] }),
-        onComplete: () => {
-          // el vecino ya está justo en pantalla: se vuelve «actual» y la pista vuelve a 0 sin salto visible
-          flushSync(() => setSeleccionadoId(destino.a))
-          desplazamientoX.set(0)
-          setArrastrando(false)
-          cambiandoArticulo.current = false
-        },
+    const ancho = refPista.current?.offsetWidth || window.innerWidth
+    const ms = desde ? Math.round(Math.min(280, Math.max(140, (ancho - Math.abs(desde)) / Math.max(Math.abs(vx), 1.4)))) : 280
+    const lanzar = () =>
+      asentar(-dir * ancho, ms, () => {
+        // el vecino ya está justo en pantalla: se vuelve «actual» y la pista vuelve a 0 sin salto visible
+        flushSync(() => setSeleccionadoId(destino.a))
+        reposo()
+        cambiandoArticulo.current = false
       })
-    }
-    // con botón o teclado, un cuadro para que los vecinos ya estén montados cuando empieza el movimiento
-    if (desdeArrastre) lanzar()
-    else requestAnimationFrame(lanzar)
+    if (desde) return lanzar()
+    alinearVecinos()
+    requestAnimationFrame(lanzar)
   }
-  const soltarArrastre = (dx: number, vx: number) => {
-    const ancho = refPista.current?.offsetWidth ?? window.innerWidth
-    const hayTexto = (window.getSelection()?.toString().length ?? 0) > 0
-    const dir: 1 | -1 = dx < 0 ? 1 : -1
-    const destino = dir === 1 ? siguiente : anterior
-    if (!hayTexto && destino && (Math.abs(dx) > ancho * 0.28 || Math.abs(vx) > 500)) {
-      deslizarA(dir, vx, true)
-    } else {
-      animate(desplazamientoX, 0, { type: 'spring', stiffness: 380, damping: 40, mass: 1, velocity: vx, restDelta: 1, restSpeed: 40, onComplete: () => setArrastrando(false) })
+  const alTocarPista = (e: TouchEvent) => {
+    const t = e.touches[0]
+    gesto.current = e.touches.length === 1 && !cambiandoArticulo.current ? { x: t.clientX, y: t.clientY, eje: null, dx: 0, ux: t.clientX, ut: e.timeStamp, vx: 0 } : null
+  }
+  const alMoverPista = (e: TouchEvent) => {
+    const g = gesto.current
+    if (!g || e.touches.length !== 1) return
+    const t = e.touches[0]
+    const dx = t.clientX - g.x
+    const dy = t.clientY - g.y
+    if (!g.eje) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return
+      // con texto seleccionado (para resaltar o citar) el artículo no se desliza
+      const haySeleccion = !(window.getSelection()?.isCollapsed ?? true)
+      g.eje = !haySeleccion && Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+      if (g.eje === 'x') {
+        alinearVecinos()
+        if (refPista.current) refPista.current.style.willChange = 'transform'
+      }
     }
+    if (g.eje !== 'x') return
+    if (e.timeStamp > g.ut) g.vx = (t.clientX - g.ux) / (e.timeStamp - g.ut)
+    g.ux = t.clientX
+    g.ut = e.timeStamp
+    // sin vecino en ese lado el artículo solo cede un poco
+    g.dx = (dx > 0 && !anterior) || (dx < 0 && !siguiente) ? dx * 0.3 : dx
+    mover(g.dx)
+  }
+  const alSoltarPista = (e: TouchEvent) => {
+    const g = gesto.current
+    gesto.current = null
+    if (!g || g.eje !== 'x') return
+    const ancho = refPista.current?.offsetWidth || window.innerWidth
+    const vx = e.timeStamp - g.ut > 100 ? 0 : g.vx
+    const dir: 1 | -1 = g.dx < 0 ? 1 : -1
+    const lanzado = Math.abs(vx) > 0.35 && Math.sign(vx) === Math.sign(g.dx) && Math.abs(g.dx) > 24
+    if (e.type !== 'touchcancel' && (dir === 1 ? siguiente : anterior) && (lanzado || Math.abs(g.dx) > ancho * 0.22)) deslizarA(dir, vx, g.dx)
+    else asentar(0, 200, reposo)
   }
 
   // Cercanos: 2 antes y 2 después
@@ -682,60 +679,27 @@ function ExploradorInterno({ tipoActivo, onCambiarCodigo }: { tipoActivo: Codigo
           // al llevar el tirador de la selección hasta el borde, el navegador desplaza el contenido hacia el costado
           onScroll={(e) => { if (e.currentTarget.scrollLeft !== 0) e.currentTarget.scrollLeft = 0 }}
         >
-          <motion.div
+          <div
             ref={refPista}
             className="relative flow-root min-h-full"
-            style={{ x: desplazamientoX, willChange: arrastrando ? 'transform' : undefined }}
-            drag={haySeleccion || pulsacionLarga ? false : 'x'}
-            dragDirectionLock
-            dragMomentum={false}
-            onPointerMove={moverPulsacion}
-            onPointerDown={(e) => {
-              iniciarPulsacion(e)
-            }}
-            onDirectionLock={(eje) => {
-              // los vecinos ya están montados (en reposo, sin alto): se muestran solo cuando el gesto es de verdad horizontal,
-              // no al apoyar el dedo para hacer scroll vertical
-              if (eje !== 'x' || cambiandoArticulo.current || haySeleccionRef.current || pulsandoLargo.current) return
-              setTopVecinos(refArticulo.current?.scrollTop ?? 0)
-              setArrastrando(true)
-            }}
-            onPointerUp={() => {
-              terminarPulsacion()
-              if (!cambiandoArticulo.current && Math.abs(desplazamientoX.get()) < 1) setArrastrando(false)
-            }}
-            onPointerCancel={() => {
-              terminarPulsacion()
-              if (!cambiandoArticulo.current && Math.abs(desplazamientoX.get()) < 1) setArrastrando(false)
-            }}
-            onDrag={() => {
-              // el arrastre ya había empezado cuando se detectó la pulsación larga: el artículo no se mueve
-              if (pulsandoLargo.current || haySeleccionRef.current) return desplazamientoX.set(0)
-              // sin vecino en ese lado el artículo solo cede un poco
-              const dx = desplazamientoX.get()
-              if ((dx > 0 && !anterior) || (dx < 0 && !siguiente)) desplazamientoX.set(dx * 0.3)
-            }}
-            onDragEnd={(_, info) => {
-              if (pulsandoLargo.current || haySeleccionRef.current || Math.abs(desplazamientoX.get()) < 1) {
-                desplazamientoX.set(0)
-                setArrastrando(false)
-                return
-              }
-              soltarArrastre(info.offset.x, info.velocity.x)
-            }}
+            style={{ touchAction: 'pan-y pinch-zoom' }}
+            onTouchStart={alTocarPista}
+            onTouchMove={alMoverPista}
+            onTouchEnd={alSoltarPista}
+            onTouchCancel={alSoltarPista}
           >
-            {(arrastrando || vecinosListos) && anterior && (
-              <div aria-hidden="true" inert className="absolute left-0 w-full" style={{ top: arrastrando ? topVecinos : 0, transform: 'translateX(-100%)', ...(arrastrando ? {} : { height: 0, overflow: 'hidden' }) }}>
-                {tarjetaVecina(anterior, indiceActual)}
+            {anterior && (
+              <div key={anterior.a} aria-hidden="true" inert className="absolute top-0 right-full w-full h-full overflow-hidden pointer-events-none">
+                <div ref={refPrevio}>{tarjetaVecina(anterior, indiceActual)}</div>
               </div>
             )}
             {tarjetaActual}
-            {(arrastrando || vecinosListos) && siguiente && (
-              <div aria-hidden="true" inert className="absolute left-0 w-full" style={{ top: arrastrando ? topVecinos : 0, transform: 'translateX(100%)', ...(arrastrando ? {} : { height: 0, overflow: 'hidden' }) }}>
-                {tarjetaVecina(siguiente, indiceActual + 2)}
+            {siguiente && (
+              <div key={siguiente.a} aria-hidden="true" inert className="absolute top-0 left-full w-full h-full overflow-hidden pointer-events-none">
+                <div ref={refSiguiente}>{tarjetaVecina(siguiente, indiceActual + 2)}</div>
               </div>
             )}
-          </motion.div>
+          </div>
         </div>
       ) : (
         <div ref={refArticulo} className="flex-1 overflow-y-auto">
