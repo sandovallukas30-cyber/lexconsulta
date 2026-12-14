@@ -103,6 +103,11 @@
 }
 
 html, body, #root { background: var(--marco-fondo); color: var(--neu-ink); }
+/* Celular y tablet vertical: no hay marco flotante, y el iPhone pinta con este fondo la zona de la hora; con el gris del
+   marco quedaba una mancha difuminada arriba */
+@media (max-width: 1099px) {
+  html, body, #root { background: var(--neu-bg); }
+}
 /* Pantallas bajas (iPad en horizontal, computadores chicos): el menú lateral se compacta para que quepa sin desplazarse.
    Si aun así no cabe, solo se desplaza la lista de secciones y el pie (Códigos, Configuración, cuenta) queda a la vista. */
 @media (max-height: 880px) {
