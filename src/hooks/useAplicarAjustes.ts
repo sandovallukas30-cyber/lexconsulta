@@ -24,7 +24,11 @@ export function useAplicarAjustes() {
     // girarla o dividir la pantalla, ese ancho quedaba desfasado y la interfaz se descuadraba o no se adaptaba a la
     // división. Con el viewport siempre en «ancho del dispositivo», el navegador reacomoda solo.
     const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]')
-    meta?.setAttribute('content', 'width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content')
+    // En iPhone y iPad, Safari acerca la pantalla solo al tocar un campo cuya letra se vea de menos de 16 px (pasa con la
+    // interfaz en «Pequeño») y la deja así. `maximum-scale=1` lo evita y ahí no impide ampliar con dos dedos; en Android sí
+    // lo impediría, por eso solo va en iOS.
+    const esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    meta?.setAttribute('content', `width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content${esIOS ? ', maximum-scale=1' : ''}`)
 
     el.style.zoom = zoom === 1 ? '' : String(zoom)
     el.style.setProperty('--zoom', String(zoom))
