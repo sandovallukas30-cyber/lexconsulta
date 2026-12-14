@@ -15,7 +15,7 @@ import { AvatarAnimal } from './AvatarAnimal'
 /** Perfil en Configuración: una tarjeta con portada, la foto (con un anillo que muestra el enfoque de hoy
  *  contra la meta diaria), el nombre y tres cifras reales del uso. La foto se cambia tocándola; las acciones
  *  de la cuenta y la donación van debajo, más discretas. No se inventan cifras: todo sale de lo guardado. */
-export function TarjetaPerfil() {
+export function TarjetaPerfil({ opciones }: { opciones?: React.ReactNode } = {}) {
   const perfil = useCuenta((s) => s.perfil)
   const abrirCuenta = useCuenta((s) => s.abrirModal)
   const animal = useAjustes((s) => s.avatarAnimal)
@@ -82,7 +82,7 @@ export function TarjetaPerfil() {
 
           <div className="mt-3 min-w-0">
             <h4 className="titulo-serif text-[1.6rem] leading-tight truncate" style={{ color: 'var(--neu-ink)' }}>{nombre}</h4>
-            <p className="text-sm truncate mt-0.5" style={{ color: 'var(--neu-ink2)' }}>
+            <p className={`text-sm mt-0.5 ${perfil ? 'truncate' : ''}`} style={{ color: 'var(--neu-ink2)' }}>
               {perfil ? perfil.email : 'Tus datos se guardan solo en este dispositivo.'}
             </p>
           </div>
@@ -143,6 +143,8 @@ export function TarjetaPerfil() {
           </motion.section>
         )}
       </AnimatePresence>
+
+      {opciones}
 
       {DONACION_URL && (
         <div className="flex items-center gap-3 rounded-2xl border px-4 py-3" style={{ borderColor: 'var(--neu-line)' }}>
