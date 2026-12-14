@@ -418,6 +418,49 @@ main :is(.max-w-3xl):is([class*='sm:mx-auto']) { max-width: calc(48rem / var(--z
   --trazo: #a0abd8;
 }
 
+/* colores sólidos (Configuración → Apariencia): mismos tonos sin degradado. Se escriben como degradado de un
+   solo color porque --marco-lateral y --relleno también se usan como background-image */
+:root[data-relleno='solido'][data-color='lex'], :root[data-relleno='solido'] [data-muestra='lex'] {
+  --marco-lateral: linear-gradient(#ebe6f9, #ebe6f9);
+  --relleno: linear-gradient(#dbd0f5, #dbd0f5);
+}
+:root[data-relleno='solido'][data-color='azul'], :root[data-relleno='solido'] [data-muestra='azul'] {
+  --marco-lateral: linear-gradient(#deedf8, #deedf8);
+  --relleno: linear-gradient(#c3e0f6, #c3e0f6);
+}
+:root[data-relleno='solido'][data-color='esmeralda'], :root[data-relleno='solido'] [data-muestra='esmeralda'] {
+  --marco-lateral: linear-gradient(#dcf2e8, #dcf2e8);
+  --relleno: linear-gradient(#bde8d4, #bde8d4);
+}
+:root[data-relleno='solido'][data-color='ambar'], :root[data-relleno='solido'] [data-muestra='ambar'] {
+  --marco-lateral: linear-gradient(#fbe8d2, #fbe8d2);
+  --relleno: linear-gradient(#f7d6a8, #f7d6a8);
+}
+:root[data-relleno='solido'][data-color='indigo'], :root[data-relleno='solido'] [data-muestra='indigo'] {
+  --marco-lateral: linear-gradient(#e1e5fa, #e1e5fa);
+  --relleno: linear-gradient(#c6cef7, #c6cef7);
+}
+:root[data-tema='oscuro'][data-relleno='solido'][data-color='lex'], :root[data-tema='oscuro'][data-relleno='solido'] [data-muestra='lex'] {
+  --marco-lateral: linear-gradient(#2b2545, #2b2545);
+  --relleno: linear-gradient(#5b4f88, #5b4f88);
+}
+:root[data-tema='oscuro'][data-relleno='solido'][data-color='azul'], :root[data-tema='oscuro'][data-relleno='solido'] [data-muestra='azul'] {
+  --marco-lateral: linear-gradient(#1a2842, #1a2842);
+  --relleno: linear-gradient(#2f517f, #2f517f);
+}
+:root[data-tema='oscuro'][data-relleno='solido'][data-color='esmeralda'], :root[data-tema='oscuro'][data-relleno='solido'] [data-muestra='esmeralda'] {
+  --marco-lateral: linear-gradient(#172d2b, #172d2b);
+  --relleno: linear-gradient(#2b6150, #2b6150);
+}
+:root[data-tema='oscuro'][data-relleno='solido'][data-color='ambar'], :root[data-tema='oscuro'][data-relleno='solido'] [data-muestra='ambar'] {
+  --marco-lateral: linear-gradient(#33261d, #33261d);
+  --relleno: linear-gradient(#79522f, #79522f);
+}
+:root[data-tema='oscuro'][data-relleno='solido'][data-color='indigo'], :root[data-tema='oscuro'][data-relleno='solido'] [data-muestra='indigo'] {
+  --marco-lateral: linear-gradient(#232749, #232749);
+  --relleno: linear-gradient(#434d8c, #434d8c);
+}
+
 /* las fichas de color usan un solo tinte: el degradado del menú. Botón principal y seleccionado: --relleno */
 :root {
   --tinte: var(--marco-lateral);

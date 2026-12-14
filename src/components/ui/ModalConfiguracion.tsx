@@ -9,6 +9,7 @@ import { fechaUltimoRespaldo } from '../../services/respaldo'
 import { usoDisponible } from '../../services/uso'
 import { esAdministrador } from '../../services/panelUso'
 import { TEMAS, obtenerTema } from '../../theme'
+import type { EstiloColor } from '../../theme'
 import { BARRA_INFERIOR_DEFECTO, BARRA_INFERIOR_MAX, DESTINOS_NAVEGACION, barraInferiorValida } from '../../data/destinosNavegacion'
 import { cargarFuenteLectura, esFuenteLectura, FUENTES_LECTURA, FUENTE_LECTURA_DEFECTO } from '../../services/fuentesLectura'
 import type { PestanaConfig, VistaId } from '../../types'
@@ -236,6 +237,8 @@ function SeccionApariencia({ modoOscuro }: { modoOscuro: boolean }) {
   const toggleModoOscuro = useStore((s) => s.toggleModoOscuro)
   const temaActual = useStore((s) => s.temaColor)
   const setTema = useStore((s) => s.setTemaColor)
+  const estilo = useStore((s) => s.estiloColor)
+  const setEstilo = useStore((s) => s.setEstiloColor)
   return (
     <>
       <Grupo titulo="Tema" modoOscuro={modoOscuro}>
@@ -253,7 +256,19 @@ function SeccionApariencia({ modoOscuro }: { modoOscuro: boolean }) {
         />
       </Grupo>
 
-      <Grupo titulo="Tono" descripcion="El degradado del menú, las fichas, los botones y lo seleccionado. Las letras no cambian." modoOscuro={modoOscuro}>
+      <Grupo titulo="Tono" descripcion="El color del menú, las fichas, los botones y lo seleccionado. Las letras no cambian." modoOscuro={modoOscuro}>
+        <div className="mb-3">
+          <Segmentado<EstiloColor>
+            id="estilo-color"
+            etiqueta="Estilo del color"
+            valor={estilo}
+            onChange={setEstilo}
+            opciones={[
+              { valor: 'degradado', texto: 'Degradado' },
+              { valor: 'solido', texto: 'Sólido' },
+            ]}
+          />
+        </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {TEMAS.map((t) => {
             const activo = t.id === obtenerTema(temaActual).id
@@ -269,7 +284,7 @@ function SeccionApariencia({ modoOscuro }: { modoOscuro: boolean }) {
               >
                 <span data-muestra={t.id} className="block h-10 rounded-lg mb-2" style={{ background: 'var(--relleno)' }} aria-hidden="true" />
                 <span className="flex items-center gap-2">
-                  <span className="text-sm font-semibold" style={{ color: 'var(--neu-ink)' }}>{t.nombre}</span>
+                  <span className="text-sm font-semibold" style={{ color: 'var(--neu-ink)' }}>{estilo === 'solido' ? t.nombreSolido : t.nombre}</span>
                   {activo && <i className="ti ti-check text-sm ml-auto" style={{ color: 'var(--neu-ink)' }} aria-hidden="true" />}
                 </span>
               </button>

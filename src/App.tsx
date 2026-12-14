@@ -79,6 +79,7 @@ function App() {
   const vistaActiva = useStore((s) => s.vistaActiva)
   const modoOscuro = useStore((s) => s.modoOscuro)
   const temaColor = useStore((s) => s.temaColor)
+  const estiloColor = useStore((s) => s.estiloColor)
   const omnibarAbierto = useStore((s) => s.omnibarAbierto)
   const setOmnibarAbierto = useStore((s) => s.setOmnibarAbierto)
   const importarColeccion = useStore((s) => s.importarColeccion)
@@ -130,8 +131,8 @@ function App() {
   // al montar la app, así si el usuario tenía guardada una preferencia previa
   // (vía persist), la app aparece con su tema desde el primer pintado.
   useEffect(() => {
-    aplicarTema(temaColor)
-  }, [temaColor])
+    aplicarTema(temaColor, estiloColor)
+  }, [temaColor, estiloColor])
 
   // El tema también en <html>: los modales y avisos van por portal fuera
   // del div .dark de abajo y los tokens de index.css lo leen de acá.

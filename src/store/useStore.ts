@@ -4,7 +4,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { crearAlmacenamiento } from './almacenamiento'
 import { registrarUso } from '../services/uso'
-import type { TemaColorId } from '../theme'
+import type { TemaColorId, EstiloColor } from '../theme'
 
 // Devuelve el índice de la próxima letra "pendiente" del rosco, partiendo desde
 // la posición actual + 1 y volviendo al principio si es necesario (rosco
@@ -221,6 +221,8 @@ interface AppState {
   registrarProgresoQuiz: (codigo: CodigoTipo, aciertos: number, errores: number) => void
   temaColor: TemaColorId
   setTemaColor: (id: TemaColorId) => void
+  estiloColor: EstiloColor
+  setEstiloColor: (estilo: EstiloColor) => void
   omnibarAbierto: boolean
   setOmnibarAbierto: (abierto: boolean) => void
   rightSidebarAbierto: boolean
@@ -407,6 +409,7 @@ export const useStore = create<AppState>()(
       partidaAhorcado: null,
       statsAhorcado: {},
       temaColor: 'lex' as TemaColorId,
+      estiloColor: 'degradado' as EstiloColor,
       consultaActivaId: null,
       codigoExploradorActivo: null,
       articuloExploradorPendiente: null,
@@ -901,6 +904,7 @@ export const useStore = create<AppState>()(
         }),
       abandonarPartidaPasapalabra: () => set({ partidaPasapalabra: null }),
       setTemaColor: (id) => set({ temaColor: id }),
+      setEstiloColor: (estilo) => set({ estiloColor: estilo }),
       decrementarTiempoPasapalabra: (segundos) =>
         set((s) => {
           const p = s.partidaPasapalabra
@@ -1218,6 +1222,7 @@ export const useStore = create<AppState>()(
         partidaAhorcado: s.partidaAhorcado,
         statsAhorcado: s.statsAhorcado,
         temaColor: s.temaColor,
+        estiloColor: s.estiloColor,
         rightSidebarAbierto: s.rightSidebarAbierto,
         visitadosRecientes: s.visitadosRecientes,
         consultasRestantes: s.consultasRestantes,
