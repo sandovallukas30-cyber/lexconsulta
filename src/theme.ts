@@ -7,14 +7,18 @@ export type TemaColorId = 'lex' | 'azul' | 'esmeralda' | 'ambar' | 'indigo'
 export interface TemaColor {
   id: TemaColorId
   nombre: string
+  /** Nombre cuando los colores van sólidos (un solo color en vez de dos). */
+  nombreSolido: string
 }
 
+export type EstiloColor = 'degradado' | 'solido'
+
 export const TEMAS: TemaColor[] = [
-  { id: 'lex', nombre: 'Lila y rosa' },
-  { id: 'azul', nombre: 'Celeste' },
-  { id: 'esmeralda', nombre: 'Menta' },
-  { id: 'ambar', nombre: 'Durazno' },
-  { id: 'indigo', nombre: 'Lila y celeste' },
+  { id: 'lex', nombre: 'Lila y rosa', nombreSolido: 'Lila' },
+  { id: 'azul', nombre: 'Celeste', nombreSolido: 'Celeste' },
+  { id: 'esmeralda', nombre: 'Menta', nombreSolido: 'Menta' },
+  { id: 'ambar', nombre: 'Durazno', nombreSolido: 'Durazno' },
+  { id: 'indigo', nombre: 'Lila y celeste', nombreSolido: 'Índigo' },
 ]
 
 /** Colores que existieron antes: quien tenía uno guardado (o lo trae de un respaldo) cae en el más parecido. */
@@ -25,8 +29,9 @@ export function obtenerTema(id: string): TemaColor {
   return TEMAS.find((t) => t.id === vigente) ?? TEMAS[0]
 }
 
-export function aplicarTema(id: string): void {
+export function aplicarTema(id: string, estilo: EstiloColor = 'degradado'): void {
   if (typeof document === 'undefined') return
   // data-color y no data-tema: data-tema es claro u oscuro (App.tsx), y pisarlo apagaba los tokens del modo oscuro
   document.documentElement.setAttribute('data-color', obtenerTema(id).id)
+  document.documentElement.setAttribute('data-relleno', estilo)
 }
