@@ -42,9 +42,14 @@ export function vistaDeRuta(ruta: string): VistaId | null {
   return null
 }
 
-/** ¿La dirección es algo que la app conoce? («/» o una sección). Lo demás es una página que no existe. */
+/** «/configuracion» no es una sección: abre la ventana de Configuración sobre la última sección usada. */
+export function esRutaConfiguracion(ruta: string): boolean {
+  return normalizar(ruta) === '/configuracion'
+}
+
+/** ¿La dirección es algo que la app conoce? («/», una sección o Configuración). Lo demás es una página que no existe. */
 export function rutaConocida(ruta: string): boolean {
-  return normalizar(ruta) === '/' || vistaDeRuta(ruta) !== null
+  return normalizar(ruta) === '/' || esRutaConfiguracion(ruta) || vistaDeRuta(ruta) !== null
 }
 
 export function tituloDeVista(vista: VistaId): string {

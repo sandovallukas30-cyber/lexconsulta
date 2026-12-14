@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore'
-import { PARAM_ASIGNATURA, RUTAS, TITULO_APP, busquedaDeVista, tituloDeVista, vistaDeRuta } from '../services/rutas'
+import { PARAM_ASIGNATURA, RUTAS, TITULO_APP, busquedaDeVista, esRutaConfiguracion, tituloDeVista, vistaDeRuta } from '../services/rutas'
 import { MODULOS } from '../data/modulos'
 import { useEnfoque } from '../store/useEnfoque'
 import { obtenerMetadata } from '../data/codigosMetadata'
@@ -44,6 +44,7 @@ export function useRutas() {
         else useStore.getState().setCodigoExplorador(codigo as CodigoTipo)
       }
     }
+    if (esRutaConfiguracion(RUTA_INICIAL)) useStore.getState().abrirAcerca('perfil')
     setListo(true)
   }, [setVista])
 

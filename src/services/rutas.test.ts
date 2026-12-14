@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RUTAS, busquedaDeVista, rutaConocida, tituloDeVista, vistaDeRuta } from './rutas'
+import { RUTAS, busquedaDeVista, esRutaConfiguracion, rutaConocida, tituloDeVista, vistaDeRuta } from './rutas'
 
 describe('rutas de las secciones', () => {
   it('cada sección tiene su dirección y se reconoce de vuelta', () => {
@@ -19,6 +19,11 @@ describe('rutas de las secciones', () => {
     expect(vistaDeRuta('/mis-ramos')).toBe('modulos')
     expect(rutaConocida('/mis-ramos')).toBe(true)
     expect(RUTAS.modulos).toBe('/mis-asignaturas')
+  })
+  it('/configuracion existe: abre la ventana de Configuración, sin ser una sección', () => {
+    expect(rutaConocida('/configuracion')).toBe(true)
+    expect(esRutaConfiguracion('/Configuracion/')).toBe(true)
+    expect(vistaDeRuta('/configuracion')).toBeNull()
   })
   it('el título lleva el nombre de la sección', () => {
     expect(tituloDeVista('tareas')).toBe('Tareas · Prima Lex')
