@@ -351,7 +351,7 @@ function BotonNav({
       }`}
     >
       <i className={`ti ${item.icono} text-[19px] flex-shrink-0`} />
-      <Etiqueta visible={!colapsado} className="flex-1">{item.label}</Etiqueta>
+      <Etiqueta visible={!colapsado} className={colapsado ? '' : 'flex-1'}>{item.label}</Etiqueta>
       {detalle && <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full" style={{ background: 'var(--neu-card)', color: 'var(--neu-ink3)' }}>{detalle}</span>}
       {item.id === 'enfoque' && <EnfoqueEnMenu colapsado={colapsado} />}
     </button>
