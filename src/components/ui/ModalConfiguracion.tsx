@@ -170,7 +170,7 @@ export function ModalConfiguracion({ abierto, onCerrar, pestanaInicial = 'perfil
 
             <div className="flex-1 min-h-0 flex">
               {/* escritorio y tableta: menú lateral con las secciones agrupadas */}
-              <nav aria-label="Secciones de la configuración" className={`hidden md:block w-56 flex-shrink-0 overflow-y-auto border-r p-3 ${linea}`}>
+              <nav aria-label="Secciones de la configuración" className={`hidden md:block w-max min-w-56 flex-shrink-0 overflow-y-auto border-r p-3 ${linea}`}>
                 {grupos.map((g) => (
                   <div key={g.nombre} className="mb-3">
                     <p className="px-3 pt-1 pb-1 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--neu-ink3)' }}>
@@ -237,7 +237,7 @@ function BotonSeccion({ s, activa, onClick, horizontal }: { s: Seccion; activa: 
       onClick={onClick}
       aria-current={activa ? 'page' : undefined}
       className={`sin-tactil flex items-center rounded-xl text-sm font-semibold transition-colors flex-shrink-0 ${
-        horizontal ? 'flex-col justify-center gap-1 px-0 min-w-0 whitespace-nowrap' : 'gap-2.5 w-full px-3 h-10 text-left'
+        horizontal ? 'flex-col justify-center gap-1 px-0 min-w-0 whitespace-nowrap' : 'gap-2.5 w-full px-3 min-h-10 py-1.5 mb-0.5 text-left whitespace-nowrap'
       } ${activa ? '' : 'hover:bg-[var(--neu-bg3)]'}`}
       style={{
         ...(activa
