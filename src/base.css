@@ -429,6 +429,16 @@ main :is(.max-w-3xl):is([class*='sm:mx-auto']) { max-width: calc(48rem / var(--z
   --trazo: #b4b4bd;
 }
 
+/* el logo cambia con el tono (la P va siempre blanca) */
+:root { --logo: #7b6fd0; }
+:root[data-color='azul'] { --logo: #4a86c8; }
+:root[data-color='esmeralda'] { --logo: #3f9c82; }
+:root[data-color='ambar'] { --logo: #c9824a; }
+:root[data-color='indigo'] { --logo: #5d6bc4; }
+:root[data-color='negro'] { --logo: #141417; }
+/* en oscuro el negro se aclara para no perderse en el menú negro */
+:root[data-tema='oscuro'][data-color='negro'] { --logo: #3a3a44; }
+
 /* colores sólidos (Configuración → Apariencia): mismos tonos sin degradado. Se escriben como degradado de un
    solo color porque --marco-lateral y --relleno también se usan como background-image */
 :root[data-relleno='solido'][data-color='lex'], :root[data-relleno='solido'] [data-muestra='lex'] {
