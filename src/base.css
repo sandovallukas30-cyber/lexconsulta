@@ -374,11 +374,7 @@ main :is(.max-w-3xl):is([class*='sm:mx-auto']) { max-width: calc(48rem / var(--z
 .fila-tarea-tarjeta > li { background: var(--neu-card); border: 1px solid var(--neu-line); border-radius: 20px; padding-inline: 1rem; }
 
 /* Práctica: tarjetas de color suave con ícono en círculo blanco y flecha en círculo oscuro (nuevo estilo) */
-.tarjeta-practica { border-color: transparent !important; background-color: var(--pastel-lila) !important; box-shadow: none !important; }
-.tarjeta-practica:nth-child(5n+2) { background-color: var(--pastel-cielo) !important; }
-.tarjeta-practica:nth-child(5n+3) { background-color: var(--pastel-menta) !important; }
-.tarjeta-practica:nth-child(5n+4) { background-color: var(--pastel-durazno) !important; }
-.tarjeta-practica:nth-child(5n+5) { background-color: var(--pastel-rosa) !important; }
+.tarjeta-practica { border-color: transparent !important; background: var(--pastel-lila) !important; box-shadow: none !important; }
 .tarjeta-practica span.w-12 { background: var(--neu-card) !important; border-radius: 9999px !important; }
 .tarjeta-practica span.w-12 i { color: var(--neu-ink) !important; }
 .tarjeta-practica i.ti-arrow-right { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 9999px; background: var(--tinta-boton); color: var(--tinta-boton-texto) !important; font-size: 16px; }
@@ -392,3 +388,25 @@ main :is(.max-w-3xl):is([class*='sm:mx-auto']) { max-width: calc(48rem / var(--z
 :root[data-tema='oscuro'][data-lateral='menta-celeste'] { --marco-lateral: linear-gradient(155deg, #17302a 0%, #172a35 50%, #172338 100%); }
 :root[data-tema='oscuro'][data-lateral='durazno-rosa'] { --marco-lateral: linear-gradient(155deg, #33271a 0%, #301f27 50%, #2e1d33 100%); }
 :root[data-tema='oscuro'][data-lateral='lila-celeste'] { --marco-lateral: linear-gradient(155deg, #25264d 0%, #1f2a4a 50%, #1b3042 100%); }
+
+/* Fichas de color → un solo tinte, el del menú lateral (sigue al degradado elegido) */
+:root {
+  --tinte: var(--marco-lateral);
+  --pastel-lila: var(--tinte);
+  --pastel-menta: var(--tinte);
+  --pastel-durazno: var(--tinte);
+  --pastel-rosa: var(--tinte);
+  --pastel-cielo: var(--tinte);
+}
+/* en oscuro el degradado solo casi no se distingue del panel: se aclara un poco */
+:root[data-tema='oscuro'] {
+  --tinte: linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)), var(--marco-lateral);
+  --pastel-lila: var(--tinte);
+  --pastel-menta: var(--tinte);
+  --pastel-durazno: var(--tinte);
+  --pastel-rosa: var(--tinte);
+  --pastel-cielo: var(--tinte);
+}
+
+/* en oscuro, el texto secundario sobre el tinte necesita más claridad */
+:root[data-tema='oscuro'] .tarjeta-practica p { color: var(--neu-ink2) !important; opacity: 1 !important; }

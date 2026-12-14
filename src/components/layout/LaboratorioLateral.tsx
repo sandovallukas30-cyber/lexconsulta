@@ -18,7 +18,7 @@ export function LaboratorioLateral() {
     localStorage.setItem(CLAVE, id)
   }, [id])
   return (
-    <div className="fixed bottom-3 right-3 z-[200] flex items-center gap-2 rounded-full px-3 py-1.5 text-xs shadow-lg" style={{ background: 'var(--tinta-boton)', color: 'var(--tinta-boton-texto)' }}>
+    <div className="fixed bottom-20 escritorio:bottom-3 right-3 z-[200] flex items-center gap-2 rounded-full px-3 py-1.5 text-xs shadow-lg" style={{ background: 'var(--tinta-boton)', color: 'var(--tinta-boton-texto)' }}>
       <b>LAB</b>
       <label className="flex items-center gap-1">
         Menú lateral

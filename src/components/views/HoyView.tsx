@@ -202,7 +202,7 @@ export function HoyView() {
                     onClick={() => setDiaSel(d.fecha)}
                     className="w-full text-center sm:text-left rounded-2xl px-0.5 sm:px-3 py-2.5 transition-colors"
                     style={{
-                      background: elegido ? 'var(--tinta-boton)' : 'var(--neu-bg3)',
+                      background: elegido ? 'var(--tinta-boton)' : 'var(--tinte)',
                       color: elegido ? 'var(--tinta-boton-texto)' : undefined,
                     }}
                     aria-pressed={elegido}
@@ -418,11 +418,11 @@ export function HoyView() {
           {!sinNada && (
             <Tarjeta titulo="Tu avance" className="lg:col-start-1">
               <div className="grid grid-cols-2 gap-3 max-w-md">
-                <button onClick={() => setVistaActiva('colecciones')} className="p-3 rounded-control text-left" style={{ background: 'var(--neu-bg)' }}>
+                <button onClick={() => setVistaActiva('colecciones')} className="p-3 rounded-control text-left" style={{ background: 'var(--tinte)' }}>
                   <div className="titulo-serif text-[28px] leading-tight" style={{ color: 'var(--neu-ink)' }}>{tarjetas}</div>
                   <div className="text-xs" style={{ color: suave }}>{tarjetas === 1 ? 'tarjeta por repasar' : 'tarjetas por repasar'}</div>
                 </button>
-                <div className="p-3 rounded-control" style={{ background: 'var(--neu-bg)' }}>
+                <div className="p-3 rounded-control" style={{ background: 'var(--tinte)' }}>
                   {/* Sin racha no se muestra un «0» que se lea como fracaso: se invita a empezar, sin culpa */}
                   {racha > 0 ? (
                     <>

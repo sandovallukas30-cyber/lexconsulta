@@ -60,7 +60,7 @@ export function BandaRamo({
   suave?: boolean
 }) {
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ background: colorPastel(color), ...style }}>
+    <div className={`relative overflow-hidden ${className}`} style={{ background: suave ? 'var(--tinte)' : colorPastel(color), ...style }}>
       <svg className="absolute inset-0 w-full h-full" style={{ opacity: suave ? 0.28 : 1 }} viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
         <Dibujo diseno={diseno} />
       </svg>

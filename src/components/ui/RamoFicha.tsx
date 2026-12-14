@@ -75,12 +75,12 @@ export function RamoFicha({ ramo, modulos, onClick, onEditar }: Props) {
     <div className="group relative neu-raised overflow-hidden">
       <button onClick={onClick} className="sin-neu flex flex-col justify-start items-stretch w-full h-full text-left">
         <BandaRamo color={color} diseno={disenoDe(ramo)} className="h-[96px]">
-          <div className="h-full flex items-end justify-between gap-3 p-3.5" style={{ color: tinta }}>
+          <div className="h-full flex items-end justify-between gap-3 p-3.5" style={{ color: 'var(--neu-ink)' }}>
             <div className="min-w-0">
               {ramo.semestre && <div className="text-[11px] font-semibold opacity-90 mb-0.5">{ramo.semestre}</div>}
               <h3 className="text-[17px] font-extrabold leading-tight line-clamp-2" style={{ fontFamily: 'var(--font-head)' }}>{ramo.nombre}</h3>
             </div>
-            <span className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,.85)', color: '#1d1f2e' }}><i className={`ti ${icono} text-xl`} aria-hidden="true" /></span>
+            <span className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,.92)', color: tinta }}><i className={`ti ${icono} text-xl`} aria-hidden="true" /></span>
           </div>
         </BandaRamo>
 

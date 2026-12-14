@@ -513,7 +513,7 @@ function SemanaPorHoras({ dias, items, hoy }: { dias: string[]; items: Map<strin
                   style={{
                     top: ((minutos(it.hora!) - HORA_INI * 60) / 60) * ALTO_HORA + 2,
                     height: ALTO_HORA * 1.3 - 4,
-                    background: it.tipo === 'evaluacion' ? 'var(--pastel-rosa)' : color(it.ramoId),
+                    background: it.tipo === 'evaluacion' ? 'var(--pastel-rosa)' : color(it.ramoId), borderLeft: it.tipo === 'evaluacion' ? '3px solid var(--tinta-boton)' : undefined,
                     color: 'var(--neu-ink)',
                     opacity: it.hecha ? 0.55 : 1,
                   }}
