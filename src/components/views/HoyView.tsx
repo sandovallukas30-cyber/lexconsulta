@@ -220,7 +220,7 @@ export function HoyView() {
                       {cuentas && <span className="w-1.5 h-1.5 rounded-full" style={{ background: elegido ? 'currentColor' : 'var(--neu-ink3)' }} />}
                     </span>
                     {evaluacion && (
-                      <span className="hidden sm:block text-[12px] leading-tight font-semibold line-clamp-2" style={{ color: 'var(--neu-danger)' }}>
+                      <span className="hidden sm:block text-[12px] leading-tight font-semibold line-clamp-2" style={{ color: elegido ? 'inherit' : 'var(--neu-danger)' }}>
                         {evaluacion}
                       </span>
                     )}

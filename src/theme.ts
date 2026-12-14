@@ -2,7 +2,7 @@
 // los botones y lo seleccionado; las letras van siempre en negro o blanco. Los colores están en base.css,
 // por `data-color` (la raíz del documento) o `data-muestra` (la muestra de Configuración).
 
-export type TemaColorId = 'lex' | 'azul' | 'esmeralda' | 'ambar' | 'indigo'
+export type TemaColorId = 'lex' | 'azul' | 'esmeralda' | 'ambar' | 'indigo' | 'negro'
 
 export interface TemaColor {
   id: TemaColorId
@@ -19,6 +19,7 @@ export const TEMAS: TemaColor[] = [
   { id: 'esmeralda', nombre: 'Menta', nombreSolido: 'Menta' },
   { id: 'ambar', nombre: 'Durazno', nombreSolido: 'Durazno' },
   { id: 'indigo', nombre: 'Lila y celeste', nombreSolido: 'Índigo' },
+  { id: 'negro', nombre: 'Negro', nombreSolido: 'Negro' },
 ]
 
 /** Colores que existieron antes: quien tenía uno guardado (o lo trae de un respaldo) cae en el más parecido. */
