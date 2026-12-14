@@ -149,7 +149,7 @@ export function ModalConfiguracion({ abierto, onCerrar, pestanaInicial = 'perfil
             aria-modal="true"
             aria-label="Configuración"
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-4xl h-[min(720px,90vh)] rounded-2xl shadow-2xl overflow-hidden flex flex-col ${modoOscuro ? 'bg-zinc-900' : 'bg-white'}`}
+            className={`w-full max-w-4xl h-[min(720px,90%)] rounded-2xl shadow-2xl overflow-hidden flex flex-col ${modoOscuro ? 'bg-zinc-900' : 'bg-white'}`}
           >
             <div className={`px-5 py-3.5 border-b flex items-center justify-between flex-shrink-0 ${linea}`}>
               <h2 className="text-lg font-extrabold" style={{ color: 'var(--neu-ink)' }}>Configuración</h2>
