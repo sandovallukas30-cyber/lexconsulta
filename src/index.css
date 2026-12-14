@@ -7,22 +7,20 @@
    panel deslizable. Mismo corte que hooks/useEsMovil. */
 @custom-variant escritorio (@media (min-width: 1100px));
 
-/* === Paleta de acento (tema azul por defecto) ===
-   Los valores reales los sobreescribe JS al cargar el tema persistido del usuario.
-   Si JS no corre, esta paleta garantiza que la app sigue luciendo como siempre. */
+/* === Acento: gris pizarra (sin azules ni morados sueltos; el color lo ponen los degradados de base.css) === */
 :root {
-  --accent-50:  #eeeefd;
-  --accent-100: #e4e4fc;
-  --accent-200: #cfd0f9;
-  --accent-300: #b0b2f4;
-  --accent-400: #8689ff;
-  --accent-500: #6b6eee;
-  --accent-600: #5457e0;
-  --accent-700: #4346c4;
-  --accent-800: #36389c;
-  --accent-900: #2b2e58;
-  --accent-950: #1d1f3d;
-  --accent-base: #5457E0;
+  --accent-50:  #f4f3f8;
+  --accent-100: #ebe9f2;
+  --accent-200: #dbd8e6;
+  --accent-300: #bfbbd0;
+  --accent-400: #9d98b3;
+  --accent-500: #76718f;
+  --accent-600: #5d5876;
+  --accent-700: #4a465f;
+  --accent-800: #38354a;
+  --accent-900: #2a2838;
+  --accent-950: #1c1b27;
+  --accent-base: #5d5876;
 }
 
 /* === Tokens de diseño (C5) ===

@@ -8,7 +8,7 @@ import { useDialogo } from '../../hooks/useDialogo'
 import { fechaUltimoRespaldo } from '../../services/respaldo'
 import { usoDisponible } from '../../services/uso'
 import { esAdministrador } from '../../services/panelUso'
-import { TEMAS, type TemaColorId } from '../../theme'
+import { TEMAS, obtenerTema } from '../../theme'
 import { BARRA_INFERIOR_DEFECTO, BARRA_INFERIOR_MAX, DESTINOS_NAVEGACION, barraInferiorValida } from '../../data/destinosNavegacion'
 import { cargarFuenteLectura, esFuenteLectura, FUENTES_LECTURA, FUENTE_LECTURA_DEFECTO } from '../../services/fuentesLectura'
 import type { PestanaConfig, VistaId } from '../../types'
@@ -253,30 +253,25 @@ function SeccionApariencia({ modoOscuro }: { modoOscuro: boolean }) {
         />
       </Grupo>
 
-      <Grupo titulo="Color de acento" descripcion="El color de los botones, los íconos activos y los detalles. El fondo no cambia." modoOscuro={modoOscuro}>
+      <Grupo titulo="Tono" descripcion="El degradado del menú, las fichas, los botones y lo seleccionado. Las letras no cambian." modoOscuro={modoOscuro}>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {TEMAS.map((t) => {
-            const activo = t.id === temaActual
+            const activo = t.id === obtenerTema(temaActual).id
             return (
               <button
                 key={t.id}
-                onClick={() => setTema(t.id as TemaColorId)}
+                onClick={() => setTema(t.id)}
                 aria-pressed={activo}
-                className={`sin-tactil text-left rounded-xl border-2 p-3 transition-all hover:-translate-y-0.5 ${
+                className={`sin-tactil text-left rounded-xl border-2 p-2.5 transition-all hover:-translate-y-0.5 ${
                   modoOscuro ? 'bg-zinc-900 border-zinc-800 hover:border-zinc-700' : 'bg-white border-zinc-200 hover:border-zinc-300'
                 }`}
-                style={activo ? { borderColor: t.paleta.base } : undefined}
+                style={activo ? { borderColor: 'var(--neu-ink)' } : undefined}
               >
-                <div className="flex items-center gap-2 mb-1.5">
-                  <div className="flex -space-x-1.5">
-                    {[t.paleta[300], t.paleta[500], t.paleta.base].map((c, i) => (
-                      <span key={i} className="w-5 h-5 rounded-full border-2" style={{ background: c, borderColor: modoOscuro ? '#18181b' : '#ffffff' }} />
-                    ))}
-                  </div>
+                <span data-muestra={t.id} className="block h-10 rounded-lg mb-2" style={{ background: 'var(--relleno)' }} aria-hidden="true" />
+                <span className="flex items-center gap-2">
                   <span className="text-sm font-semibold" style={{ color: 'var(--neu-ink)' }}>{t.nombre}</span>
-                  {activo && <i className="ti ti-check text-sm ml-auto" style={{ color: t.paleta.base }} aria-hidden="true" />}
-                </div>
-                <p className="text-[11px] leading-snug" style={{ color: 'var(--neu-ink2)' }}>{t.descripcion}</p>
+                  {activo && <i className="ti ti-check text-sm ml-auto" style={{ color: 'var(--neu-ink)' }} aria-hidden="true" />}
+                </span>
               </button>
             )
           })}

@@ -35,13 +35,6 @@
   --texto-ok: #047857;
   --texto-mal: #b91c1c;
   --font-head: var(--font-sans);
-  /* tarjetas de color suave (clase que viene, tu nota, resumen…) y botón principal oscuro */
-  --pastel-lila: #e0e1fb;
-  --pastel-menta: #d6f5e4;
-  --pastel-durazno: #fdeccb;
-  --pastel-rosa: #fadde9;
-  --pastel-cielo: #d9f0fb;
-  --tinta-boton: #0f1020;
   --sombra-marco: 0 24px 60px rgba(30, 34, 50, 0.10);
 }
 
@@ -53,12 +46,6 @@
 :root[data-tema='oscuro'] {
   --marco-fondo: #0a0b14;
   --marco-lateral: linear-gradient(155deg, #1b2236 0%, #171b2c 45%, #14172a 100%);
-  --pastel-lila: #363a78;
-  --pastel-menta: #245339;
-  --pastel-durazno: #574214;
-  --pastel-rosa: #5e2e4d;
-  --pastel-cielo: #214a63;
-  --tinta-boton: #eef0fb;
   --sombra-marco: 0 24px 60px rgba(0, 0, 0, 0.5);
   --neu-bg: #14172a;
   --neu-bg2: #1c2032;
@@ -379,17 +366,59 @@ main :is(.max-w-3xl):is([class*='sm:mx-auto']) { max-width: calc(48rem / var(--z
 .tarjeta-practica span.w-12 i { color: var(--neu-ink) !important; }
 .tarjeta-practica i.ti-arrow-right { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 9999px; background: var(--tinta-boton); color: var(--tinta-boton-texto) !important; font-size: 16px; }
 
-/* LABORATORIO: degradados alternativos del menú lateral (solo rama laboratorio) */
-:root[data-lateral='lila-rosa'] { --marco-lateral: linear-gradient(155deg, #e1e1fa 0%, #efe6f6 45%, #f8eaf0 100%); }
-:root[data-lateral='menta-celeste'] { --marco-lateral: linear-gradient(155deg, #d6f1e4 0%, #dff0f5 50%, #e6f1fa 100%); }
-:root[data-lateral='durazno-rosa'] { --marco-lateral: linear-gradient(155deg, #fbe9cf 0%, #fae3e3 50%, #f7e0ec 100%); }
-:root[data-lateral='lila-celeste'] { --marco-lateral: linear-gradient(155deg, #dcdcf8 0%, #dfe6f6 50%, #d9ebf6 100%); }
-:root[data-tema='oscuro'][data-lateral='lila-rosa'] { --marco-lateral: linear-gradient(155deg, #26244a 0%, #2a2142 50%, #31203a 100%); }
-:root[data-tema='oscuro'][data-lateral='menta-celeste'] { --marco-lateral: linear-gradient(155deg, #17302a 0%, #172a35 50%, #172338 100%); }
-:root[data-tema='oscuro'][data-lateral='durazno-rosa'] { --marco-lateral: linear-gradient(155deg, #33271a 0%, #301f27 50%, #2e1d33 100%); }
-:root[data-tema='oscuro'][data-lateral='lila-celeste'] { --marco-lateral: linear-gradient(155deg, #25264d 0%, #1f2a4a 50%, #1b3042 100%); }
+/* ---------- tonos (Configuración → Apariencia): menú, fichas, botones y seleccionado ---------- */
+:root, :root[data-color='lex'], [data-muestra='lex'] {
+  --marco-lateral: linear-gradient(155deg, #e1e1fa 0%, #efe6f6 45%, #f8eaf0 100%);
+  --relleno: linear-gradient(135deg, #d0d0f7 0%, #efd3e6 100%);
+  --trazo: #8b84b0;
+}
+:root[data-color='azul'], [data-muestra='azul'] {
+  --marco-lateral: linear-gradient(155deg, #d8e9f7 0%, #e4eef5 45%, #eef2f6 100%);
+  --relleno: linear-gradient(135deg, #c3def6 0%, #d5dbf4 100%);
+  --trazo: #6d8fbd;
+}
+:root[data-color='esmeralda'], [data-muestra='esmeralda'] {
+  --marco-lateral: linear-gradient(155deg, #d6f1e4 0%, #dff0f5 45%, #e6f1fa 100%);
+  --relleno: linear-gradient(135deg, #bde8d4 0%, #c9e2f4 100%);
+  --trazo: #5f9a8a;
+}
+:root[data-color='ambar'], [data-muestra='ambar'] {
+  --marco-lateral: linear-gradient(155deg, #fbe9cf 0%, #fae3e3 45%, #f7e0ec 100%);
+  --relleno: linear-gradient(135deg, #f7d9a8 0%, #f2c8da 100%);
+  --trazo: #b08468;
+}
+:root[data-color='indigo'], [data-muestra='indigo'] {
+  --marco-lateral: linear-gradient(155deg, #dcdcf8 0%, #dfe6f6 45%, #d9ebf6 100%);
+  --relleno: linear-gradient(135deg, #cacaf5 0%, #c3def2 100%);
+  --trazo: #7d86b3;
+}
+:root[data-tema='oscuro'], :root[data-tema='oscuro'][data-color='lex'], :root[data-tema='oscuro'] [data-muestra='lex'] {
+  --marco-lateral: linear-gradient(155deg, #26244a 0%, #2a2142 45%, #31203a 100%);
+  --relleno: linear-gradient(135deg, #524d86 0%, #6d4466 100%);
+  --trazo: #aaa3cf;
+}
+:root[data-tema='oscuro'][data-color='azul'], :root[data-tema='oscuro'] [data-muestra='azul'] {
+  --marco-lateral: linear-gradient(155deg, #1b2a44 0%, #19223a 45%, #161b30 100%);
+  --relleno: linear-gradient(135deg, #2c5080 0%, #3f477a 100%);
+  --trazo: #9fbbe0;
+}
+:root[data-tema='oscuro'][data-color='esmeralda'], :root[data-tema='oscuro'] [data-muestra='esmeralda'] {
+  --marco-lateral: linear-gradient(155deg, #17302a 0%, #172a35 45%, #172338 100%);
+  --relleno: linear-gradient(135deg, #2b6353 0%, #2c4d72 100%);
+  --trazo: #8cc7b5;
+}
+:root[data-tema='oscuro'][data-color='ambar'], :root[data-tema='oscuro'] [data-muestra='ambar'] {
+  --marco-lateral: linear-gradient(155deg, #33271a 0%, #301f27 45%, #2e1d33 100%);
+  --relleno: linear-gradient(135deg, #7a5530 0%, #763c58 100%);
+  --trazo: #d3ab8d;
+}
+:root[data-tema='oscuro'][data-color='indigo'], :root[data-tema='oscuro'] [data-muestra='indigo'] {
+  --marco-lateral: linear-gradient(155deg, #25264d 0%, #1f2a4a 45%, #1b3042 100%);
+  --relleno: linear-gradient(135deg, #474d8a 0%, #2f5878 100%);
+  --trazo: #a0abd8;
+}
 
-/* Fichas de color → un solo tinte, el del menú lateral (sigue al degradado elegido) */
+/* las fichas de color usan un solo tinte: el degradado del menú. Botón principal y seleccionado: --relleno */
 :root {
   --tinte: var(--marco-lateral);
   --pastel-lila: var(--tinte);
@@ -397,6 +426,8 @@ main :is(.max-w-3xl):is([class*='sm:mx-auto']) { max-width: calc(48rem / var(--z
   --pastel-durazno: var(--tinte);
   --pastel-rosa: var(--tinte);
   --pastel-cielo: var(--tinte);
+  --tinta-boton: var(--relleno);
+  --tinta-boton-texto: #0f1020;
 }
 /* en oscuro el degradado solo casi no se distingue del panel: se aclara un poco */
 :root[data-tema='oscuro'] {
@@ -406,34 +437,18 @@ main :is(.max-w-3xl):is([class*='sm:mx-auto']) { max-width: calc(48rem / var(--z
   --pastel-durazno: var(--tinte);
   --pastel-rosa: var(--tinte);
   --pastel-cielo: var(--tinte);
+  --tinta-boton: var(--relleno);
+  --tinta-boton-texto: #ffffff;
 }
-
 /* en oscuro, el texto secundario sobre el tinte necesita más claridad */
 :root[data-tema='oscuro'] .tarjeta-practica p { color: var(--neu-ink2) !important; opacity: 1 !important; }
-
-/* ============ LABORATORIO: sin negro pesado, sin azul/morado sueltos, letras solo negras o blancas ============ */
-/* relleno = botón principal y lo seleccionado: el degradado del menú, más intenso. trazo = líneas, anillos y barras */
-:root { --relleno: linear-gradient(135deg, #d0d0f7 0%, #efd3e6 100%); --trazo: #8b84b0; --tinta-boton: var(--relleno); --tinta-boton-texto: #0f1020; }
-:root[data-lateral='menta-celeste'] { --relleno: linear-gradient(135deg, #bde8d4 0%, #c9e2f4 100%); --trazo: #5f9a8a; }
-:root[data-lateral='durazno-rosa'] { --relleno: linear-gradient(135deg, #f7d9a8 0%, #f2c8da 100%); --trazo: #b08468; }
-:root[data-lateral='lila-celeste'] { --relleno: linear-gradient(135deg, #cacaf5 0%, #c3def2 100%); --trazo: #7d86b3; }
-:root[data-tema='oscuro'] { --relleno: linear-gradient(135deg, #524d86 0%, #6d4466 100%); --trazo: #aaa3cf; --tinta-boton: var(--relleno); --tinta-boton-texto: #ffffff; }
-:root[data-tema='oscuro'][data-lateral='menta-celeste'] { --relleno: linear-gradient(135deg, #2b6353 0%, #2c4d72 100%); --trazo: #8cc7b5; }
-:root[data-tema='oscuro'][data-lateral='durazno-rosa'] { --relleno: linear-gradient(135deg, #7a5530 0%, #763c58 100%); --trazo: #d3ab8d; }
-:root[data-tema='oscuro'][data-lateral='lila-celeste'] { --relleno: linear-gradient(135deg, #474d8a 0%, #2f5878 100%); --trazo: #a0abd8; }
-
-/* el acento (antes azul/morado) pasa a una escala gris pizarra. !important: theme.ts lo escribe en el style de <html> */
-:root, :root[data-tema] {
-  --accent-50: #f4f3f8 !important; --accent-100: #ebe9f2 !important; --accent-200: #dbd8e6 !important; --accent-300: #bfbbd0 !important; --accent-400: #9d98b3 !important;
-  --accent-500: #76718f !important; --accent-600: #5d5876 !important; --accent-700: #4a465f !important; --accent-800: #38354a !important; --accent-900: #2a2838 !important; --accent-950: #1c1b27 !important;
-  --accent-base: #5d5876 !important; --accent-texto: var(--neu-ink) !important;
-}
-/* botones que forzaban el acento como fondo: usan el mismo relleno que el resto */
+/* botones que piden el acento como fondo: usan el mismo relleno que el resto */
 :root[data-tema] :is(button, a)[style*='background: var(--accent-base)'], :root[data-tema] .boton-primario[style*='accent-base'] {
   background: var(--relleno) !important; color: var(--tinta-boton-texto) !important;
 }
+:root, :root[data-tema] { --accent-texto: var(--neu-ink); }
 
-/* letras: nunca de color */
+/* ---------- letras: solo negras o blancas, nunca de color ---------- */
 :root[data-tema] :is(.text-red-50,
   .text-red-100,
   .text-red-200,
