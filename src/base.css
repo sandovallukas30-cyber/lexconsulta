@@ -418,6 +418,17 @@ main :is(.max-w-3xl):is([class*='sm:mx-auto']) { max-width: calc(48rem / var(--z
   --trazo: #a0abd8;
 }
 
+:root[data-color='negro'], [data-muestra='negro'] {
+  --marco-lateral: linear-gradient(155deg, #d9d9de 0%, #e7e7ea 45%, #f1f1f3 100%);
+  --relleno: linear-gradient(135deg, #0c0c0e 0%, #45454f 100%);
+  --trazo: #5c5c66;
+}
+:root[data-tema='oscuro'][data-color='negro'], :root[data-tema='oscuro'] [data-muestra='negro'] {
+  --marco-lateral: linear-gradient(155deg, #000000 0%, #09090b 45%, #121215 100%);
+  --relleno: linear-gradient(135deg, #000000 0%, #34343d 100%);
+  --trazo: #b4b4bd;
+}
+
 /* colores sólidos (Configuración → Apariencia): mismos tonos sin degradado. Se escriben como degradado de un
    solo color porque --marco-lateral y --relleno también se usan como background-image */
 :root[data-relleno='solido'][data-color='lex'], :root[data-relleno='solido'] [data-muestra='lex'] {
@@ -461,6 +472,15 @@ main :is(.max-w-3xl):is([class*='sm:mx-auto']) { max-width: calc(48rem / var(--z
   --relleno: linear-gradient(#434d8c, #434d8c);
 }
 
+:root[data-relleno='solido'][data-color='negro'], :root[data-relleno='solido'] [data-muestra='negro'] {
+  --marco-lateral: linear-gradient(#e4e4e8, #e4e4e8);
+  --relleno: linear-gradient(#141417, #141417);
+}
+:root[data-tema='oscuro'][data-relleno='solido'][data-color='negro'], :root[data-tema='oscuro'][data-relleno='solido'] [data-muestra='negro'] {
+  --marco-lateral: linear-gradient(#08080a, #08080a);
+  --relleno: linear-gradient(#000000, #000000);
+}
+
 /* las fichas de color usan un solo tinte: el degradado del menú. Botón principal y seleccionado: --relleno */
 :root {
   --tinte: var(--marco-lateral);
@@ -483,6 +503,8 @@ main :is(.max-w-3xl):is([class*='sm:mx-auto']) { max-width: calc(48rem / var(--z
   --tinta-boton: var(--relleno);
   --tinta-boton-texto: #ffffff;
 }
+/* sobre el tono negro las letras van blancas también en claro */
+:root[data-color='negro'] { --tinta-boton-texto: #ffffff; }
 /* en oscuro, el texto secundario sobre el tinte necesita más claridad */
 :root[data-tema='oscuro'] .tarjeta-practica p { color: var(--neu-ink2) !important; opacity: 1 !important; }
 /* botones que piden el acento como fondo: usan el mismo relleno que el resto */
