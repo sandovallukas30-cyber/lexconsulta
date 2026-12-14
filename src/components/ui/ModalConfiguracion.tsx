@@ -40,7 +40,12 @@ interface Seccion {
   icono: string
   titulo: string
   descripcion?: string
+  /** Nombre corto para la fila del celular. */
+  corta?: string
 }
+
+/** En celular solo estas van en la fila de arriba; el resto queda dentro de «Más». */
+const EN_LA_FILA: PestanaConfig[] = ['perfil', 'apariencia', 'lectura']
 
 /** Las secciones se agrupan por lo que el usuario viene a hacer, no por cómo está programado. */
 const GRUPOS: { nombre: string; secciones: Seccion[] }[] = [
@@ -54,7 +59,7 @@ const GRUPOS: { nombre: string; secciones: Seccion[] }[] = [
     nombre: 'Personalizar',
     secciones: [
       { id: 'apariencia', etiqueta: 'Apariencia', icono: 'ti-palette', titulo: 'Apariencia', descripcion: 'Tema, color y efectos de la interfaz.' },
-      { id: 'lectura', etiqueta: 'Pantalla y lectura', icono: 'ti-text-size', titulo: 'Pantalla y lectura', descripcion: 'Tamaños de texto y cómo se leen los códigos.' },
+      { id: 'lectura', etiqueta: 'Pantalla y lectura', corta: 'Pantalla', icono: 'ti-text-size', titulo: 'Pantalla y lectura', descripcion: 'Tamaños de texto y cómo se leen los códigos.' },
       { id: 'avisos', etiqueta: 'Avisos', icono: 'ti-bell', titulo: 'Avisos', descripcion: 'Recordatorios de tus clases, tareas y evaluaciones.' },
     ],
   },
@@ -90,10 +95,14 @@ export function ModalConfiguracion({ abierto, onCerrar, pestanaInicial = 'perfil
   const dialogoRef = useDialogo<HTMLDivElement>(abierto, onCerrar)
   const perfil = useCuenta((s) => s.perfil)
   const [esAdmin, setEsAdmin] = useState(false)
+  const [verMas, setVerMas] = useState(false)
+  const zoom = useAjustes((s) => s.zoom)
 
   // Cada vez que se abre, ir a la sección pedida.
   useEffect(() => {
-    if (abierto) setPestana(pestanaInicial)
+    if (!abierto) return
+    setPestana(pestanaInicial)
+    setVerMas(false)
   }, [abierto, pestanaInicial])
 
   // ¿Es administradora esta cuenta? (la sección de estadísticas solo se ofrece entonces)
@@ -114,6 +123,11 @@ export function ModalConfiguracion({ abierto, onCerrar, pestanaInicial = 'perfil
   const todas = useMemo(() => grupos.flatMap((g) => g.secciones), [grupos])
   const seccion = todas.find((s) => s.id === pestana) ?? todas[0]
   const linea = modoOscuro ? 'border-zinc-800' : 'border-zinc-200'
+  const enMas = verMas || !EN_LA_FILA.includes(seccion.id)
+  const ir = (id: PestanaConfig) => {
+    setPestana(id)
+    setVerMas(false)
+  }
 
   return (
     <AnimatePresence>
@@ -144,11 +158,14 @@ export function ModalConfiguracion({ abierto, onCerrar, pestanaInicial = 'perfil
               </button>
             </div>
 
-            {/* celular: las secciones van en una fila que se desliza */}
-            <nav aria-label="Secciones de la configuración" className={`md:hidden flex gap-1 px-3 py-2 border-b overflow-x-auto flex-shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${linea}`}>
-              {todas.map((s) => (
-                <BotonSeccion key={s.id} s={s} activa={s.id === pestana} onClick={() => setPestana(s.id)} horizontal />
+            {/* celular: cuatro accesos a la vista (en dos filas si la interfaz está muy grande) */}
+            <nav aria-label="Secciones de la configuración" className={`md:hidden @container px-3 py-2 border-b flex-shrink-0 ${linea}`}>
+              <div className="grid grid-cols-2 @min-[18.5rem]:grid-cols-4 gap-1">
+              {todas.filter((s) => EN_LA_FILA.includes(s.id)).map((s) => (
+                <BotonSeccion key={s.id} s={s} activa={!verMas && s.id === seccion.id} onClick={() => ir(s.id)} horizontal />
               ))}
+              <BotonSeccion s={{ id: seccion.id, etiqueta: 'Más', icono: 'ti-menu-2', titulo: 'Más' }} activa={enMas} onClick={() => setVerMas(true)} horizontal />
+              </div>
             </nav>
 
             <div className="flex-1 min-h-0 flex">
@@ -160,13 +177,31 @@ export function ModalConfiguracion({ abierto, onCerrar, pestanaInicial = 'perfil
                       {g.nombre}
                     </p>
                     {g.secciones.map((s) => (
-                      <BotonSeccion key={s.id} s={s} activa={s.id === pestana} onClick={() => setPestana(s.id)} />
+                      <BotonSeccion key={s.id} s={s} activa={s.id === pestana} onClick={() => ir(s.id)} />
                     ))}
                   </div>
                 ))}
               </nav>
 
-              <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
+              <div key={verMas ? 'mas' : seccion.id} className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
+                {verMas && (
+                  <ul className="md:hidden space-y-2">
+                    {todas.filter((s) => !EN_LA_FILA.includes(s.id)).map((s) => (
+                      <li key={s.id}>
+                        <button
+                          onClick={() => ir(s.id)}
+                          className={`sin-tactil w-full flex items-center gap-3 rounded-xl border px-4 text-left font-semibold ${linea}`}
+                          style={{ color: 'var(--neu-ink)', minHeight: Math.max(48, 44 / zoom), fontSize: Math.max(14, 12 / zoom) }}
+                        >
+                          <i className={`ti ${s.icono} text-lg`} aria-hidden="true" />
+                          <span className="flex-1">{s.etiqueta}</span>
+                          <i className="ti ti-chevron-right" aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className={verMas ? 'hidden md:block' : undefined}>
                 <h3 className="text-xl font-extrabold" style={{ color: 'var(--neu-ink)' }}>{seccion.titulo}</h3>
                 {seccion.descripcion && <p className="text-sm mt-0.5 mb-5" style={{ color: 'var(--neu-ink2)' }}>{seccion.descripcion}</p>}
                 {!seccion.descripcion && <div className="mb-4" />}
@@ -185,6 +220,7 @@ export function ModalConfiguracion({ abierto, onCerrar, pestanaInicial = 'perfil
                     <PanelUso modoOscuro={modoOscuro} />
                   </Suspense>
                 )}
+                </div>
               </div>
             </div>
           </motion.div>
@@ -195,21 +231,24 @@ export function ModalConfiguracion({ abierto, onCerrar, pestanaInicial = 'perfil
 }
 
 function BotonSeccion({ s, activa, onClick, horizontal }: { s: Seccion; activa: boolean; onClick: () => void; horizontal?: boolean }) {
+  const zoom = useAjustes((a) => a.zoom)
   return (
     <button
       onClick={onClick}
       aria-current={activa ? 'page' : undefined}
-      className={`sin-tactil flex items-center gap-2.5 rounded-xl text-sm font-semibold transition-colors flex-shrink-0 ${
-        horizontal ? 'px-3 h-10 whitespace-nowrap' : 'w-full px-3 h-10 text-left'
+      className={`sin-tactil flex items-center rounded-xl text-sm font-semibold transition-colors flex-shrink-0 ${
+        horizontal ? 'flex-col justify-center gap-1 px-0 min-w-0 whitespace-nowrap' : 'gap-2.5 w-full px-3 h-10 text-left'
       } ${activa ? '' : 'hover:bg-[var(--neu-bg3)]'}`}
-      style={
-        activa
+      style={{
+        ...(activa
           ? { background: 'color-mix(in srgb, var(--accent-base) 12%, transparent)', color: 'var(--accent-texto)' }
-          : { color: 'var(--neu-ink2)' }
-      }
+          : { color: 'var(--neu-ink2)' }),
+        // en la fila del celular, la letra y el alto no se achican junto con la interfaz
+        ...(horizontal ? { minHeight: Math.max(56, 44 / zoom), fontSize: Math.max(13, 12 / zoom) } : null),
+      }}
     >
-      <i className={`ti ${s.icono} text-base`} aria-hidden="true" />
-      {s.etiqueta}
+      <i className={`ti ${s.icono} ${horizontal ? 'text-lg' : 'text-base'}`} aria-hidden="true" />
+      {horizontal ? (s.corta ?? s.etiqueta) : s.etiqueta}
     </button>
   )
 }
