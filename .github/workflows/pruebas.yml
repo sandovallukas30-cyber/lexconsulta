@@ -1,0 +1,49 @@
+# Cada vez que se sube código: tipos, reglas de estilo, pruebas de lógica y recorridos de usuario en un navegador real
+# (celular y computador). Si algo falla, GitHub lo marca en rojo y avisa por correo.
+
+name: Pruebas
+
+on:
+  push:
+    branches: [main, laboratorio]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codigo:
+    name: Tipos, estilo y lógica
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Tipos
+        run: npx tsc -b
+      - name: Reglas de estilo (solo fallan los errores)
+        run: npx eslint . --quiet
+      - name: Pruebas de lógica
+        run: npm test
+
+  recorridos:
+    name: Recorridos en el navegador
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: recorridos-fallidos, path: test-results, retention-days: 7 }

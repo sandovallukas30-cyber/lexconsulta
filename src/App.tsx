@@ -9,8 +9,8 @@ import { useCuentaInit } from './hooks/useCuentaInit'
 import { ModalCuenta } from './components/ui/ModalCuenta'
 import { useSala, PARAM_SALA } from './store/useSala'
 import { avisar } from './store/useAvisos'
+import { Omnibar, precargarVentanas } from './components/ui/ventanas'
 import { aplicarTema } from './theme'
-import { Omnibar } from './components/ui/Omnibar'
 import { PanelAtajos } from './components/ui/PanelAtajos'
 import { Avisos } from './components/ui/Avisos'
 import { DialogoConfirmar } from './components/ui/DialogoConfirmar'
@@ -127,6 +127,11 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  useEffect(() => {
+    const t = window.setTimeout(precargarVentanas, 2500)
+    return () => window.clearTimeout(t)
+  }, [])
+
   // Aplicar el tema de color al :root cada vez que cambia. Se ejecuta también
   // al montar la app, así si el usuario tenía guardada una preferencia previa
   // (vía persist), la app aparece con su tema desde el primer pintado.
@@ -198,7 +203,7 @@ function App() {
       <DialogoConfirmar />
       <PanelAtajos />
       <AnimatePresence>
-        {omnibarAbierto && <Omnibar onClose={() => setOmnibarAbierto(false)} />}
+        {omnibarAbierto && <Omnibar onClose={() => setOmnibarAbierto(false)} alFallar={() => setOmnibarAbierto(false)} />}
       </AnimatePresence>
       {coleccionParaImportar && (
         <Suspense fallback={null}>

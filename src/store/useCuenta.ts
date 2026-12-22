@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { User } from '@supabase/supabase-js'
-import { supabase } from '../services/supabase'
+import { clienteSupabase, cuentasDisponibles } from '../services/supabase'
 import { olvidarEstado, sincronizar, leerEstado, leerDueno, guardarDueno } from '../services/sincronizacion'
 import { vaciarDatosLocales } from '../services/respaldo'
 import { avisar } from './useAvisos'
@@ -59,8 +59,17 @@ export function perfilDe(u: User): PerfilCuenta {
 
 let enCurso = false
 
+/** El cliente de cuentas, o el mensaje para la persona si no se puede usar. */
+async function conectar() {
+  try {
+    return (await clienteSupabase()) ?? 'Las cuentas aún no están activadas.'
+  } catch {
+    return 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.'
+  }
+}
+
 export const useCuenta = create<EstadoCuenta>((set, get) => ({
-  listo: supabase === null,
+  listo: !cuentasDisponibles,
   perfil: null,
   plan: 'gratis',
   sync: 'inactivo',
@@ -72,7 +81,8 @@ export const useCuenta = create<EstadoCuenta>((set, get) => ({
   cerrarModal: () => set({ modalAbierto: false }),
 
   iniciarSesion: async (proveedor) => {
-    if (!supabase) return 'Las cuentas aún no están activadas.'
+    const supabase = await conectar()
+    if (typeof supabase === 'string') return supabase
     const { error } = await supabase.auth.signInWithOAuth({
       provider: proveedor,
       options: { redirectTo: window.location.origin, ...(proveedor === 'azure' ? { scopes: 'email' } : {}) },
@@ -81,7 +91,8 @@ export const useCuenta = create<EstadoCuenta>((set, get) => ({
   },
 
   enlaceCorreo: async (email) => {
-    if (!supabase) return 'Las cuentas aún no están activadas.'
+    const supabase = await conectar()
+    if (typeof supabase === 'string') return supabase
     const limpio = email.trim().toLowerCase()
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(limpio)) return 'Escribe un correo válido.'
     const { error } = await supabase.auth.signInWithOtp({ email: limpio, options: { emailRedirectTo: window.location.origin, shouldCreateUser: true } })
@@ -89,6 +100,7 @@ export const useCuenta = create<EstadoCuenta>((set, get) => ({
   },
 
   cerrarSesion: async (borrarLocal = false) => {
+    const supabase = await clienteSupabase().catch(() => null)
     if (!supabase) return
     // última copia antes de salir: así borrar lo local o dejarlo para otra cuenta no pierde nada
     if (get().perfil && !get().conflictoDispositivo) await get().sincronizarAhora(true)
@@ -125,7 +137,8 @@ export const useCuenta = create<EstadoCuenta>((set, get) => ({
   },
 
   eliminarCuenta: async () => {
-    if (!supabase) return 'Las cuentas aún no están activadas.'
+    const supabase = await conectar()
+    if (typeof supabase === 'string') return supabase
     const id = get().perfil?.id
     const { error } = await supabase.rpc('eliminar_mi_cuenta')
     if (error) return error.message
@@ -136,10 +149,12 @@ export const useCuenta = create<EstadoCuenta>((set, get) => ({
 
   sincronizarAhora: async (silencioso = false) => {
     const p = get().perfil
-    if (!supabase || !p || enCurso || get().conflictoDispositivo) return
+    if (!cuentasDisponibles || !p || enCurso || get().conflictoDispositivo) return
     enCurso = true
     set({ sync: 'sincronizando', errorSync: null })
     try {
+      const supabase = await clienteSupabase()
+      if (!supabase) return
       const r = await sincronizar(supabase, p.id)
       set({ sync: 'ok', ultimaSync: r.fecha })
       if (!silencioso && r.resultado === 'bajo') avisar.info('Se trajeron cambios de tus otros dispositivos')
@@ -161,6 +176,7 @@ export const useCuenta = create<EstadoCuenta>((set, get) => ({
     set({ listo: true, perfil, ultimaSync: leerEstado(u.id).ultimaSync, conflictoDispositivo: conflicto })
     if (conflicto) set({ modalAbierto: true })
     // el plan lo escribe el servidor (cobro); aquí solo se lee
+    const supabase = await clienteSupabase().catch(() => null)
     if (supabase) {
       const { data } = await supabase.from('perfiles').select('plan').eq('id', u.id).maybeSingle()
       set({ plan: data?.plan === 'pro' ? 'pro' : 'gratis' })

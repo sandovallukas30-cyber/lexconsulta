@@ -16,10 +16,12 @@ import { useStore } from './store/useStore'
 import { iniciarReporteTecnico } from './services/reporteTecnico'
 import { inject } from '@vercel/analytics'
 import { iniciarUso } from './services/uso'
+import { hayDescargaEnFondo } from './services/descargaEnFondo'
 import { useEnfoque } from './store/useEnfoque'
 import { useCuenta } from './store/useCuenta'
 import { useAvisos } from './store/useAvisos'
 import { useAjustes } from './store/useAjustes'
+import { clienteSupabase, vuelveDeEntrar } from './services/supabase'
 
 // Solo en desarrollo: acceso al store desde la consola / pruebas automatizadas.
 if (import.meta.env.DEV) {
@@ -32,7 +34,12 @@ if (import.meta.env.DEV) {
 // Tras un despliegue nuevo, una pantalla que se carga con retraso puede pedir un
 // archivo que ya no existe: se limpia el caché de la app y se recarga una vez.
 window.addEventListener('vite:preloadError', (e) => {
+  if (hayDescargaEnFondo()) return // quien la pidió atiende el error
   e.preventDefault()
+  if (!navigator.onLine) {
+    useAvisos.getState().mostrar({ tipo: 'error', mensaje: 'Sin conexión: esta parte de la app aún no está guardada en tu equipo.' })
+    return
+  }
   // No se recarga solo (sacaba a la persona de lo que estaba haciendo): se avisa y recarga cuando ella quiera.
   const recargar = () => {
     if ('caches' in window) {
@@ -73,7 +80,16 @@ if (import.meta.env.PROD) {
   })
 }
 
-createRoot(document.getElementById('root')!).render(
+// Al volver de Google, Microsoft o del correo, la dirección trae el código de entrada y la app la limpia al dibujarse: primero
+// se canjea (getSession espera ese canje) y después se dibuja. Con tope de tiempo, por si la red falla.
+const entrada = vuelveDeEntrar(window.location.search, window.location.hash)
+  ? Promise.race([
+      clienteSupabase().then((c) => c?.auth.getSession()).catch(() => undefined),
+      new Promise((r) => window.setTimeout(r, 6000)),
+    ])
+  : null
+
+const dibujar = () => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {/* Último recurso: si algo falla fuera de una vista (p. ej. un archivo base que no cargó tras un despliegue), en vez de pantalla en blanco sale «Recargar». */}
     <LimiteError modoOscuro={window.matchMedia('(prefers-color-scheme: dark)').matches}>
@@ -81,3 +97,6 @@ createRoot(document.getElementById('root')!).render(
     </LimiteError>
   </StrictMode>,
 )
+
+if (entrada) void entrada.then(dibujar)
+else dibujar()

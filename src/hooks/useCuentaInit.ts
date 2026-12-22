@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { supabase } from '../services/supabase'
+import { clienteSupabase, cuentasDisponibles, haySesionGuardada, vuelveDeEntrar } from '../services/supabase'
 import { useCuenta } from '../store/useCuenta'
 import { useStore } from '../store/useStore'
 import { useEnfoque } from '../store/useEnfoque'
@@ -16,21 +16,43 @@ export function useCuentaInit() {
 
   // sesión: al arrancar y cada vez que cambia (incluye el regreso del inicio con Google/Microsoft)
   useEffect(() => {
-    if (!supabase) return
-    void supabase.auth.getSession().then(({ data }) => useCuenta.getState()._aplicarUsuario(data.session?.user ?? null))
-    const { data: sub } = supabase.auth.onAuthStateChange((evento, sesion) => {
-      // no se llama a Supabase dentro del callback (puede bloquearse): se difiere
-      window.setTimeout(() => void useCuenta.getState()._aplicarUsuario(sesion?.user ?? null), 0)
-      if (evento === 'SIGNED_IN' && window.location.hash.includes('access_token')) {
-        window.history.replaceState(null, '', window.location.pathname + window.location.search)
-      }
-    })
-    return () => sub.subscription.unsubscribe()
+    if (!cuentasDisponibles) return
+    let soltar: (() => void) | undefined
+    let montado = true
+    const conectar = async () => {
+      const supabase = await clienteSupabase()
+      if (!supabase || !montado) return
+      void supabase.auth.getSession().then(({ data }) => useCuenta.getState()._aplicarUsuario(data.session?.user ?? null))
+      const { data: sub } = supabase.auth.onAuthStateChange((evento, sesion) => {
+        // no se llama a Supabase dentro del callback (puede bloquearse): se difiere
+        window.setTimeout(() => void useCuenta.getState()._aplicarUsuario(sesion?.user ?? null), 0)
+        if (evento === 'SIGNED_IN' && window.location.hash.includes('access_token')) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search)
+        }
+      })
+      soltar = () => sub.subscription.unsubscribe()
+    }
+    // sin conexión y sin la biblioteca guardada: se reintenta al volver la red
+    const intentar = () =>
+      void conectar().catch(() => {
+        useCuenta.setState({ listo: true })
+        if (montado) window.addEventListener('online', intentar, { once: true })
+      })
+    // con sesión guardada se conecta de inmediato; si no la hay, se muestra «Entrar» y se conecta con la app en reposo
+    const conSesion = haySesionGuardada() || vuelveDeEntrar(window.location.search, window.location.hash)
+    if (!conSesion) useCuenta.setState({ listo: true })
+    const t = window.setTimeout(intentar, conSesion ? 0 : 3000)
+    return () => {
+      montado = false
+      window.clearTimeout(t)
+      window.removeEventListener('online', intentar)
+      soltar?.()
+    }
   }, [])
 
   // sincronización mientras haya sesión
   useEffect(() => {
-    if (!supabase || !perfilId) return
+    if (!perfilId) return
     const sincronizar = () => void useCuenta.getState().sincronizarAhora(true)
     let temporizador: number | undefined
     const alCambiar = () => {
