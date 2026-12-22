@@ -1,8 +1,7 @@
 /** Interruptores del producto: lo que se muestra o no, sin tocar el resto del código. */
 
-/** Pasapalabra y Ahorcado usan IA (cuesta dinero por partida). Apagados desde 2026-11-17 (Prima Lex es gratis).
- *  Para volver a encenderlos: poner `true` aquí Y definir JUEGOS_IA_ACTIVOS=1 en las variables de Vercel
- *  (el servidor rechaza las llamadas si esa variable no está). */
+/** ¿Algún juego usa IA? No desde 2026-12-22: Pasapalabra, El Acusado y el Quiz se arman con el texto de la ley
+ *  (services/bancoJuegos.ts). Hoy solo decide qué dicen los textos de privacidad; `api/anthropic.ts` sigue cerrado. */
 export const JUEGOS_IA_ACTIVOS = false
 
 /** Enlace de donación (Mercado Pago, Flow, Cafecito, etc.). Se define en Vercel como VITE_DONACION_URL.

@@ -207,14 +207,14 @@ export function Privacidad({ modoOscuro }: { modoOscuro: boolean }) {
       <P modoOscuro={modoOscuro}>
         {JUEGOS_IA_ACTIVOS
           ? 'Los juegos tienen un límite diario de partidas. Si tienes sesión iniciada, la app envía al servidor el token de tu sesión para que Supabase confirme tu correo y se te dé un límite mayor; el servidor usa ese correo solo para contar tus partidas del día, en su memoria temporal (hasta 24 horas), y no lo guarda en ninguna base de datos. Sin sesión, el límite se cuenta por dirección IP.'
-          : 'Los juegos con límite diario (que usaban inteligencia artificial) están desactivados por ahora, así que no se cuenta ningún uso ni se envía tu sesión a ese servicio.'}
+          : 'Los juegos no tienen límite diario ni usan inteligencia artificial: funcionan en tu dispositivo, no se cuenta ningún uso ni se envía tu sesión a otro servicio.'}
       </P>
 
       <H modoOscuro={modoOscuro}>6. Inteligencia artificial</H>
       <P modoOscuro={modoOscuro}>
         {JUEGOS_IA_ACTIVOS
           ? 'Los juegos Pasapalabra y Ahorcado piden palabras y definiciones al modelo de Anthropic a través de un servidor intermediario que protege la credencial. Esa solicitud indica el área del derecho y el formato del juego; no incluye tus apuntes ni datos personales.'
-          : 'Por ahora Prima Lex no usa inteligencia artificial: los juegos que la usaban están desactivados y ninguna función envía tus apuntes ni datos personales a un modelo de IA. Si se vuelven a activar, esta sección se actualizará antes.'}
+          : 'Por ahora Prima Lex no usa inteligencia artificial: los juegos se arman con el texto de las leyes y ninguna función envía tus apuntes ni datos personales a un modelo de IA. Si se vuelven a activar, esta sección se actualizará antes.'}
       </P>
 
       <H modoOscuro={modoOscuro}>7. Datos técnicos y terceros que intervienen</H>

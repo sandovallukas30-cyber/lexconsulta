@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ItemLista } from '../ui/ItemLista'
 import { useStore } from '../../store/useStore'
+import { Segmentado } from '../ui/Segmentado'
 import { avisar } from '../../store/useAvisos'
 import { eliminarColeccionConDeshacer } from '../../services/deshacer'
 import { useCodigo } from '../../hooks/useCodigo'
@@ -805,7 +806,6 @@ function ColeccionDetalle({ coleccion }: { coleccion: Coleccion }) {
   const [busqueda, setBusqueda] = useState('')
   const [modalCompartir, setModalCompartir] = useState(false)
   const [modalVincular, setModalVincular] = useState(false)
-  // EXPERIMENTAL (rama experimento-visualizacion): selector de layout, no existe en main.
   const [modoVista, setModoVista] = useState<ModoVistaColeccion>('mamposteria')
   const inputTituloRef = useRef<HTMLInputElement>(null)
 
@@ -847,13 +847,6 @@ function ColeccionDetalle({ coleccion }: { coleccion: Coleccion }) {
       return false
     })
   }, [articulosResueltos, busquedaNorm])
-
-  // Leyenda de colores: solo tiene sentido mostrarla si la colección mezcla
-  // más de un área (si es puro Civil, por ejemplo, no hay nada que distinguir).
-  const areasPresentes = useMemo(() => {
-    const familias = new Set(coleccion.articulos.map((a) => COLOR_POR_CODIGO[a.codigo]))
-    return Array.from(familias).map((f) => ({ familia: f, nombre: NOMBRE_FAMILIA[f], hex: HEX_POR_FAMILIA[f] }))
-  }, [coleccion.articulos])
 
   // Aviso de contenido no oficial: códigos únicos presentes cuyo `t` de
   // cada artículo es un RESUMEN propio, no el texto legal verbatim (ver
@@ -993,33 +986,16 @@ function ColeccionDetalle({ coleccion }: { coleccion: Coleccion }) {
 
         {/* EXPERIMENTAL: selector de layout, no existe en main */}
         {coleccion.articulos.length > 0 && (
-          <div className={`flex items-center gap-0.5 p-0.5 rounded-lg flex-shrink-0 ${modoOscuro ? 'bg-zinc-800' : 'bg-zinc-100'}`}>
-            {(
-              [
-                { id: 'mamposteria' as const, icono: 'ti-layout-grid', title: 'Mampostería (actual)' },
-                { id: 'horizontal' as const, icono: 'ti-arrows-horizontal', title: 'Fila horizontal' },
-                { id: 'pizarra' as const, icono: 'ti-drag-drop', title: 'Pizarra libre (arrastrar)' },
-                { id: 'arbol' as const, icono: 'ti-sitemap', title: 'Vista árbol (según conexiones)' },
-              ]
-            ).map((op) => (
-              <button
-                key={op.id}
-                onClick={() => setModoVista(op.id)}
-                title={op.title}
-                className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
-                  modoVista === op.id
-                    ? modoOscuro
-                      ? 'bg-zinc-700 text-white'
-                      : 'bg-white text-zinc-900 shadow-sm'
-                    : modoOscuro
-                      ? 'text-zinc-500 hover:text-zinc-300'
-                      : 'text-zinc-400 hover:text-zinc-600'
-                }`}
-              >
-                <i className={`ti ${op.icono} text-sm`} />
-              </button>
-            ))}
-          </div>
+          <Segmentado<ModoVistaColeccion>
+            id="vista-coleccion"
+            etiqueta="Cómo ver la colección"
+            valor={modoVista}
+            onChange={setModoVista}
+            opciones={[
+              { valor: 'mamposteria', texto: 'Fichas' },
+              { valor: 'pizarra', texto: 'Pizarra' },
+            ]}
+          />
         )}
 
         <button
@@ -1086,23 +1062,7 @@ function ColeccionDetalle({ coleccion }: { coleccion: Coleccion }) {
         </div>
       )}
 
-      {areasPresentes.length > 1 && (
-        <div
-          className={`flex flex-wrap items-center gap-x-4 gap-y-1.5 px-6 py-2 border-b text-xs ${
-            modoOscuro ? 'bg-zinc-900/60 border-zinc-800 text-zinc-400' : 'bg-zinc-50 border-zinc-200 text-zinc-500'
-          }`}
-        >
-          {areasPresentes.map((a) => (
-            <span key={a.familia} className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: a.hex }} />
-              {a.nombre}
-            </span>
-          ))}
-        </div>
-      )}
-
       {coleccion.articulos.length > 0 && modoVista === 'pizarra' ? (
-        // EXPERIMENTAL: pizarra libre, no existe en main.
         <VistaPizarra
           articulos={articulosResueltos}
           conexiones={coleccion.conexiones ?? []}
@@ -1120,12 +1080,9 @@ function ColeccionDetalle({ coleccion }: { coleccion: Coleccion }) {
           modoRepaso={modoRepaso}
           modoOscuro={modoOscuro}
         />
-      ) : coleccion.articulos.length > 0 && modoVista === 'arbol' ? (
-        // EXPERIMENTAL: vista árbol, no existe en main.
-        <VistaArbol articulos={articulosResueltos} conexiones={coleccion.conexiones ?? []} modoOscuro={modoOscuro} />
       ) : (
         <div className="flex-1 overflow-y-auto">
-          <div className={modoVista === 'horizontal' ? 'py-6' : 'max-w-7xl mx-auto px-6 py-6'}>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
             {coleccion.articulos.length === 0 ? (
               <div className="text-center py-16 px-6">
                 <p className={`text-sm mb-4 ${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
@@ -1146,27 +1103,6 @@ function ColeccionDetalle({ coleccion }: { coleccion: Coleccion }) {
                 <p className={`text-sm ${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
                   Ningún artículo de esta colección coincide con "{busqueda}".
                 </p>
-              </div>
-            ) : modoVista === 'horizontal' ? (
-              // EXPERIMENTAL: fila única con scroll horizontal, no existe en main.
-              <div className="flex gap-4 overflow-x-auto px-6 pb-4">
-                {articulosFiltrados.map(({ ar, indiceOriginal: i }) => (
-                  <div key={`${ar.codigo}::${ar.articulo}`} className="flex-shrink-0 w-[380px]">
-                    <TarjetaArticulo
-                      item={ar}
-                      posicion={i}
-                      total={articulosResueltos.length}
-                      ocultarReordenar={!!busquedaNorm}
-                      onQuitar={() => quitarArticulo(coleccion.id, { codigo: ar.codigo, articulo: ar.articulo })}
-                      onMover={(dir) => moverArticulo(coleccion.id, i, dir)}
-                      onCambiarEstado={(estado) => marcarEstado(coleccion.id, { codigo: ar.codigo, articulo: ar.articulo }, estado)}
-                      onGuardarNota={(nota) => guardarNota(coleccion.id, { codigo: ar.codigo, articulo: ar.articulo }, nota)}
-                      onRegistrarRepaso={(resultado) => registrarRepaso(coleccion.id, { codigo: ar.codigo, articulo: ar.articulo }, resultado)}
-                      modoRepaso={modoRepaso}
-                      modoOscuro={modoOscuro}
-                    />
-                  </div>
-                ))}
               </div>
             ) : (
               // Mampostería con columnas CSS: cada ficha "cae" al primer hueco
@@ -1554,44 +1490,6 @@ const COLOR_POR_CODIGO: Record<CodigoTipo, FamiliaColor> = {
   cng: 'red', // Congreso Nacional
 }
 
-const HEX_POR_FAMILIA: Record<FamiliaColor, string> = {
-  red: '#ef4444',
-  blue: '#3b82f6',
-  indigo: '#6366f1',
-  zinc: '#71717a',
-  rose: '#f43f5e',
-  orange: '#f97316',
-  purple: '#a855f7',
-  yellow: '#eab308',
-  sky: '#0ea5e9',
-  slate: '#64748b',
-  lime: '#84cc16',
-  teal: '#14b8a6',
-  stone: '#78716c',
-  cyan: '#06b6d4',
-  emerald: '#10b981',
-  fuchsia: '#d946ef',
-}
-
-const NOMBRE_FAMILIA: Record<FamiliaColor, string> = {
-  red: 'Constitucional',
-  blue: 'Civil',
-  indigo: 'Procesal civil',
-  zinc: 'Penal',
-  rose: 'Procesal penal',
-  orange: 'Laboral',
-  purple: 'Tributario',
-  yellow: 'Comercial',
-  sky: 'Administrativo',
-  slate: 'Orgánico judicial',
-  lime: 'Justicia militar',
-  teal: 'Internacional',
-  stone: 'Minería',
-  cyan: 'Aguas',
-  emerald: 'Sanitario',
-  fuchsia: 'Familia',
-}
-
 const CLASE_TEXTO_POR_FAMILIA: Record<FamiliaColor, { light: string; dark: string }> = {
   red: { light: 'text-red-700', dark: 'text-red-400' },
   blue: { light: 'text-blue-700', dark: 'text-blue-400' },
@@ -1611,10 +1509,10 @@ const CLASE_TEXTO_POR_FAMILIA: Record<FamiliaColor, { light: string; dark: strin
   fuchsia: { light: 'text-fuchsia-700', dark: 'text-fuchsia-400' },
 }
 
-function colorParaCodigo(tipo: CodigoTipo, modoOscuro: boolean): { texto: string; barra: string } {
+function colorParaCodigo(tipo: CodigoTipo, modoOscuro: boolean): { texto: string } {
   const familia = COLOR_POR_CODIGO[tipo]
   const clases = CLASE_TEXTO_POR_FAMILIA[familia]
-  return { texto: modoOscuro ? clases.dark : clases.light, barra: HEX_POR_FAMILIA[familia] }
+  return { texto: modoOscuro ? clases.dark : clases.light }
 }
 
 function TarjetaArticulo({
@@ -1675,7 +1573,7 @@ function TarjetaArticulo({
   // Arranca en el valor actual: así la primera pasada del efecto (la del
   // montaje) ve "sin cambio" y no pisa el estado inicial ya calculado arriba.
   const modoRepasoAnteriorRef = useRef(modoRepaso)
-  const { texto: colorTexto, barra: colorBarra } = colorParaCodigo(item.codigo, modoOscuro)
+  const { texto: colorTexto } = colorParaCodigo(item.codigo, modoOscuro)
   const estadoInfo = ESTADO_INFO[item.estado]
 
   // Al entrar/salir de modo repaso, todas las fichas se re-colapsan o
@@ -1717,7 +1615,7 @@ function TarjetaArticulo({
       }`}
     >
       {/* Lomo de color: identifica el código de origen de un vistazo */}
-      <div className="w-1.5 flex-shrink-0" style={{ background: colorBarra }} />
+      <div className="w-1.5 flex-shrink-0" style={{ background: 'var(--trazo)', opacity: 0.55 }} />
 
       <div className="flex-1 min-w-0">
         {/* Tira de control: reordenar y quitar, discreta */}
@@ -2333,7 +2231,7 @@ function VistaPizarra({
           lo que de verdad resuelve "quiero ver todas las fichas a la vez":
           calcula el zoom exacto para que entren todas y centra el scroll ahí. */}
       <div
-        className={`absolute top-3 right-3 z-30 flex items-center gap-1 px-2 py-1.5 rounded-lg border shadow-sm ${
+        className={`max-sm:fixed sm:absolute max-sm:bottom-36 sm:top-3 right-3 z-30 flex items-center gap-1 px-2 py-1.5 rounded-lg border shadow-sm ${
           modoOscuro ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-zinc-200'
         }`}
       >
@@ -2378,7 +2276,7 @@ function VistaPizarra({
           excluyentes. */}
       {origenConexion ? (
         <div
-          className={`absolute top-3 left-3 z-30 px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm ${
+          className={`max-sm:fixed sm:absolute max-sm:bottom-24 sm:top-3 left-3 z-30 px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm ${
             modoOscuro ? 'bg-zinc-900 text-zinc-300 border border-zinc-800' : 'bg-white text-zinc-600 border border-zinc-200'
           }`}
         >
@@ -2402,7 +2300,7 @@ function VistaPizarra({
           }}
           disabled={conexiones.length === 0}
           title="Reordena las fichas según las conexiones creadas y ajusta el zoom para verlas todas. Sin IA: solo usa lo que tú ya conectaste."
-          className={`absolute top-3 left-3 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
+          className={`max-sm:fixed sm:absolute max-sm:bottom-24 sm:top-3 left-3 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
             modoOscuro ? 'bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800' : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-50'
           }`}
         >
@@ -3088,188 +2986,6 @@ function SelectorFuncion({
             )}
           </div>
         </>
-      )}
-    </div>
-  )
-}
-
-// ============================================================
-// EXPERIMENTAL: VISTA ÁRBOL (rama experimento-visualizacion, no existe en main)
-// ============================================================
-//
-// LÍMITE CONOCIDO, anotado a propósito en vez de arreglado (ver conversación
-// del 2026-08-24): un artículo puede aparecer legítimamente bajo más de un
-// padre (ver `visitados` en NodoArbol más abajo), y cada aparición vuelve a
-// expandir su subárbol COMPLETO desde cero. Con un grafo con "diamantes"
-// (varios artículos que convergen en el mismo artículo aguas abajo — muy
-// común en la práctica: un concepto que varias normas citan para el mismo
-// cálculo o requisito), esto explota combinatoriamente. Medido con la
-// plantilla demo "Terminación del contrato de trabajo" (16 artículos reales,
-// 22 conexiones, sin ciclos): 87 tarjetas renderizadas y ~8.400px de alto —
-// un mismo artículo (Art. 178) repetido 18 veces. Pizarra y mampostería no
-// tienen este problema (cada artículo se dibuja una sola vez ahí). Posible
-// arreglo futuro: cortar la expansión después de la primera aparición
-// completa de un artículo y dejar un enlace "↑ ver arriba" en las
-// repeticiones siguientes, en vez de re-expandir todo el subárbol.
-//
-/** Artículos sin ninguna conexión entrante son las raíces del árbol. Si el
- * grafo no tiene raíces (ej. todo forma un ciclo), se usan todos los
- * artículos como raíz para no dejar la vista vacía. */
-function VistaArbol({
-  articulos,
-  conexiones,
-  modoOscuro,
-}: {
-  articulos: ArticuloResuelto[]
-  conexiones: ConexionColeccion[]
-  modoOscuro: boolean
-}) {
-  const porDesde = useMemo(() => {
-    const mapa = new Map<string, ConexionColeccion[]>()
-    for (const cx of conexiones) {
-      const k = `${cx.desde.codigo}::${cx.desde.articulo}`
-      if (!mapa.has(k)) mapa.set(k, [])
-      mapa.get(k)!.push(cx)
-    }
-    return mapa
-  }, [conexiones])
-
-  const tieneEntrante = useMemo(() => {
-    const set = new Set<string>()
-    for (const cx of conexiones) set.add(`${cx.hasta.codigo}::${cx.hasta.articulo}`)
-    return set
-  }, [conexiones])
-
-  const raices = useMemo(() => {
-    const propias = articulos.filter((a) => !tieneEntrante.has(`${a.codigo}::${a.articulo}`))
-    return propias.length > 0 ? propias : articulos
-  }, [articulos, tieneEntrante])
-
-  return (
-    <div className={`flex-1 overflow-auto ${modoOscuro ? 'bg-zinc-900' : 'bg-zinc-50'}`}>
-      <div className="max-w-5xl mx-auto px-6 py-8">
-        {conexiones.length === 0 && (
-          <p className={`text-sm mb-6 px-4 py-3 rounded-lg border ${modoOscuro ? 'bg-zinc-800/40 border-zinc-800 text-zinc-400' : 'bg-white border-zinc-200 text-zinc-500'}`}>
-            Todavía no hay conexiones creadas en esta colección, así que cada artículo aparece como una raíz suelta.
-            Crea conexiones en la pizarra para armar la jerarquía.
-          </p>
-        )}
-        <div className="space-y-8">
-          {raices.map((raiz) => (
-            <NodoArbol
-              key={`${raiz.codigo}::${raiz.articulo}`}
-              articulo={raiz}
-              porDesde={porDesde}
-              articulos={articulos}
-              visitados={new Set([`${raiz.codigo}::${raiz.articulo}`])}
-              nivel={0}
-              modoOscuro={modoOscuro}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function NodoArbol({
-  articulo,
-  porDesde,
-  articulos,
-  visitados,
-  nivel,
-  tipoRelacionEntrante,
-  modoOscuro,
-}: {
-  articulo: ArticuloResuelto
-  porDesde: Map<string, ConexionColeccion[]>
-  articulos: ArticuloResuelto[]
-  visitados: Set<string>
-  nivel: number
-  tipoRelacionEntrante?: TipoRelacion
-  modoOscuro: boolean
-}) {
-  const key = `${articulo.codigo}::${articulo.articulo}`
-  const hijos = porDesde.get(key) ?? []
-  const { texto: colorTexto, barra: colorBarra } = colorParaCodigo(articulo.codigo, modoOscuro)
-  const colorLinea = modoOscuro ? '#3f3f46' : '#d4d4d8'
-  // Mismo color por familia que en el menú de conexión: "Contradice" (tensión)
-  // y "Complementa" (estructural) ahora se distinguen a simple vista, en vez
-  // de un chip gris plano para las 9 relaciones por igual.
-  const familiaEntrante = tipoRelacionEntrante ? familiaDeRelacion(tipoRelacionEntrante) : undefined
-
-  return (
-    <div className="relative">
-      {/* Muesca horizontal que conecta esta tarjeta con el tronco vertical
-          del padre (el border-left del contenedor de hermanos). */}
-      {nivel > 0 && (
-        <div className="absolute top-8 -left-6 w-6 h-0.5" style={{ background: colorLinea }} />
-      )}
-
-      {/* La tarjeta del nodo, con más presencia visual: lomo de color,
-          "Art. X" grande igual que en el resto de la app, y la etiqueta de
-          relación como chip arriba (no un texto suelto). */}
-      <div
-        className={`inline-flex items-stretch rounded-xl border shadow-sm overflow-hidden ${
-          modoOscuro ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-zinc-200'
-        }`}
-        style={{ minWidth: 220 }}
-      >
-        <div className="w-1.5 flex-shrink-0" style={{ background: colorBarra }} />
-        <div className="px-4 py-3">
-          {tipoRelacionEntrante && familiaEntrante && (
-            <span
-              className="inline-block mb-1.5 text-[10px] px-2 py-0.5 rounded-full font-semibold"
-              style={{ color: familiaEntrante.color, background: `${familiaEntrante.color}22` }}
-            >
-              {NOMBRE_RELACION[tipoRelacionEntrante]}
-            </span>
-          )}
-          <div className="flex items-baseline gap-2">
-            <span className={`font-serif font-bold text-lg leading-none ${colorTexto}`}>{articulo.articulo}</span>
-            <span className={`text-[11px] uppercase tracking-wide ${modoOscuro ? 'text-zinc-500' : 'text-zinc-400'}`}>
-              {articulo.nombreCodigo}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Hijos: tronco vertical (border-left) del que cuelgan las ramas. */}
-      {hijos.length > 0 && (
-        <div className="ml-4 pl-6 mt-4 border-l-2 space-y-4" style={{ borderColor: colorLinea }}>
-          {hijos.map((cx) => {
-            const hijoKey = `${cx.hasta.codigo}::${cx.hasta.articulo}`
-            const hijoItem = articulos.find((a) => a.codigo === cx.hasta.codigo && a.articulo === cx.hasta.articulo)
-            if (!hijoItem) return null
-            if (visitados.has(hijoKey)) {
-              return (
-                <div key={cx.id} className="relative">
-                  <div className="absolute top-4 -left-6 w-6 h-0.5" style={{ background: colorLinea }} />
-                  <div
-                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-dashed text-xs italic ${
-                      modoOscuro ? 'border-zinc-700 text-zinc-500' : 'border-zinc-300 text-zinc-400'
-                    }`}
-                  >
-                    <i className="ti ti-corner-up-left text-xs" />
-                    {cx.hasta.articulo} (vuelve a un artículo ya mostrado más arriba)
-                  </div>
-                </div>
-              )
-            }
-            return (
-              <NodoArbol
-                key={cx.id}
-                articulo={hijoItem}
-                porDesde={porDesde}
-                articulos={articulos}
-                visitados={new Set([...visitados, hijoKey])}
-                nivel={nivel + 1}
-                tipoRelacionEntrante={cx.tipo}
-                modoOscuro={modoOscuro}
-              />
-            )
-          })}
-        </div>
       )}
     </div>
   )

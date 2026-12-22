@@ -117,12 +117,11 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
   const s = useEnfoque()
   const tareas = useStore((st) => st.tareasPlan)
   const unidadesRamo = useStore((st) => (s.ramoId ? st.academicoModulos[s.ramoId]?.unidades : undefined)) ?? []
-  const [panel, setPanel] = useState<'ajustes' | 'ambiente' | null>(null)
-  const alternar = (p: 'ajustes' | 'ambiente') => setPanel((a) => (a === p ? null : p))
+  const [panel, setPanel] = useState(false)
   // Escape cierra el panel lateral
   useEffect(() => {
     if (!panel) return
-    const alTeclear = (ev: KeyboardEvent) => ev.key === 'Escape' && setPanel(null)
+    const alTeclear = (ev: KeyboardEvent) => ev.key === 'Escape' && setPanel(false)
     window.addEventListener('keydown', alTeclear)
     return () => window.removeEventListener('keydown', alTeclear)
   }, [panel])
@@ -147,6 +146,9 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
     () => tareas.filter((t) => !t.hecha && (!s.ramoId || !t.ramoId || t.ramoId === s.ramoId)),
     [tareas, s.ramoId]
   )
+
+  // la unidad y la tarea se eligen en Ajustes; aquí solo se recuerdan
+  const objetivo = [unidadesRamo.find((u) => u.id === s.unidadId)?.nombre, tareas.find((t) => t.id === s.tareaId)?.titulo].filter(Boolean).join(' · ')
 
   // barra espaciadora: iniciar o pausar (si no estás escribiendo ni sobre un botón)
   useEffect(() => {
@@ -177,7 +179,7 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
       {/* el fondo elegido se ve aquí mismo (no solo en el modo concentración); con ese modo abierto no se dibuja dos veces */}
       {!concentracion && <FondoEnfoque />}
       <div className="relative z-10 w-full flex flex-col items-center">
-      <div className="w-full max-w-md mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="w-full max-w-xs mt-6">
         <label className="block">
           <span className={`block text-xs font-medium mb-1 ${e.suave}`}>¿De qué asignatura?</span>
           <SelectorRamo
@@ -188,72 +190,8 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
             textoVacio="Sin asignatura"
           />
         </label>
-        {unidadesRamo.length > 0 && (
-          <label className="block sm:col-span-2 sm:order-last">
-            <span className={`block text-xs font-medium mb-1 ${e.suave}`}>¿Qué unidad?</span>
-            <SelectPrima aria-label="Unidad de la sesión" value={s.unidadId ?? ''} onChange={(ev) => s.setUnidad(ev.target.value || null)} className={e.campo}>
-              <option value="">Todo el ramo</option>
-              {unidadesRamo.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.nombre}
-                </option>
-              ))}
-            </SelectPrima>
-          </label>
-        )}
-        <label className="block">
-          <span className={`block text-xs font-medium mb-1 ${e.suave}`}>¿Con qué tarea?</span>
-          <SelectPrima
-            aria-label="Tarea de la sesión"
-            value={s.tareaId ?? ''}
-            onChange={(ev) => {
-              const t = tareas.find((x) => x.id === ev.target.value)
-              s.setObjetivo(t?.ramoId ?? s.ramoId, t?.id ?? null)
-            }}
-            className={e.campo}
-          >
-            <option value="">Sin tarea</option>
-            {pendientes.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.titulo}
-              </option>
-            ))}
-          </SelectPrima>
-        </label>
+        {objetivo && <p className={`text-xs mt-1.5 text-center truncate ${e.suave}`}>{objetivo}</p>}
       </div>
-
-      {detenido && !flow && s.modo === 'foco' && (
-        <div className="flex items-center justify-center gap-1.5 mt-4 flex-wrap" role="group" aria-label="Duraciones rápidas">
-          {DURACIONES.map((d) => {
-            const activa = s.ajustes.foco === d.foco && s.ajustes.corto === d.corto
-            return (
-              <button
-                key={d.foco}
-                onClick={() => s.ajustar({ foco: d.foco, corto: d.corto, largo: d.largo })}
-                aria-pressed={activa}
-                title={`${d.foco} min de enfoque, ${d.corto} de descanso`}
-                aria-label={`${d.foco} · ${d.corto}: ${d.foco} minutos de enfoque y ${d.corto} de descanso`}
-                className={`boton boton-chico ${activa ? 'boton-primario' : 'boton-fantasma'}`}
-              >
-                {d.foco} · {d.corto}
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      <Segmentado<Modo>
-        id="modo"
-        etiqueta="Modo del temporizador"
-        valor={s.modo}
-        onChange={s.setModo}
-        deshabilitado={!detenido}
-        opciones={[
-          { valor: 'foco', texto: 'Enfoque' },
-          { valor: 'corto', texto: 'Descanso corto' },
-          { valor: 'largo', texto: 'Descanso largo' },
-        ]}
-      />
 
       <div className="my-4">
         <AnilloProgreso
@@ -333,14 +271,19 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
         ))}
       </div>
 
-      <div className="w-full max-w-xl mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <BotonPastel icono="ti-adjustments-horizontal" titulo="Técnica" resumen={flow ? 'Flowtime' : 'Pomodoro'} fondo="var(--pastel-lila)" abierto={panel === 'ajustes'} onClick={() => alternar('ajustes')} />
-        <BotonPastel icono="ti-photo" titulo="Fondo" resumen={nombreFondo} fondo="var(--pastel-cielo)" abierto={panel !== null} onClick={() => alternar('ambiente')} />
-        <BotonPastel icono="ti-volume" titulo="Sonido" resumen={sonidoId !== 'apagado' && nombreSonido ? nombreSonido : 'Silencio'} fondo="var(--pastel-menta)" abierto={panel !== null} onClick={() => alternar('ambiente')} />
+      <div className="w-full max-w-md mt-6 grid">
+        <BotonPastel
+          icono="ti-adjustments-horizontal"
+          titulo="Ajustes"
+          resumen={[flow ? 'Flowtime' : `Pomodoro ${s.ajustes.foco} · ${s.ajustes.corto}`, fondoId !== 'ninguno' && nombreFondo, sonidoId !== 'apagado' && nombreSonido].filter(Boolean).join(' · ')}
+          fondo="var(--tinte)"
+          abierto={panel}
+          onClick={() => setPanel((a) => !a)}
+        />
       </div>
       {panel && createPortal(
         <div className="fixed inset-0 z-[60]" role="presentation">
-          <div className="absolute inset-0" style={{ background: 'rgba(15,16,32,.28)' }} onClick={() => setPanel(null)} />
+          <div className="absolute inset-0" style={{ background: 'rgba(15,16,32,.28)' }} onClick={() => setPanel(false)} />
           <aside
             role="dialog"
             aria-label="Ajustes del enfoque"
@@ -349,9 +292,43 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
           >
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold">Ajustes</h2>
-              <button onClick={() => setPanel(null)} className="boton boton-suave boton-icono" aria-label="Cerrar">
+              <button onClick={() => setPanel(false)} className="boton boton-suave boton-icono" aria-label="Cerrar">
                 <i className="ti ti-x" aria-hidden="true" />
               </button>
+            </div>
+            <div className="grid grid-cols-1 gap-3">
+              <label className="block">
+                <span className={`block text-xs font-medium mb-1 ${e.suave}`}>¿Con qué tarea?</span>
+                <SelectPrima
+                  aria-label="Tarea de la sesión"
+                  value={s.tareaId ?? ''}
+                  onChange={(ev) => {
+                    const t = tareas.find((x) => x.id === ev.target.value)
+                    s.setObjetivo(t?.ramoId ?? s.ramoId, t?.id ?? null)
+                  }}
+                  className={e.campo}
+                >
+                  <option value="">Sin tarea</option>
+                  {pendientes.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.titulo}
+                    </option>
+                  ))}
+                </SelectPrima>
+              </label>
+              {unidadesRamo.length > 0 && (
+                <label className="block">
+                  <span className={`block text-xs font-medium mb-1 ${e.suave}`}>¿Qué unidad?</span>
+                  <SelectPrima aria-label="Unidad de la sesión" value={s.unidadId ?? ''} onChange={(ev) => s.setUnidad(ev.target.value || null)} className={e.campo}>
+                    <option value="">Todo el ramo</option>
+                    {unidadesRamo.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.nombre}
+                      </option>
+                    ))}
+                  </SelectPrima>
+                </label>
+              )}
             </div>
             <Segmentado<Tecnica>
               id="tecnica"
@@ -369,6 +346,25 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
                 ? 'Flowtime: el reloj sube mientras te concentras y paras cuando quieras; el descanso se sugiere según cuánto enfocaste.'
                 : `Pomodoro: ${s.ajustes.foco} min de enfoque y ${s.ajustes.corto} de descanso; cada ${s.ajustes.cada} enfoques, un descanso largo de ${s.ajustes.largo}.`}
             </p>
+            {detenido && !flow && s.modo === 'foco' && (
+              <div className="flex items-center justify-center gap-1.5 mt-4 flex-wrap" role="group" aria-label="Duraciones rápidas">
+                {DURACIONES.map((d) => {
+                  const activa = s.ajustes.foco === d.foco && s.ajustes.corto === d.corto
+                  return (
+                    <button
+                      key={d.foco}
+                      onClick={() => s.ajustar({ foco: d.foco, corto: d.corto, largo: d.largo })}
+                      aria-pressed={activa}
+                      title={`${d.foco} min de enfoque, ${d.corto} de descanso`}
+                      aria-label={`${d.foco} · ${d.corto}: ${d.foco} minutos de enfoque y ${d.corto} de descanso`}
+                      className={`boton boton-chico ${activa ? 'boton-primario' : 'boton-fantasma'}`}
+                    >
+                      {d.foco} · {d.corto}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
             <div className="grid grid-cols-3 gap-2">
               {([
                 ['Enfoque (min)', 'foco', 5, 120],
@@ -404,6 +400,21 @@ function Temporizador({ concentracion }: { concentracion: boolean }) {
                 <span className="text-sm">Empezar solo el siguiente tramo</span>
                 <input type="checkbox" checked={s.ajustes.autoSiguiente} onChange={(ev) => s.ajustar({ autoSiguiente: ev.target.checked })} style={{ accentColor: 'var(--accent-base)' }} className="w-4 h-4" />
               </label>
+            </div>
+            <div>
+              <p className={`text-xs font-semibold mb-1 ${e.suave}`}>Pasar a mano a un descanso</p>
+            <Segmentado<Modo>
+              id="modo"
+              etiqueta="Modo del temporizador"
+              valor={s.modo}
+              onChange={s.setModo}
+              deshabilitado={!detenido}
+              opciones={[
+                { valor: 'foco', texto: 'Enfoque' },
+                { valor: 'corto', texto: 'Descanso corto' },
+                { valor: 'largo', texto: 'Descanso largo' },
+              ]}
+            />
             </div>
             <ContenidoAmbiente />
           </aside>

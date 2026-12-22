@@ -1,4 +1,5 @@
-import type { PreguntaDestello } from '../types'
+import type { CodigoTipo, PreguntaDestello } from '../types'
+import { barajar, cuantosConceptos, preguntasDeConceptos, TERMINOS } from '../services/bancoJuegos'
 
 // Banco del quiz. Cada pregunta sale del texto de un artículo que está en
 // src/data (fuente BCN) y la explicación cita ese texto entre « ». El test
@@ -430,53 +431,22 @@ export const PREGUNTAS_DESTELLO: PreguntaDestello[] = [
   },
 ]
 
-/**
- * Obtiene preguntas filtradas por código
- */
-export function obtenerPreguntasPorCodigo(codigo: string): PreguntaDestello[] {
-  return PREGUNTAS_DESTELLO.filter((p) => p.codigo === codigo)
+/** Menos de esto no alcanza para una ronda y el código no se ofrece (salvo que tenga preguntas propias de este banco). */
+const MINIMO_CONCEPTOS = 8
+
+function contarPorCodigo(codigo: string): number {
+  return PREGUNTAS_DESTELLO.filter((p) => p.codigo === codigo).length + cuantosConceptos(codigo)
 }
 
-/**
- * Obtiene una pregunta aleatoria (para spaced repetition)
- */
-export function obtenerPreguntaAleatoria(codigo?: string): PreguntaDestello {
-  const preguntas = codigo
-    ? obtenerPreguntasPorCodigo(codigo)
-    : PREGUNTAS_DESTELLO
-  const random = Math.floor(Math.random() * preguntas.length)
-  return preguntas[random]
+/** Una ronda: mezcla las preguntas de este banco con las de conceptos (bancoJuegos.ts), primero las que no se han visto. */
+export function obtenerRonda(cantidad: number, codigo: CodigoTipo, vistas: ReadonlySet<string> = new Set()): PreguntaDestello[] {
+  const todas = barajar([...PREGUNTAS_DESTELLO.filter((p) => p.codigo === codigo), ...preguntasDeConceptos(codigo)])
+  return [...todas.filter((p) => !vistas.has(p.id)), ...todas.filter((p) => vistas.has(p.id))].slice(0, cantidad)
 }
 
-/**
- * Obtiene N preguntas aleatorias
- */
-export function obtenerVariasPreguntasAleatorias(
-  cantidad: number,
-  codigo?: string
-): PreguntaDestello[] {
-  const preguntas = codigo
-    ? obtenerPreguntasPorCodigo(codigo)
-    : PREGUNTAS_DESTELLO
-  const resultado: PreguntaDestello[] = []
-  const ids = new Set<string>()
-
-  while (resultado.length < Math.min(cantidad, preguntas.length)) {
-    const random = Math.floor(Math.random() * preguntas.length)
-    const pregunta = preguntas[random]
-    if (!ids.has(pregunta.id)) {
-      resultado.push(pregunta)
-      ids.add(pregunta.id)
-    }
-  }
-
-  return resultado
-}
-
-/**
- * Obtiene los códigos que tienen preguntas disponibles
- */
-export function obtenerCodigosConPreguntas(): string[] {
-  const codigosSet = new Set(PREGUNTAS_DESTELLO.map((p) => p.codigo))
-  return Array.from(codigosSet).sort()
+/** Códigos con preguntas y cuántas tiene cada uno. */
+export function obtenerCodigosConPreguntas(): Map<string, number> {
+  const propios = new Set<string>(PREGUNTAS_DESTELLO.map((p) => p.codigo))
+  const codigos = new Set<string>([...propios, ...TERMINOS.map((t) => t.codigo)])
+  return new Map([...codigos].filter((c) => propios.has(c) || cuantosConceptos(c) >= MINIMO_CONCEPTOS).map((c) => [c, contarPorCodigo(c)]))
 }

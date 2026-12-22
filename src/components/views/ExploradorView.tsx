@@ -5,6 +5,7 @@ import { RecitarMemoria } from '../ui/RecitarMemoria'
 import { CompararArticulos } from '../ui/CompararArticulos'
 import { useState, useMemo, useEffect, useRef, useCallback, useDeferredValue, type ReactNode, type TouchEvent } from 'react'
 import { obtenerCodigo } from '../../services/codigos'
+import { normasParaTi, normasRecientes, recordarNorma } from '../../services/normasRecientes'
 import { citadoPor } from '../../services/citadoPor'
 import { createPortal, flushSync } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -38,6 +39,10 @@ const VERDE = 'var(--accent-base)'
 export function ExploradorView() {
   const codigoElegido = useStore((s) => s.codigoExploradorActivo)
   const setCodigoElegido = useStore((s) => s.setCodigoExplorador)
+  const ramos = useStore((s) => s.ramos)
+  useEffect(() => {
+    if (codigoElegido) recordarNorma(codigoElegido)
+  }, [codigoElegido])
 
   if (!codigoElegido) {
     return (
@@ -46,6 +51,7 @@ export function ExploradorView() {
         descripcion="Elige el código que quieres explorar artículo por artículo"
         icono="ti-book-2"
         onElegir={(tipo) => setCodigoElegido(tipo)}
+        sugeridas={normasParaTi(normasRecientes(), ramos)}
       />
     )
   }

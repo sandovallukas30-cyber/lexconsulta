@@ -4,14 +4,12 @@ import { useStore } from '../../store/useStore'
 import { registrarUso } from '../../services/uso'
 import { confirmar } from '../../services/confirmar'
 import { generarRosco, esRespuestaCorrecta } from '../../services/pasapalabra'
-import { generarPalabraAhorcado, ERRORES_MAXIMOS } from '../../services/ahorcado'
+import { elegirPalabraAhorcado, ERRORES_MAXIMOS } from '../../services/ahorcado'
 import { useDestello } from '../../hooks/useDestello'
 import { celebrar } from '../../services/celebrar'
-import { RepasoColecciones } from '../ui/RepasoColecciones'
 import { SimulacroPractica } from '../ui/SimulacroPractica'
 import { MazoRepaso } from '../ui/MazoRepaso'
-import { contarTarjetasVencidas } from '../../services/actividadEstudio'
-import { JUEGOS_IA_ACTIVOS } from '../../config'
+import { usePendienteHoy } from '../../hooks/usePendienteHoy'
 import { obtenerCodigosConPreguntas } from '../../data/destelloPreguntas'
 import type { AreaPractica, EntradaRosco, PartidaPasapalabra, PartidaAhorcado, CodigoActivo, CodigoTipo } from '../../types'
 
@@ -42,7 +40,7 @@ const AREAS: { id: AreaPractica; nombre: string; icono: string; descripcion: str
   { id: 'recursos_naturales', nombre: 'Minería y Aguas', icono: 'ti-mountain', descripcion: 'Código de Minería y Código de Aguas' },
 ]
 
-type JuegoSeleccionado = 'none' | 'pasapalabra' | 'quiz' | 'ahorcado' | 'repaso' | 'simulacro' | 'mazo'
+type JuegoSeleccionado = 'none' | 'pasapalabra' | 'quiz' | 'ahorcado' | 'simulacro' | 'mazo'
 
 export function PracticaView() {
   const partida = useStore((s) => s.partidaPasapalabra)
@@ -54,11 +52,11 @@ export function PracticaView() {
   const flujoQuiz = useDestello()
 
   const [mostrarContinuar, setMostrarContinuar] = useState(false)
-  const [juegoSeleccionado, setJuegoSeleccionado] = useState<JuegoSeleccionado>('none')
+  const [juegoSeleccionado, setJuegoSeleccionado] = useState<JuegoSeleccionado>(() => (useStore.getState().repasoPendiente ? 'mazo' : 'none'))
 
   // Si entramos a la vista y hay una partida pausada sin terminar, mostrar el modal
   useEffect(() => {
-    if (JUEGOS_IA_ACTIVOS && partida && partida.pausadaEn && !partida.finalizada) {
+    if (partida && partida.pausadaEn && !partida.finalizada) {
       setMostrarContinuar(true)
     }
   }, [partida])
@@ -124,10 +122,6 @@ export function PracticaView() {
     return <SeleccionAreaAhorcado modoOscuro={modoOscuro} onVolverAlMenu={() => setJuegoSeleccionado('none')} />
   }
 
-  if (juegoSeleccionado === 'repaso') {
-    return <RepasoColecciones onVolver={() => setJuegoSeleccionado('none')} />
-  }
-
   if (juegoSeleccionado === 'mazo') {
     return <MazoRepaso onVolver={() => setJuegoSeleccionado('none')} />
   }
@@ -149,8 +143,7 @@ function MenuSeleccionJuegos({
   modoOscuro: boolean
   onSeleccionar: (juego: JuegoSeleccionado) => void
 }) {
-  const colecciones = useStore((s) => s.colecciones)
-  const paraRepasar = contarTarjetasVencidas(colecciones)
+  const hoy = usePendienteHoy()
   return (
     <div className={`h-full overflow-y-auto ${modoOscuro ? 'bg-zinc-900' : 'bg-zinc-50'}`}>
       {/* mismo encabezado que el resto de las pantallas (título a la izquierda, subtítulo debajo) */}
@@ -166,36 +159,7 @@ function MenuSeleccionJuegos({
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {/* Repaso de colecciones */}
-          {paraRepasar > 0 && (
-            <motion.button
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => onSeleccionar('repaso')}
-              className={`tarjeta-practica group text-left rounded-[26px] border-2 p-6 transition-all hover:-translate-y-1 md:col-span-2 lg:col-span-3 ${
-                modoOscuro ? 'bg-zinc-800/40 border-[var(--accent-700)]' : 'bg-white border-[var(--accent-500)]'
-              }`}
-            >
-              <div className="flex items-center gap-4">
-                <span
-                  className="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0"
-                  style={{ background: 'color-mix(in srgb, var(--accent-base) 14%, transparent)' }}
-                >
-                  <i className="ti ti-cards text-2xl" style={{ color: 'var(--accent-texto)' }} />
-                </span>
-                <div className="flex-1 min-w-0">
-                  <h2 className={`text-xl font-bold ${modoOscuro ? 'text-white' : 'text-zinc-900'}`}>Repaso de colecciones</h2>
-                  <p className={`text-sm leading-relaxed ${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                    {paraRepasar} artículo{paraRepasar === 1 ? '' : 's'} te toca{paraRepasar === 1 ? '' : 'n'} hoy. Recuerda qué dice cada uno y califícate: Otra vez, Difícil, Bien o Fácil.
-                  </p>
-                </div>
-                <i className="ti ti-arrow-right text-lg transition-transform group-hover:translate-x-1" style={{ color: 'var(--accent-texto)' }} />
-              </div>
-            </motion.button>
-          )}
-
-          {/* Mazo de repaso con filtros */}
+          {/* Repasar: apuntes y artículos guardados, juntos */}
           <motion.button
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -207,12 +171,17 @@ function MenuSeleccionJuegos({
           >
             <div className="flex items-center gap-4">
               <span className="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'color-mix(in srgb, var(--accent-base) 14%, transparent)' }}>
-                <i className="ti ti-adjustments-horizontal text-2xl" style={{ color: 'var(--accent-texto)' }} />
+                <i className="ti ti-cards text-2xl" style={{ color: 'var(--accent-texto)' }} />
               </span>
               <div className="flex-1 min-w-0">
-                <h2 className={`text-xl font-bold ${modoOscuro ? 'text-white' : 'text-zinc-900'}`}>Repaso con filtros</h2>
+                <h2 className={`text-xl font-bold ${modoOscuro ? 'text-white' : 'text-zinc-900'}`}>Repasar</h2>
                 <p className={`text-sm leading-relaxed ${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                  Junta las tarjetas de tus apuntes de varias asignaturas y elige: lo que te toca hoy, lo que te cuesta, lo nuevo, o una sección en particular.
+                  {hoy.tocan > 0
+                    ? `${hoy.tocan} ${hoy.tocan === 1 ? 'tarjeta vuelve' : 'tarjetas vuelven'} hoy. `
+                    : hoy.nuevas > 0
+                      ? `${hoy.nuevas} ${hoy.nuevas === 1 ? 'tarjeta nueva' : 'tarjetas nuevas'} por estudiar. `
+                      : ''}
+                  Tus apuntes y los artículos que guardaste, en una sola sesión.
                 </p>
               </div>
               <i className="ti ti-arrow-right text-lg transition-transform group-hover:translate-x-1" style={{ color: 'var(--accent-texto)' }} />
@@ -243,13 +212,12 @@ function MenuSeleccionJuegos({
             </div>
           </motion.button>
 
-          {JUEGOS_IA_ACTIVOS && (
           <motion.button
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, delay: 0 }}
             onClick={() => onSeleccionar('pasapalabra')}
-            className={`tarjeta-practica group text-left rounded-[26px] border-2 p-6 transition-all hover:-translate-y-1 ${
+            className={`tarjeta-practica group flex flex-col justify-start items-stretch text-left rounded-[26px] border-2 p-6 transition-all hover:-translate-y-1 ${
               modoOscuro
                 ? 'bg-zinc-800/40 border-zinc-800 hover:border-[var(--accent-700)]'
                 : 'bg-white border-zinc-200 hover:border-[var(--accent-500)]'
@@ -275,13 +243,12 @@ function MenuSeleccionJuegos({
               Pasapalabra Jurídico
             </h2>
             <p className={`text-sm leading-relaxed ${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              27 letras, 5 minutos. Demuestra tu dominio de la terminología legal en contra del cronómetro.
+              De la A a la Z en 5 minutos. Cada pista es una cita textual de la ley.
             </p>
             <div className={`mt-4 text-xs uppercase tracking-wider font-semibold ${modoOscuro ? 'text-zinc-500' : 'text-zinc-500'}`}>
               Desafío de velocidad
             </div>
           </motion.button>
-          )}
 
           {/* Quiz Jurídico */}
           <motion.button
@@ -289,7 +256,7 @@ function MenuSeleccionJuegos({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, delay: 0.1 }}
             onClick={() => onSeleccionar('quiz')}
-            className={`tarjeta-practica group text-left rounded-[26px] border-2 p-6 transition-all hover:-translate-y-1 ${
+            className={`tarjeta-practica group flex flex-col justify-start items-stretch text-left rounded-[26px] border-2 p-6 transition-all hover:-translate-y-1 ${
               modoOscuro
                 ? 'bg-zinc-800/40 border-zinc-800 hover:border-[var(--accent-700)]'
                 : 'bg-white border-zinc-200 hover:border-[var(--accent-500)]'
@@ -315,20 +282,19 @@ function MenuSeleccionJuegos({
               Quiz Jurídico
             </h2>
             <p className={`text-sm leading-relaxed ${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              Preguntas sobre artículos clave con puntos y rachas. Aprende a tu ritmo y gana puntos.
+              Preguntas sacadas del texto de la ley, con puntos y rachas. Diez por ronda, sin repetir.
             </p>
             <div className={`mt-4 text-xs uppercase tracking-wider font-semibold ${modoOscuro ? 'text-zinc-500' : 'text-zinc-500'}`}>
               Aprendizaje con puntos
             </div>
           </motion.button>
 
-          {JUEGOS_IA_ACTIVOS && (
           <motion.button
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, delay: 0.2 }}
             onClick={() => onSeleccionar('ahorcado')}
-            className={`tarjeta-practica group text-left rounded-[26px] border-2 p-6 transition-all hover:-translate-y-1 ${
+            className={`tarjeta-practica group flex flex-col justify-start items-stretch text-left rounded-[26px] border-2 p-6 transition-all hover:-translate-y-1 ${
               modoOscuro
                 ? 'bg-zinc-800/40 border-zinc-800 hover:border-[var(--accent-700)]'
                 : 'bg-white border-zinc-200 hover:border-[var(--accent-500)]'
@@ -360,7 +326,6 @@ function MenuSeleccionJuegos({
               Ahorcado jurídico
             </div>
           </motion.button>
-          )}
         </div>
       </div>
     </div>
@@ -378,17 +343,11 @@ function SeleccionArea({
 }) {
   const iniciar = useStore((s) => s.iniciarPartidaPasapalabra)
   const records = useStore((s) => s.recordsPasapalabra)
-  const setConsultasRestantes = useStore((s) => s.setConsultasRestantes)
-  const [cargando, setCargando] = useState<AreaPractica | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const [modoEstudio, setModoEstudio] = useState(false)
 
-  async function comenzar(area: AreaPractica) {
+  function comenzar(area: AreaPractica) {
     registrarUso('practica.jugar')
-    setCargando(area)
-    setError(null)
-    try {
-      const rosco = await generarRosco(area, setConsultasRestantes)
+      const rosco = generarRosco(area)
       const partida: PartidaPasapalabra = {
         id: crypto.randomUUID(),
         area,
@@ -403,11 +362,6 @@ function SeleccionArea({
         pistasUsadas: 0,
       }
       iniciar(partida)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Error generando el rosco')
-    } finally {
-      setCargando(null)
-    }
   }
 
   return (
@@ -427,7 +381,7 @@ function SeleccionArea({
           </div>
           <h1 className="titulo-pagina mb-2">Pasapalabra jurídico</h1>
           <p className={`text-sm max-w-lg mx-auto ${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
-            27 letras, 5 minutos, terminología del derecho chileno. Cada palabra se respalda en una norma indexada.
+            De la A a la Z en 5 minutos. Cada pista es una cita textual de la ley, con su artículo. Si un área es corta, se completa con términos de otras.
           </p>
         </motion.div>
 
@@ -473,7 +427,6 @@ function SeleccionArea({
               <button
                 key={a.id}
                 onClick={() => comenzar(a.id)}
-                disabled={cargando !== null}
                 className={`text-left rounded-xl border-2 p-5 transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg hover:-translate-y-0.5 ${
                   modoOscuro
                     ? 'bg-zinc-800/40 border-zinc-800 hover:border-[var(--accent-700)]'
@@ -490,9 +443,6 @@ function SeleccionArea({
                   <h3 className={`text-base font-semibold ${modoOscuro ? 'text-white' : 'text-zinc-900'}`}>
                     {a.nombre}
                   </h3>
-                  {cargando === a.id && (
-                    <i className="ti ti-loader-2 text-base animate-spin ml-auto" style={{ color: 'var(--accent-texto)' }} />
-                  )}
                 </div>
                 <p className={`text-xs leading-relaxed ${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
                   {a.descripcion}
@@ -507,7 +457,7 @@ function SeleccionArea({
                     title="Tu mejor marca en este área"
                   >
                     <i className="ti ti-trophy text-[11px]" />
-                    {rec.aciertos}/27 · {formatearTiempo(rec.tiempoUsadoSeg)}
+                    {rec.aciertos} aciertos · {formatearTiempo(rec.tiempoUsadoSeg)}
                   </div>
                 )}
               </button>
@@ -515,21 +465,6 @@ function SeleccionArea({
           })}
         </div>
 
-        {error && (
-          <div
-            className={`mt-6 p-3 rounded-lg text-sm ${
-              modoOscuro ? 'bg-rose-950/40 text-rose-300 border border-rose-900/60' : 'bg-rose-50 text-rose-700 border border-rose-200'
-            }`}
-          >
-            <i className="ti ti-alert-triangle mr-1" />
-            {error}
-            {/* sin IA (cupo del día agotado o servicio caído) el resto de Práctica sigue: el Quiz y las Tarjetas no la usan */}
-            <p className="mt-1.5">
-              Este juego usa IA para armar las palabras. El Quiz Jurídico funciona sin ella.{' '}
-              <button onClick={onVolverAlMenu} className="underline font-semibold">Volver a Práctica</button>
-            </p>
-          </div>
-        )}
       </div>
     </div>
   )
@@ -935,7 +870,7 @@ function ResumenPartida({
             ¡Nuevo récord personal en {labelArea(partida.area)}!
             {recordPrevio && (
               <span className="opacity-70 text-xs ml-1">
-                · previo: {recordPrevio.aciertos}/27 en {formatearTiempo(recordPrevio.tiempoUsadoSeg)}
+                · previo: {recordPrevio.aciertos} aciertos en {formatearTiempo(recordPrevio.tiempoUsadoSeg)}
               </span>
             )}
           </div>
@@ -946,7 +881,7 @@ function ResumenPartida({
             }`}
           >
             <i className="ti ti-trophy text-sm" />
-            Tu mejor marca sigue siendo: <strong>{recordPrevio.aciertos}/27</strong> en {formatearTiempo(recordPrevio.tiempoUsadoSeg)}
+            Tu mejor marca sigue siendo: <strong>{recordPrevio.aciertos} aciertos</strong> en {formatearTiempo(recordPrevio.tiempoUsadoSeg)}
           </div>
         ) : null}
 
@@ -1128,18 +1063,12 @@ function SeleccionAreaAhorcado({
 }) {
   const iniciar = useStore((s) => s.iniciarPartidaAhorcado)
   const stats = useStore((s) => s.statsAhorcado)
-  const setConsultasRestantes = useStore((s) => s.setConsultasRestantes)
-  const [cargando, setCargando] = useState<AreaPractica | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const [modoEstudio, setModoEstudio] = useState(false)
   const usadasRef = useRef<string[]>([])
 
-  async function comenzar(area: AreaPractica) {
+  function comenzar(area: AreaPractica) {
     registrarUso('practica.jugar')
-    setCargando(area)
-    setError(null)
-    try {
-      const p = await generarPalabraAhorcado(area, usadasRef.current, setConsultasRestantes)
+      const p = elegirPalabraAhorcado(area, usadasRef.current)
       usadasRef.current = [...usadasRef.current, p.palabra].slice(-20)
       const partida: PartidaAhorcado = {
         id: crypto.randomUUID(),
@@ -1157,11 +1086,6 @@ function SeleccionAreaAhorcado({
         modoEstudio,
       }
       iniciar(partida)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Error generando la palabra')
-    } finally {
-      setCargando(null)
-    }
   }
 
   return (
@@ -1229,7 +1153,6 @@ function SeleccionAreaAhorcado({
               <button
                 key={a.id}
                 onClick={() => comenzar(a.id)}
-                disabled={cargando !== null}
                 className={`text-left rounded-xl border-2 p-5 transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg hover:-translate-y-0.5 ${
                   modoOscuro
                     ? 'bg-zinc-800/40 border-zinc-800 hover:border-[var(--accent-700)]'
@@ -1246,9 +1169,6 @@ function SeleccionAreaAhorcado({
                   <h3 className={`text-base font-semibold ${modoOscuro ? 'text-white' : 'text-zinc-900'}`}>
                     {a.nombre}
                   </h3>
-                  {cargando === a.id && (
-                    <i className="ti ti-loader-2 text-base animate-spin ml-auto" style={{ color: 'var(--accent-texto)' }} />
-                  )}
                 </div>
                 <p className={`text-xs leading-relaxed ${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
                   {a.descripcion}
@@ -1271,21 +1191,6 @@ function SeleccionAreaAhorcado({
           })}
         </div>
 
-        {error && (
-          <div
-            className={`mt-6 p-3 rounded-lg text-sm ${
-              modoOscuro ? 'bg-rose-950/40 text-rose-300 border border-rose-900/60' : 'bg-rose-50 text-rose-700 border border-rose-200'
-            }`}
-          >
-            <i className="ti ti-alert-triangle mr-1" />
-            {error}
-            {/* sin IA (cupo del día agotado o servicio caído) el resto de Práctica sigue: el Quiz y las Tarjetas no la usan */}
-            <p className="mt-1.5">
-              Este juego usa IA para armar las palabras. El Quiz Jurídico funciona sin ella.{' '}
-              <button onClick={onVolverAlMenu} className="underline font-semibold">Volver a Práctica</button>
-            </p>
-          </div>
-        )}
       </div>
     </div>
   )
@@ -1626,7 +1531,7 @@ function SelectorCodigoQuiz({
 }) {
   const codigos = useStore((s) => s.codigos)
   const codigosDisponibles = obtenerCodigosConPreguntas()
-  const codigosConPreguntas = codigos.filter((c) => c.activo && codigosDisponibles.includes(c.tipo))
+  const codigosConPreguntas = codigos.filter((c) => c.activo && codigosDisponibles.has(c.tipo))
 
   return (
     <div className="max-w-4xl mx-auto px-8 py-10">
@@ -1684,7 +1589,7 @@ function SelectorCodigoQuiz({
               />
             </div>
             <p className={`text-xs leading-relaxed mt-2 ${modoOscuro ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              Responde preguntas sobre este código
+              {codigosDisponibles.get(codigo.tipo)} preguntas
             </p>
           </motion.button>
         ))}
@@ -1958,7 +1863,7 @@ function PantallaResultadoQuiz({
   const registrarProgresoQuiz = useStore((s) => s.registrarProgresoQuiz)
 
   useEffect(() => {
-    if (codigo) registrarProgresoQuiz(codigo, aciertos, errores)
+    if (codigo) registrarProgresoQuiz()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -2069,7 +1974,7 @@ function PantallaResultadoQuiz({
       </div>
 
       <p className={`text-xs text-center mt-6 ${modoOscuro ? 'text-zinc-500' : 'text-zinc-500'}`}>
-        Juega regularmente para mejorar tu dominio de los conceptos legales
+        Lo que falles puedes leerlo en el Explorador, con su artículo
       </p>
     </div>
   )

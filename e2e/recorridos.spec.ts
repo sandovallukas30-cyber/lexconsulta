@@ -82,6 +82,34 @@ test('si falla una descarga en segundo plano no molesta con avisos', async ({ pa
   await expect(page.getByText('necesita la versión nueva')).toHaveCount(0)
 })
 
+test('crear una asignatura con horario deja sus clases en el calendario', async ({ page }) => {
+  await page.goto('/mis-ramos')
+  await page.getByRole('button', { name: 'Agregar asignatura' }).click()
+  const ventana = page.getByRole('dialog')
+  await ventana.locator('input').first().fill('Derecho Laboral')
+  const detalles = ventana.getByRole('button', { name: /detalles/i })
+  if (await detalles.count()) await detalles.click()
+  await ventana.getByRole('button', { name: 'Agregar bloque' }).click()
+  await expect(ventana.getByText(/Se crean \d+ clases/)).toBeVisible()
+  await ventana.getByRole('button', { name: 'Crear asignatura' }).click()
+  await expect(ventana).toHaveCount(0)
+  await expect(page.getByText(/Próxima clase/)).toBeVisible()
+})
+
+test('los juegos parten sin conexión a ningún servicio de IA', async ({ page }) => {
+  const llamadas: string[] = []
+  page.on('request', (r) => /anthropic/.test(r.url()) && llamadas.push(r.url()))
+  await page.goto('/practica')
+  await page.getByRole('heading', { name: 'Pasapalabra Jurídico' }).click()
+  await page.getByText('Civil', { exact: true }).first().click()
+  await expect(page.getByPlaceholder(/Tu respuesta/)).toBeVisible()
+  await page.goto('/practica')
+  await page.getByRole('heading', { name: 'Quiz Jurídico' }).click()
+  await page.getByText('Código Civil', { exact: true }).first().click()
+  await expect(page.getByText('1 / 10')).toBeVisible()
+  expect(llamadas).toEqual([])
+})
+
 test('las páginas legales abren por su dirección', async ({ page }) => {
   await page.goto('/privacidad')
   await expect(page.getByRole('heading', { level: 1, name: 'Política de privacidad' })).toBeVisible()

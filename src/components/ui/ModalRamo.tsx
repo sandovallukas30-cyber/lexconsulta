@@ -9,6 +9,8 @@ import { MODULOS } from '../../data/modulos'
 import { ICONO_RAMO_DEFECTO } from '../../services/modulosAcademico'
 import { useDialogo } from '../../hooks/useDialogo'
 import { DIAS_LARGOS, formatearHorario } from '../../services/horario'
+import { agregarClasesDelHorario, SEMANAS_SEMESTRE } from '../../services/clasesSemestre'
+import { hoyISO, sumarDiasISO } from '../../services/tareasPlan'
 import { DISENOS, disenoDe, profesoresDe } from '../../services/disenoRamo'
 import { BandaRamo } from './BandaRamo'
 import type { BloqueHorario, DisenoRamo, Ramo } from '../../types'
@@ -38,6 +40,13 @@ const ICONOS_RAMO = [
 ]
 
 // la paleta vive en services/coloresRamo (también la usan las asignaturas de ejemplo)
+
+/** Si ya hay clases por delante, no se crean más sin que lo pidas. */
+function faltanClases(r: Ramo | null): boolean {
+  if (!r) return true
+  const hoy = hoyISO()
+  return !(useStore.getState().academicoModulos[r.id]?.clases ?? []).some((c) => c.fecha >= hoy)
+}
 
 interface Props {
   abierto: boolean
@@ -83,6 +92,10 @@ export function ModalRamo({ abierto, ramoEditando, onCerrar }: Props) {
   const [verDetalles, setVerDetalles] = useState(() => tieneDetalles(ramoEditando))
   const [bloques, setBloques] = useState<BloqueHorario[]>(ramoEditando?.bloques ?? [])
   const [asistenciaMin, setAsistenciaMin] = useState(ramoEditando?.asistenciaMin ? String(ramoEditando.asistenciaMin) : '')
+  // el horario por sí solo no pone nada en el calendario: al guardar se crean las clases del semestre
+  const [crearClases, setCrearClases] = useState(() => faltanClases(ramoEditando))
+  const [desde, setDesde] = useState(hoyISO)
+  const [hasta, setHasta] = useState(() => sumarDiasISO(hoyISO(), SEMANAS_SEMESTRE * 7 - 1))
   const dialogoRef = useDialogo<HTMLDivElement>(abierto, onCerrar)
 
   // Reinicia el formulario cada vez que se abre (crear nuevo o editar otro
@@ -106,6 +119,9 @@ export function ModalRamo({ abierto, ramoEditando, onCerrar }: Props) {
     setDiseno(ramoEditando ? disenoDe(ramoEditando) : DISENOS[ramosExistentes % DISENOS.length].id)
     setVerDetalles(tieneDetalles(ramoEditando))
     setBloques(ramoEditando?.bloques ?? [])
+    setCrearClases(faltanClases(ramoEditando))
+    setDesde(hoyISO())
+    setHasta(sumarDiasISO(hoyISO(), SEMANAS_SEMESTRE * 7 - 1))
     setAsistenciaMin(ramoEditando?.asistenciaMin ? String(ramoEditando.asistenciaMin) : '')
   }
   if (!abierto && estabaAbierto) setEstabaAbierto(false)
@@ -126,6 +142,9 @@ export function ModalRamo({ abierto, ramoEditando, onCerrar }: Props) {
     setProfesores((prev) => (prev.some((p) => p.toLowerCase() === nombre.toLowerCase()) ? prev : [...prev, nombre]))
     setNuevoProfesor('')
   }
+
+  const previas = (ramoEditando && useStore.getState().academicoModulos[ramoEditando.id]?.clases) || []
+  const conClases = bloques.length > 0 && crearClases ? agregarClasesDelHorario(previas, { bloques, desde, hasta, omitirFeriados: true }) : null
 
   const guardar = () => {
     if (!campos.nombre.trim()) return
@@ -152,10 +171,15 @@ export function ModalRamo({ abierto, ramoEditando, onCerrar }: Props) {
     }
     if (ramoEditando) {
       actualizarRamo(ramoEditando.id, datos)
-      avisar.exito('Asignatura actualizada')
+      if (conClases && conClases.creadas > 0) {
+        const id = ramoEditando.id
+        useStore.getState().setClasesModulo(id, conClases.clases)
+        avisar.conDeshacer(`Asignatura actualizada, con ${conClases.creadas} clases nuevas en el calendario`, () => useStore.getState().setClasesModulo(id, previas))
+      } else avisar.exito('Asignatura actualizada')
     } else {
       const id = crearRamo(datos)
-      avisar.conDeshacer(`Asignatura "${datos.nombre}" creada`, () => useStore.getState().eliminarRamo(id))
+      if (conClases && conClases.creadas > 0) useStore.getState().setClasesModulo(id, conClases.clases)
+      avisar.conDeshacer(`Asignatura "${datos.nombre}" creada${conClases?.creadas ? `, con ${conClases.creadas} clases en el calendario` : ''}`, () => useStore.getState().eliminarRamo(id))
     }
     onCerrar()
   }
@@ -386,7 +410,7 @@ export function ModalRamo({ abierto, ramoEditando, onCerrar }: Props) {
                   )}
                   <div className="space-y-2">
                     {bloques.map((b, i) => (
-                      <div key={i} className="flex items-center gap-2">
+                      <div key={i} className="flex flex-wrap items-center gap-2 [&>*]:min-w-0 pb-2">
                         <SelectPrima
                           aria-label="Día"
                           value={b.dia}
@@ -402,14 +426,14 @@ export function ModalRamo({ abierto, ramoEditando, onCerrar }: Props) {
                           aria-label="Hora de inicio"
                           value={b.inicio}
                           onChange={(e) => setBloques((l) => l.map((x, j) => (j === i ? { ...x, inicio: e.target.value } : x)))}
-                          className={inputClase}
+                          className={`${inputClase} !w-auto flex-1 !min-w-[118px]`}
                         />
                         <input
                           type="time"
                           aria-label="Hora de término"
                           value={b.fin ?? ''}
                           onChange={(e) => setBloques((l) => l.map((x, j) => (j === i ? { ...x, fin: e.target.value || undefined } : x)))}
-                          className={inputClase}
+                          className={`${inputClase} !w-auto flex-1 !min-w-[118px]`}
                         />
                         <input
                           type="text"
@@ -418,7 +442,7 @@ export function ModalRamo({ abierto, ramoEditando, onCerrar }: Props) {
                           maxLength={80}
                           value={b.sala ?? ''}
                           onChange={(e) => setBloques((l) => l.map((x, j) => (j === i ? { ...x, sala: e.target.value || undefined } : x)))}
-                          className={`${inputClase} min-w-[120px] flex-1`}
+                          className={`${inputClase} !w-auto flex-1 !min-w-[118px]`}
                         />
                         <button
                           type="button"
@@ -441,6 +465,32 @@ export function ModalRamo({ abierto, ramoEditando, onCerrar }: Props) {
                     <i className="ti ti-plus text-sm" aria-hidden="true" />
                     Agregar bloque
                   </button>
+                  {bloques.length > 0 && (
+                    <div className="mt-3 rounded-xl p-3 space-y-3" style={{ background: 'var(--tinte)' }}>
+                      <label className="flex items-center gap-2 min-h-10 text-sm font-semibold cursor-pointer" style={{ color: 'var(--neu-ink)' }}>
+                        <input type="checkbox" checked={crearClases} onChange={(e) => setCrearClases(e.target.checked)} style={{ accentColor: 'var(--accent-base)' }} className="w-5 h-5" />
+                        Poner las clases en el calendario
+                      </label>
+                      {crearClases && conClases && (
+                        <>
+                          <div className="grid grid-cols-2 gap-3">
+                            <label className="block min-w-0">
+                              <span className={labelClase}>Primer día de clases</span>
+                              <input type="date" className={`${inputClase} !px-2`} value={desde} onChange={(e) => setDesde(e.target.value)} />
+                            </label>
+                            <label className="block min-w-0">
+                              <span className={labelClase}>Último día</span>
+                              <input type="date" className={`${inputClase} !px-2`} value={hasta} onChange={(e) => setHasta(e.target.value)} />
+                            </label>
+                          </div>
+                          <p className="text-xs" style={{ color: 'var(--neu-ink2)' }} aria-live="polite">
+                            {conClases.creadas === 0 ? 'No hay clases nuevas en esas fechas.' : `Se ${conClases.creadas === 1 ? 'crea 1 clase' : `crean ${conClases.creadas} clases`}, sin los feriados.`}
+                            {previas.length > 0 && ' Las que ya tienes no se tocan.'}
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block">

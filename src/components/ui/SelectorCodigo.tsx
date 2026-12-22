@@ -19,9 +19,11 @@ interface Props {
   descripcion: string
   icono: string
   onElegir: (tipo: CodigoTipo) => void
+  /** Normas que van primero (recientes y de tus asignaturas). */
+  sugeridas?: string[]
 }
 
-export function SelectorCodigo({ titulo, descripcion, onElegir }: Props) {
+export function SelectorCodigo({ titulo, descripcion, onElegir, sugeridas = [] }: Props) {
   const codigos = useStore((s) => s.codigos)
   const modoOscuro = useStore((s) => s.modoOscuro)
   const cargados = codigosCargados()
@@ -74,6 +76,8 @@ export function SelectorCodigo({ titulo, descripcion, onElegir }: Props) {
   const cuentaCat = (cat: string) => (cat === 'todos' ? disponibles.length : cat === 'especiales' ? disponibles.filter((c) => c.categoria === 'especiales').length : todosLosCodigos.filter((c) => c.categoria === cat).length)
   const LIMITE_INICIAL = 6
   const codigosVisibles = verTodosCodigos || q || catFiltro !== 'todos' ? codigosDisponibles : codigosDisponibles.slice(0, LIMITE_INICIAL)
+
+  const paraTi = q || catFiltro !== 'todos' ? [] : sugeridas.map((t) => disponibles.find((c) => c.tipo === t)).filter((c) => c !== undefined)
 
   // «Seguir leyendo»: el último artículo que se abrió en el Explorador (solo en este dispositivo)
   const seguir = useMemo(() => {
@@ -149,6 +153,28 @@ export function SelectorCodigo({ titulo, descripcion, onElegir }: Props) {
           <p className={`text-center text-sm mb-8 ${modoOscuro ? 'text-zinc-400' : 'text-zinc-500'}`}>
             Ningún código o ley coincide con “{filtro}”.
           </p>
+        )}
+
+        {paraTi.length > 0 && (
+          <section className="mb-8" aria-label="Para ti">
+            <div className="flex items-baseline gap-2 mb-3">
+              <h2 className="text-[17px] font-bold" style={{ color: 'var(--neu-ink)' }}>Para ti</h2>
+              <span className="text-[13px]" style={{ color: 'var(--neu-ink3)' }}>las últimas que abriste y las de tus asignaturas</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {paraTi.map((c) => (
+                <button
+                  key={c.tipo}
+                  onClick={() => onElegir(c.tipo)}
+                  onMouseEnter={() => void cargarCodigo(c.tipo).catch(() => {})}
+                  className="min-h-11 px-4 rounded-full text-sm font-semibold text-left"
+                  style={{ background: 'var(--tinte)', color: 'var(--neu-ink)' }}
+                >
+                  {c.nombre}
+                </button>
+              ))}
+            </div>
+          </section>
         )}
 
         {mostrarCodigos && codigosDisponibles.length > 0 && (

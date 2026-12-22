@@ -257,6 +257,8 @@ function ListaMapas({
   onEliminar: (id: string) => void
 }) {
   const [plantillasAbiertas, setPlantillasAbiertas] = useState(mapas.length === 0)
+  // de a 4: la lista entera tapaba los mapas propios y alargaba la pantalla
+  const [todasLasPlantillas, setTodasLasPlantillas] = useState(false)
   const fecha = (ms: number) => new Date(ms).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' })
   return (
     <div className="fuente-mapa-mental h-full overflow-y-auto">
@@ -333,7 +335,7 @@ function ListaMapas({
           </button>
           {plantillasAbiertas && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mt-2">
-              {MAPAS_MENTALES_PLANTILLA.map((p) => (
+              {MAPAS_MENTALES_PLANTILLA.slice(0, todasLasPlantillas ? undefined : 4).map((p) => (
                 <button
                   key={p.id}
                   onClick={() => onUsarPlantilla(p.id)}
@@ -348,6 +350,11 @@ function ListaMapas({
                   <i className="ti ti-chevron-right text-sm flex-shrink-0" style={{ color: 'var(--neu-ink3)' }} aria-hidden="true" />
                 </button>
               ))}
+              {!todasLasPlantillas && MAPAS_MENTALES_PLANTILLA.length > 4 && (
+                <button onClick={() => setTodasLasPlantillas(true)} className="min-h-11 text-left px-1 text-sm font-semibold hover:underline" style={{ color: 'var(--neu-ink)' }}>
+                  Ver las {MAPAS_MENTALES_PLANTILLA.length} plantillas
+                </button>
+              )}
             </div>
           )}
         </div>
