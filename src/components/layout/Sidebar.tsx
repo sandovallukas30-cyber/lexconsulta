@@ -6,8 +6,8 @@ import { useDialogo } from '../../hooks/useDialogo'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../../store/useStore'
 import { useAjustes } from '../../store/useAjustes'
-import { ModalCodigos } from '../ui/ModalCodigos'
-import { ModalConfiguracion } from '../ui/ModalConfiguracion'
+import { ModalCodigos, ModalConfiguracion } from '../ui/ventanas'
+import { useAbiertaAlgunaVez } from '../ui/perezoso'
 import { EnfoqueEnMenu } from './EnfoqueEnMenu'
 import { useEsMovil } from '../../hooks/useEsMovil'
 import { BotonCuenta } from '../ui/ModalCuenta'
@@ -72,6 +72,8 @@ export function Sidebar() {
   const acercaPestana = useStore((s) => s.acercaPestana)
   const abrirAcerca = useStore((s) => s.abrirAcerca)
   const cerrarAcerca = useStore((s) => s.cerrarAcerca)
+  const montarCodigos = useAbiertaAlgunaVez(modalCodigos)
+  const montarConfiguracion = useAbiertaAlgunaVez(acercaAbierto)
 
   // Atajo: Ctrl/Cmd + B para colapsar
   useEffect(() => {
@@ -264,8 +266,8 @@ export function Sidebar() {
         </div>
       </motion.aside>
 
-      <ModalCodigos abierto={modalCodigos} onCerrar={() => setModalCodigos(false)} />
-      <ModalConfiguracion abierto={acercaAbierto} onCerrar={cerrarAcerca} pestanaInicial={acercaPestana} />
+      {montarCodigos && <ModalCodigos abierto={modalCodigos} onCerrar={() => setModalCodigos(false)} alFallar={() => setModalCodigos(false)} />}
+      {montarConfiguracion && <ModalConfiguracion abierto={acercaAbierto} onCerrar={cerrarAcerca} pestanaInicial={acercaPestana} alFallar={cerrarAcerca} />}
     </>
   )
 }

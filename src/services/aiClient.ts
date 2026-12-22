@@ -10,7 +10,7 @@
 //
 // Todos los servicios (anthropic.ts, canvas.ts, situacion.ts) llaman a callMessages().
 
-import { supabase } from './supabase'
+import { clienteSupabase } from './supabase'
 
 // El SDK solo se usa en desarrollo: se importa dinámicamente para que no
 // viaje (~144 KB) en el build de producción, que habla con /api/anthropic (C8).
@@ -57,7 +57,7 @@ export async function callMessages(
     // El servidor no confía en un correo declarado: si hay sesión, manda su token y él confirma quién es.
     const headers: Record<string, string> = { 'content-type': 'application/json' }
     try {
-      const { data } = (await supabase?.auth.getSession()) ?? { data: null }
+      const { data } = (await (await clienteSupabase())?.auth.getSession()) ?? { data: null }
       if (data?.session?.access_token) headers.authorization = `Bearer ${data.session.access_token}`
     } catch {
       // sin sesión legible: se consulta como visitante

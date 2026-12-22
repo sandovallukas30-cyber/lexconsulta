@@ -1,11 +1,12 @@
 /** Lectura del panel de estadísticas de uso. Solo funciona para las cuentas que figuran en la tabla `administradores`
  *  (docs/supabase/uso.sql): la base rechaza a cualquier otra, aunque alguien llame a estas funciones a mano. */
 
-import { supabase } from './supabase'
+import { clienteSupabase } from './supabase'
 import type { FilaUso } from './resumenUso'
 
 /** ¿La cuenta con sesión iniciada es administradora? Ante cualquier error (sin sesión, sin SQL cargado, sin red): false. */
 export async function esAdministrador(): Promise<boolean> {
+  const supabase = await clienteSupabase().catch(() => null)
   if (!supabase) return false
   try {
     const { data, error } = await supabase.rpc('es_administrador')
@@ -28,6 +29,7 @@ export function rangoUltimosDias(dias: number, ahora = new Date()): { desde: str
 }
 
 export async function cargarFilasUso(desde: string, hasta: string): Promise<FilaUso[]> {
+  const supabase = await clienteSupabase()
   if (!supabase) throw new Error('Las cuentas no están configuradas en este despliegue.')
   const { data, error } = await supabase.rpc('uso_resumen', { p_desde: desde, p_hasta: hasta })
   if (error) throw new Error(error.message || 'No se pudieron leer las estadísticas.')

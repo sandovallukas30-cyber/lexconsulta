@@ -10,11 +10,10 @@ import { ModalCuenta } from './components/ui/ModalCuenta'
 import { useSala, PARAM_SALA } from './store/useSala'
 import { avisar } from './store/useAvisos'
 import { HASH_INICIAL, mapaDesdeHash, PREFIJO_HASH } from './services/compartirMapa'
-import { ModalImportarMapa } from './components/ui/CompartirMapa'
+import { ModalImportarMapa, Omnibar, precargarVentanas } from './components/ui/ventanas'
 import { useVigilancia } from './services/vigilanciaLey'
 import type { MapaMental } from './types'
 import { aplicarTema } from './theme'
-import { Omnibar } from './components/ui/Omnibar'
 import { PanelAtajos } from './components/ui/PanelAtajos'
 import { Avisos } from './components/ui/Avisos'
 import { DialogoConfirmar } from './components/ui/DialogoConfirmar'
@@ -142,6 +141,11 @@ function App() {
     })
   }, [])
 
+  useEffect(() => {
+    const t = window.setTimeout(precargarVentanas, 2500)
+    return () => window.clearTimeout(t)
+  }, [])
+
   // Un rato después de abrir, compara los artículos guardados con los textos vigentes
   useEffect(() => {
     const t = window.setTimeout(() => void useVigilancia.getState().revisar().catch(() => {}), 6000)
@@ -219,12 +223,13 @@ function App() {
       <DialogoConfirmar />
       <PanelAtajos />
       <AnimatePresence>
-        {omnibarAbierto && <Omnibar onClose={() => setOmnibarAbierto(false)} />}
+        {omnibarAbierto && <Omnibar onClose={() => setOmnibarAbierto(false)} alFallar={() => setOmnibarAbierto(false)} />}
       </AnimatePresence>
       {mapaRecibido && (
         <ModalImportarMapa
           mapa={mapaRecibido}
           onCancelar={() => setMapaRecibido(null)}
+          alFallar={() => setMapaRecibido(null)}
           onConfirmar={() => {
             useStore.getState().restaurarMapaMental(mapaRecibido)
             useStore.getState().setMapaMentalActivo(mapaRecibido.id)
