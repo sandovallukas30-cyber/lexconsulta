@@ -42,10 +42,8 @@ describe('juegos sin IA', () => {
         // todas menos K y W, que ningún término de la ley contiene
         expect(rosco.map((r) => r.letra).join(''), area).toBe('ABCDEFGHIJLMNÑOPQRSTUVXYZ')
         expect(new Set(rosco.map((r) => r.palabra)).size).toBe(rosco.length)
-        for (const r of rosco) {
-          const l = r.letra.toLowerCase()
-          expect(r.modo === 'empieza' ? r.palabra.startsWith(l) : r.palabra.includes(l), `${r.letra} ${r.palabra}`).toBe(true)
-        }
+        const malas = rosco.filter((r) => (r.modo === 'empieza' ? !r.palabra.startsWith(r.letra.toLowerCase()) : !r.palabra.includes(r.letra.toLowerCase())))
+        expect(malas).toEqual([])
       }
     }
   })
