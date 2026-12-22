@@ -3,6 +3,7 @@ import type { Ramo, Modulo } from '../../types'
 import { useStore } from '../../store/useStore'
 import { ICONO_RAMO_DEFECTO, diasHasta, formatearCountdown, urgenciaDe } from '../../services/modulosAcademico'
 import { disenoDe, profesoresDe, resumenProfesores, tintaPastel } from '../../services/disenoRamo'
+import type { Recuerdo } from '../../services/repasoHoy'
 import { formatoNota, resumenNotas } from '../../services/notas'
 import { hoyISO } from '../../services/tareasPlan'
 import { BandaRamo } from './BandaRamo'
@@ -39,11 +40,13 @@ interface Props {
   modulos: Modulo[]
   onClick: () => void
   onEditar: () => void
+  /** Cuánto recuerda hoy de esta asignatura; undefined si no tiene tarjetas. */
+  recuerdo?: Recuerdo
 }
 
 /** Ficha de un ramo, al estilo de las de Classroom: franja de color con diseño arriba y,
  *  debajo, lo que importa hoy (próxima clase, próxima evaluación, nota, apuntes y tareas). */
-export function RamoFicha({ ramo, modulos, onClick, onEditar }: Props) {
+export function RamoFicha({ ramo, modulos, onClick, onEditar, recuerdo }: Props) {
   const datos = useStore((s) => s.academicoModulos[ramo.id])
   const tareas = useStore((s) => s.tareasPlan)
   const color = ramo.color ?? VERDE
@@ -130,10 +133,19 @@ export function RamoFicha({ ramo, modulos, onClick, onEditar }: Props) {
             </div>
           )}
 
+          {recuerdo && recuerdo.vistas > 0 && (
+            <div className="text-[13px]" style={{ color: 'var(--neu-ink2)' }}>
+              <span>Recuerdas <strong style={{ color: 'var(--neu-ink)' }}>{recuerdo.recuerdas} de {recuerdo.total}</strong> tarjetas</span>
+              <div className="h-1.5 rounded-full mt-1 overflow-hidden" style={{ background: 'var(--neu-bg3)' }} aria-hidden="true">
+                <div className="h-full rounded-full" style={{ width: `${recuerdo.porcentaje}%`, background: 'var(--trazo)' }} />
+              </div>
+            </div>
+          )}
+
           {modulos.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {modulos.map((m) => (
-                <span key={m.id} className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-md" style={{ background: m.color + '20', color: `color-mix(in srgb, ${m.color} 70%, var(--neu-ink))` }}>
+                <span key={m.id} className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-md" style={{ background: 'var(--tinte)', color: 'var(--neu-ink)' }}>
                   <i className={`ti ${m.icono} text-xs`} aria-hidden="true" />
                   {m.nombre}
                 </span>

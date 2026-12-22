@@ -328,8 +328,8 @@ export interface ArticuloColeccion {
   fsrs?: { fase: 'nueva' | 'aprendiendo' | 'repaso'; estabilidad: number; dificultad: number; ultima: number | null; olvidos: number }
 }
 
-/** EXPERIMENTAL: modo de visualización de las fichas dentro de una colección. */
-export type ModoVistaColeccion = 'mamposteria' | 'horizontal' | 'pizarra' | 'arbol'
+/** Cómo se ve una colección por dentro: fichas, o pizarra para ordenarlas y conectarlas. */
+export type ModoVistaColeccion = 'mamposteria' | 'pizarra'
 
 /** EXPERIMENTAL: función que cumple un artículo dentro del razonamiento
  * jurídico, elegida libremente por el usuario (no se infiere del código de

@@ -51,7 +51,6 @@ import type {
   BriefCaso,
   UnidadRamo,
   RegistroPrueba,
-  CodigoTipo,
   EstadoTarjetaRepaso,
   PestanaConfig,
 } from '../types'
@@ -62,7 +61,6 @@ import type { NotaRepaso } from '../services/fsrs'
 import { confirmarSalida } from '../services/guardiaCambios'
 import { agregarActividadHoy, fechaLocalISO } from '../services/actividadEstudio'
 import { sellarCambios } from '../services/sellarCambios'
-import { aplicarResultadoPracticaATodos, aplicarResultadoQuizATodos } from '../services/progresoModulos'
 
 interface AppState {
   perfil: PerfilUsuario
@@ -218,7 +216,7 @@ interface AppState {
   /** Quiz Jurídico no guarda su partida en el store (vive en el hook local
    * useDestello) ni tiene stats propios -- solo aporta al dominio de
    * Módulos cuando termina una ronda. */
-  registrarProgresoQuiz: (codigo: CodigoTipo, aciertos: number, errores: number) => void
+  registrarProgresoQuiz: () => void
   temaColor: TemaColorId
   setTemaColor: (id: TemaColorId) => void
   estiloColor: EstiloColor
@@ -272,6 +270,10 @@ interface AppState {
   /** Tareas del plan personal (vista Tareas y Hoy). */
   tareasPlan: TareaPlan[]
   /** Otra vista (Hoy) pide que Módulos abra directo el alta de ramo. No se persiste. */
+  /** Hoy pidió «Repasar»: Práctica abre la sesión de hoy directamente. */
+  repasoPendiente: boolean
+  pedirRepaso: () => void
+  limpiarRepaso: () => void
   nuevoRamoPendiente: boolean
   pedirNuevoRamo: () => void
   limpiarNuevoRamo: () => void
@@ -425,6 +427,9 @@ export const useStore = create<AppState>()(
       academicoModulos: {},
       ramos: [],
       tareasPlan: [],
+      repasoPendiente: false,
+      pedirRepaso: () => set({ repasoPendiente: true, vistaActiva: 'practica' }),
+      limpiarRepaso: () => set({ repasoPendiente: false }),
       nuevoRamoPendiente: false,
       pedirNuevoRamo: () => set({ nuevoRamoPendiente: true, vistaActiva: 'modulos', moduloActivoId: null }),
       limpiarNuevoRamo: () => set({ nuevoRamoPendiente: false }),
@@ -946,12 +951,8 @@ export const useStore = create<AppState>()(
           const diasActividadEstudio = agregarActividadHoy(s.diasActividadEstudio)
           const aciertos = p.rosco.filter((r) => r.estado === 'acertada').length
           const fallos = p.rosco.filter((r) => r.estado === 'fallada').length
-          // El dominio de Módulos se actualiza con cualquier resultado (incluido
-          // modo estudio: responder bien sigue siendo evidencia de saber la
-          // materia, aunque no cuente para récords).
-          const progresoModulos = aplicarResultadoPracticaATodos(s.progresoModulos, p.area, aciertos + fallos, aciertos)
-          // Modo estudio no cuenta para récords, pero sí para la racha y el dominio.
-          if (p.modoEstudio) return { diasActividadEstudio, progresoModulos }
+          // Modo estudio no cuenta para récords, pero sí para la racha.
+          if (p.modoEstudio) return { diasActividadEstudio }
           const tiempoUsado = p.duracionTotalSeg - p.segundosRestantes
           const previo = s.recordsPasapalabra[p.area]
           // Es récord si: más aciertos, o igual aciertos con menos tiempo.
@@ -959,20 +960,18 @@ export const useStore = create<AppState>()(
             !previo ||
             aciertos > previo.aciertos ||
             (aciertos === previo.aciertos && tiempoUsado < previo.tiempoUsadoSeg)
-          if (!esRecord) return { diasActividadEstudio, progresoModulos }
+          if (!esRecord) return { diasActividadEstudio }
           return {
             diasActividadEstudio,
-            progresoModulos,
             recordsPasapalabra: {
               ...s.recordsPasapalabra,
               [p.area]: { aciertos, fallos, tiempoUsadoSeg: tiempoUsado, fecha: Date.now() },
             },
           }
         }),
-      registrarProgresoQuiz: (codigo, aciertos, errores) =>
+      registrarProgresoQuiz: () =>
         set((s) => ({
           diasActividadEstudio: agregarActividadHoy(s.diasActividadEstudio),
-          progresoModulos: aplicarResultadoQuizATodos(s.progresoModulos, codigo, aciertos + errores, aciertos),
         })),
       iniciarPartidaAhorcado: (partida) => set({ partidaAhorcado: partida }),
       intentarLetraAhorcado: (letra) =>
@@ -1004,11 +1003,8 @@ export const useStore = create<AppState>()(
           if (!p || p.estado === 'jugando') return {}
           const diasActividadEstudio = agregarActividadHoy(s.diasActividadEstudio)
           const gano = p.estado === 'ganada'
-          // El dominio de Módulos se actualiza con cualquier resultado, igual
-          // que en Pasapalabra (ver ahí el porqué de incluir modo estudio).
-          const progresoModulos = aplicarResultadoPracticaATodos(s.progresoModulos, p.area, 1, gano ? 1 : 0)
-          // Modo estudio no cuenta para stats, pero sí para la racha y el dominio.
-          if (p.modoEstudio) return { diasActividadEstudio, progresoModulos }
+          // Modo estudio no cuenta para stats, pero sí para la racha.
+          if (p.modoEstudio) return { diasActividadEstudio }
           const previo = s.statsAhorcado[p.area] ?? {
             partidasJugadas: 0,
             partidasGanadas: 0,
@@ -1018,7 +1014,6 @@ export const useStore = create<AppState>()(
           const rachaActual = gano ? previo.rachaActual + 1 : 0
           return {
             diasActividadEstudio,
-            progresoModulos,
             statsAhorcado: {
               ...s.statsAhorcado,
               [p.area]: {

@@ -14,7 +14,9 @@ import { SelectorRamo } from '../ui/SelectorRamo'
 import { useEnfoque, msMostrados } from '../../store/useEnfoque'
 import { useAhora } from '../../hooks/useMotorEnfoque'
 import { horasMin, minutosEnFecha, mmss, type Tecnica } from '../../services/enfoque'
-import { calcularRachaEstudio, contarTarjetasVencidas } from '../../services/actividadEstudio'
+import { calcularRachaEstudio } from '../../services/actividadEstudio'
+import { NUEVAS_POR_SESION } from '../../services/repasoHoy'
+import { usePendienteHoy } from '../../hooks/usePendienteHoy'
 import { claseEnCurso } from '../../services/loQueSigue'
 import { colorRamo, filtrarTareas, hoyISO, nombreRamo, sumarDiasISO, ETIQUETA_PRIORIDAD } from '../../services/tareasPlan'
 import { fechaLarga as fechaLargaISO } from '../../services/calendario'
@@ -94,7 +96,6 @@ export function HoyView() {
   const tareas = useStore((s) => s.tareasPlan)
   const ramos = useStore((s) => s.ramos)
   const academico = useStore((s) => s.academicoModulos)
-  const colecciones = useStore((s) => s.colecciones)
   const dias = useStore((s) => s.diasActividadEstudio)
   const agregar = useStore((s) => s.agregarTareaPlan)
   const alternarTarea = useStore((s) => s.alternarTareaPlan)
@@ -151,7 +152,8 @@ export function HoyView() {
     const lista = useStore.getState().academicoModulos[moduloId]?.clases ?? []
     setClasesModulo(moduloId, lista.map((c) => (c.id === claseId ? { ...c, asistio: c.asistio === valor ? undefined : valor, completada: valor ? true : c.completada } : c)))
   }
-  const tarjetas = useMemo(() => contarTarjetasVencidas(colecciones), [colecciones])
+  const pendiente = usePendienteHoy()
+  const porRepasar = pendiente.tocan > 0 ? pendiente.tocan : Math.min(pendiente.nuevas, NUEVAS_POR_SESION)
   const racha = calcularRachaEstudio(dias)
   const sinNada = ramos.length === 0 && tareas.length === 0
 
@@ -195,6 +197,20 @@ export function HoyView() {
 
         {sinNada && <PrimerosPasos />}
         <AvisoEjemplos />
+
+        {porRepasar > 0 && (
+          <section className="rounded-[22px] px-5 py-4 flex items-center gap-4" style={{ background: 'var(--tinte)' }} aria-label="Repaso de hoy">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[17px] font-bold leading-tight" style={{ color: 'var(--neu-ink)' }}>
+                {pendiente.tocan > 0
+                  ? `Te ${porRepasar === 1 ? 'toca' : 'tocan'} ${porRepasar} ${porRepasar === 1 ? 'tarjeta' : 'tarjetas'} hoy`
+                  : `${porRepasar} ${porRepasar === 1 ? 'tarjeta nueva' : 'tarjetas nuevas'} para partir`}
+              </h2>
+              <p className="text-[13px]" style={{ color: suave }}>De tus apuntes y artículos guardados</p>
+            </div>
+            <button onClick={() => useStore.getState().pedirRepaso()} className="boton boton-primario flex-shrink-0">Repasar</button>
+          </section>
+        )}
 
         <section className="px-1" aria-label="Mi semana">
           <div className="flex items-center gap-2 px-1 mb-2">
@@ -273,7 +289,7 @@ export function HoyView() {
             {lineaDeTiempo.length === 0 ? (
               <p className="text-sm py-3" style={{ color: suave }}>
                 {esHoy
-                  ? 'No hay clases con fecha de hoy ni tareas para hoy. Las clases salen de la pestaña Clases de cada asignatura (el horario por sí solo no alcanza).'
+                  ? 'No hay clases con fecha de hoy ni tareas para hoy. Las clases aparecen solas si le pones horario a cada asignatura.'
                   : 'Nada con fecha este día. Puedes agregar una tarea aquí abajo.'}
               </p>
             ) : (
@@ -383,6 +399,9 @@ export function HoyView() {
                 Agregar
               </button>
             </form>
+            <button onClick={() => setVistaActiva('tareas')} className="mt-2 min-h-11 text-[13px] font-semibold hover:underline" style={{ color: 'var(--neu-ink)' }}>
+              Ver todas las tareas <i className="ti ti-chevron-right" aria-hidden="true" />
+            </button>
           </Tarjeta>
 
           <div className="space-y-4 min-w-0 lg:row-span-2">
@@ -443,9 +462,9 @@ export function HoyView() {
           {!sinNada && (
             <Tarjeta titulo="Tu avance" className="lg:col-start-1">
               <div className="grid grid-cols-2 gap-3 max-w-md">
-                <button onClick={() => setVistaActiva('colecciones')} className="p-3 rounded-control text-left" style={{ background: 'var(--tinte)' }}>
-                  <div className="titulo-serif text-[28px] leading-tight" style={{ color: 'var(--neu-ink)' }}>{tarjetas}</div>
-                  <div className="text-xs" style={{ color: suave }}>{tarjetas === 1 ? 'tarjeta por repasar' : 'tarjetas por repasar'}</div>
+                <button onClick={() => setVistaActiva('practica')} className="p-3 rounded-control text-left" style={{ background: 'var(--tinte)' }}>
+                  <div className="titulo-serif text-[28px] leading-tight" style={{ color: 'var(--neu-ink)' }}>{pendiente.tocan + pendiente.nuevas}</div>
+                  <div className="text-xs" style={{ color: suave }}>{pendiente.tocan + pendiente.nuevas === 1 ? 'tarjeta por repasar' : 'tarjetas por repasar'}</div>
                 </button>
                 <div className="p-3 rounded-control" style={{ background: 'var(--tinte)' }}>
                   {/* Sin racha no se muestra un «0» que se lea como fracaso: se invita a empezar, sin culpa */}

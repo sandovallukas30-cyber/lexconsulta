@@ -104,7 +104,7 @@ export const MAPAS_MENTALES_PLANTILLA: MapaMentalPlantilla[] = [
     // libre calcado pixel a pixel).
     id: 'plantilla-omision-penal',
     titulo: 'La omisión en Derecho Penal',
-    descripcion: 'Réplica exacta de un apunte de mano: pura/propia vs. comisión por omisión, con la misma jerarquía, colores y notas del original.',
+    descripcion: 'Omisión pura (o propia) y comisión por omisión: requisitos, posición de garante y ejemplos de cada una.',
     nodos: [
       { id: 'raiz', texto: 'Comisión por omisión', forma: 'ovalo', tamanoTexto: 'titulo' },
       {
@@ -273,7 +273,7 @@ export const MAPAS_MENTALES_PLANTILLA: MapaMentalPlantilla[] = [
   {
     id: 'plantilla-omision-comparacion',
     titulo: 'Omisión: pura vs. comisión (comparación)',
-    descripcion: 'Mismo contenido que "La omisión en Derecho Penal", organizado como comparación lado a lado a partir de la pregunta que distingue ambas figuras.',
+    descripcion: 'Las dos formas de omisión lado a lado, a partir de la pregunta que las distingue.',
     nodos: [
       {
         id: 'raiz',
@@ -368,7 +368,7 @@ export const MAPAS_MENTALES_PLANTILLA: MapaMentalPlantilla[] = [
   {
     id: 'plantilla-omision-checklist',
     titulo: 'Omisión: checklist de análisis de caso',
-    descripcion: 'Mismo contenido, organizado como una guía paso a paso para resolver un caso — las dos categorías son ramas de una decisión, no una clasificación.',
+    descripcion: 'Guía paso a paso para resolver un caso de omisión: qué preguntarse y a qué figura lleva cada respuesta.',
     nodos: [
       { id: 'raiz', texto: 'Checklist: ¿hay responsabilidad por omisión?', forma: 'ovalo', tamanoTexto: 'titulo' },
       {

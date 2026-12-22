@@ -1,0 +1,248 @@
+# codigo|articulo|término|primeras palabras de la cita|últimas palabras de la cita
+# La cita se copia TEXTUAL del artículo (tools/juegos/generar.mjs). No se redacta ninguna definición.
+civ|1|Ley|declaración de la voluntad soberana|prohíbe o permite
+civ|44|Dolo|la intención positiva de inferir|propiedad de otro
+civ|45|Fuerza mayor|el imprevisto a que no es posible|un naufragio
+civ|59|Domicilio|la residencia, acompañada|permanecer en ella
+civ|102|Matrimonio|un contrato solemne por el cual|auxiliarse mutuamente
+civ|243|Patria potestad|el conjunto de derechos y deberes que|hijos no emancipados
+civ|269|Emancipación|un hecho que pone fin a la|o de ambos
+civ|304|Estado civil|la calidad de un individuo|obligaciones civiles
+civ|338|Tutores|cargos impuestos a ciertas personas|la protección debida
+civ|346|Pupilos|Los individuos sujetos a|curaduría
+civ|373|Discernimiento|el decreto judicial que autoriza|ejercer su cargo
+civ|545|Persona jurídica|una persona ficticia|extrajudicialmente
+civ|565|Corporales|las que tienen un ser real|un libro
+civ|567|Semovientes|moviéndose ellas a sí mismas|como los animales
+civ|568|Inmuebles|las cosas que no pueden transportarse|los árboles
+civ|577|Derecho real|el que tenemos sobre una cosa|determinada persona
+civ|578|Créditos|los que sólo pueden reclamarse|las obligaciones correlativas
+civ|582|Dominio|el derecho real en una cosa corporal|derecho ajeno
+civ|582|Nuda propiedad|La propiedad separada|del goce de la cosa
+civ|589|Bienes nacionales|aquellos cuyo dominio pertenece|la nación toda
+civ|594|Playa de mar|la extensión de tierra que las olas|más altas mareas
+civ|606|Ocupación|se adquiere el dominio de las cosas que no|Derecho Internacional
+civ|624|Hallazgo|una especie de ocupación por la cual|apoderándose de ella
+civ|625|Tesoro|la moneda o joyas|indicio de su dueño
+civ|643|Accesión|un modo de adquirir por el cual el dueño|se junta a ella
+civ|644|Frutos naturales|los que da la naturaleza|industria humana
+civ|649|Aluvión|el aumento que recibe la ribera|retiro de las aguas
+civ|657|Adjunción|una especie de accesión|después de separada
+civ|670|Tradición|la entrega que el dueño hace|intención de adquirirlo
+civ|671|Tradente|la persona que por la tradición transfiere|entregada por él
+civ|700|Posesión|la tenencia de una cosa determinada|en lugar y a nombre de él
+civ|706|Buena fe|la conciencia de haberse adquirido|todo otro vicio
+civ|714|Mera tenencia|la que se ejerce sobre una cosa|a nombre del dueño
+civ|733|Fideicomiso|La constitución de la|propiedad fiduciaria
+civ|764|Usufructo|la facultad de gozar de una cosa|si la cosa es fungible
+civ|811|Habitación|Si se refiere a una casa|derecho de habitación
+civ|820|Servidumbre|un gravamen impuesto sobre un predio|distinto dueño
+civ|821|Predio dominante|el que reporta|la utilidad
+civ|851|Medianería|una servidumbre legal en virtud de la cual|que van a expresarse
+civ|889|Reivindicación|la que tiene el dueño de una cosa singular|restituírsela
+civ|911|Voluptuarias|las que sólo consisten en objetos|proporción insignificante
+civ|954|Legados|las asignaciones|a título singular
+civ|954|Herencias|Las asignaciones|a título universal
+civ|956|Delación|el actual llamamiento de la ley|o repudiarla
+civ|984|Representación|una ficción legal en que se supone|querido o podido suceder
+civ|999|Testamento|un acto más o menos solemne|mientras viva
+civ|1181|Legítima|aquella cuota de los bienes de un difunto|a ciertas personas
+civ|1270|Albaceas|aquellos a quienes el testador da el encargo|sus disposiciones
+civ|1386|Donación entre vivos|un acto por el cual una persona transfiere|que la acepta
+civ|1438|Contrato|un acto por el cual una parte se obliga|no hacer alguna cosa
+civ|1439|Unilateral|cuando una de las partes se obliga|obligación alguna
+civ|1439|Bilateral|cuando las partes contratantes|se obligan recíprocamente
+civ|1440|Gratuito|sólo tiene por objeto la utilidad de una|sufriendo la otra el gravamen
+civ|1440|Oneroso|tiene por objeto la utilidad de ambos|a beneficio del otro
+civ|1441|Aleatorio|si el equivalente consiste en|ganancia o pérdida
+civ|1441|Conmutativo|cada una de las partes se obliga a dar|hacer a su vez
+civ|1442|Accesorio|tiene por objeto asegurar el cumplimiento|subsistir sin ella
+civ|1443|Consensual|cuando se perfecciona por el solo|consentimiento
+civ|1443|Solemne|está sujeto a la observancia|ningún efecto civil
+civ|1467|Causa|el motivo que induce|al acto o contrato
+civ|1473|Condición|un acontecimiento futuro|suceder o no
+civ|1477|Potestativa|la que depende de la voluntad|del deudor
+civ|1494|Plazo|la época que se fija para|la obligación
+civ|1535|Cláusula penal|aquella en que una persona, para asegurar|la obligación principal
+civ|1568|Pago efectivo|la prestación de lo|que se debe
+civ|1599|Consignación|el depósito de la cosa que se debe|de una tercera persona
+civ|1608|Subrogación|la transmisión de los derechos|que le paga
+civ|1614|Cesión de bienes|el abandono voluntario que el deudor|pagar sus deudas
+civ|1628|Novación|la substitución de una nueva|por tanto extinguida
+civ|1655|Compensación|Cuando dos personas son deudoras|extingue ambas deudas
+civ|1665|Confusión|Cuando concurren en una misma persona|que extingue la deuda
+civ|1699|Escritura pública|Otorgado ante escribano|registro público
+civ|1713|Confesión|No podrá el confesante revocarla|error de hecho
+civ|1793|Compraventa|un contrato en que una de las partes se obliga|pagarla en dinero
+civ|1793|Precio|El dinero que el comprador|por la cosa vendida
+civ|1838|Evicción|cuando el comprador es privado|sentencia judicial
+civ|1857|Redhibitoria|la que tiene el comprador para que|llamados redhibitorios
+civ|1888|Lesión enorme|El contrato de compraventa|lesión enorme
+civ|1897|Permutación|un contrato en que las partes se obligan mutuamente|por otro
+civ|1915|Arrendamiento|un contrato en que las dos partes se obligan|un precio determinado
+civ|2053|Sociedad|un contrato en que dos o más personas estipulan|que de ello provengan
+civ|2116|Mandato|un contrato en que una persona confía|riesgo de la primera
+civ|2174|Comodato|un contrato en que una de las partes entrega|terminado el uso
+civ|2195|Precario|cuando no se presta la cosa para|para su restitución
+civ|2196|Mutuo|un contrato en que una de las partes entrega|género y calidad
+civ|2211|Depósito|el contrato en que se confía|restituirla en especie
+civ|2249|Secuestro|el depósito de una cosa que se disputan|a su favor
+civ|2264|Renta vitalicia|un contrato aleatorio en que una persona|de un tercero
+civ|2286|Agencia oficiosa|un cuasicontrato por el cual el que administra|en ciertos casos
+civ|2335|Fianza|una obligación accesoria|deudor principal no la cumple
+civ|2384|Prenda|se entrega una cosa mueble|de su crédito
+civ|2407|Hipoteca|un derecho de prenda, constituido|poder del deudor
+civ|2435|Anticresis|un contrato por el que se entrega|con sus frutos
+civ|2446|Transacción|un contrato en que las partes terminan|un litigio eventual
+civ|2492|Prescripción|un modo de adquirir las cosas ajenas|los demás requisitos legales
+civ|1792-6|Gananciales|la diferencia de valor neto|patrimonio final
+civ|1401|Insinuación|la autorización de juez competente|donante o donatario
+pen|1|Delito|toda acción u omisión voluntaria|penada por la ley
+pen|7|Tentativa|cuando el culpable da principio|para su complemento
+pen|7|Frustrado|cuando el delincuente pone de su parte|independientes de su voluntad
+pen|12|Alevosía|cuando se obra a traición|sobre seguro
+pen|16|Cómplices|no hallándose comprendidos|anteriores o simultáneos
+pen|93|Amnistía|la cual extingue por completo|todos sus efectos
+pen|382|Bigamia|El que contrajere matrimonio|casado válidamente
+pen|394|Infanticidio|el padre, la madre o los demás ascendientes|al hijo o descendiente
+pen|412|Calumnia|la imputación de un delito|perseguirse de oficio
+pen|416|Injuria|toda expresión proferida|menosprecio de otra persona
+pen|432|Hurto|si faltan la violencia|califica de hurto
+pen|432|Robo|El que sin la voluntad de su dueño|fuerza en las cosas
+pen|248|Cohecho|El empleado público que en razón de su cargo|para un tercero
+pen|467|Estafa|para obtener provecho patrimonial|en otro
+pen|457|Usurpación|con violencia o intimidación|público o privado
+ppe|108|Víctima|se considera|ofendido por el delito
+ppe|7|Imputado|la persona a quien se atribuyere|en un hecho punible
+ppe|229|Formalización|la comunicación que el fiscal efectúa|más delitos determinados
+ppe|170|Oportunidad|podrán no iniciar la persecución penal|interés público
+ppe|111|Querella|podrá ser interpuesta por la víctima|heredero testamentario
+ppe|139|Prisión preventiva|procederá cuando las demás medidas cautelares|de la sociedad
+ppe|372|Nulidad|se concede para invalidar el juicio oral|expresamente señaladas en la ley
+ppe|348|Condenatoria|fijará todas las penas principales|cada una de ellas
+ppe|314|Peritos|para apreciar algún hecho o circunstancia|ciencia, arte u oficio
+pci|82|Incidente|Toda cuestión accesoria de un juicio|audiencia de las partes
+pci|158|Sentencia definitiva|la que pone fin a la instancia|objeto del juicio
+pci|158|Interlocutoria|la que falla un incidente del juicio|a favor de las partes
+pci|158|Decreto|el que, sin fallar sobre incidentes|del proceso
+pci|174|Ejecutoriada|desde que se haya notificado a las partes|en contra de ella
+pci|175|Cosa juzgada|Las sentencias definitivas o interlocutorias|cosa juzgada
+pci|186|Apelación|obtener del tribunal superior respectivo|resolución del inferior
+pci|152|Abandonado|cuando todas las partes que figuran en el juicio|durante seis meses
+pci|764|Casación|se concede para invalidar una sentencia|por la ley
+pci|40|Notificación|la primera|deberá hacérseles personalmente
+pci|177|Causa de pedir|el fundamento inmediato|deducido en juicio
+pci|818|Información sumaria|la prueba de cualquiera especie|término probatorio
+pci|434|Juicio ejecutivo|tiene lugar en las obligaciones de dar|siguientes títulos
+cot|1|Jurisdicción|La facultad de conocer de las causas|ejecutar lo juzgado
+cot|108|Competencia|la facultad que tiene cada juez|sus atribuciones
+cot|222|Árbitros|los jueces nombrados por las partes|un asunto litigioso
+cot|223|Arbitrador|fallará obedeciendo a lo que|equidad le dictaren
+cot|379|Secretarios|ministros de fe pública encargados de autorizar|emanados de aquellas autoridades
+cot|390|Receptores|ministros de fe pública encargados de hacer saber|Tribunales de Justicia
+cot|394|Procuradores|oficiales de la administración de justicia|a las partes
+cot|399|Notarios|ministros de fe pública encargados de extender|ellos se otorguen
+cot|446|Conservadores|encargados de los registros|bienes raíces
+cot|520|Abogados|personas revestidas por la autoridad|partes litigantes
+lab|3|Empresa|toda organización de medios|legal determinada
+lab|3|Trabajador|toda persona natural que preste servicios|contrato de trabajo
+lab|7|Contrato de trabajo|una convención por la cual el empleador|remuneración determinada
+lab|21|Jornada|el tiempo durante el cual|en conformidad al contrato
+lab|30|Extraordinaria|la que excede del máximo legal|si fuese menor
+lab|34|Colación|La jornada de trabajo se dividirá|para la colación
+lab|41|Remuneración|las contraprestaciones en dinero|contrato de trabajo
+lab|42|Sobresueldo|que consiste en la remuneración|horas extraordinarias de trabajo
+lab|42|Comisión|el porcentaje sobre el precio|colaboración del trabajador
+lab|42|Participación|la proporción en las utilidades|de la misma
+lab|42|Gratificación|la parte de utilidades|sueldo del trabajador
+lab|152 quáter G|Teletrabajo|si los servicios son prestados mediante|mediante estos medios
+lab|152 quáter G|Trabajo a distancia|el trabajador presta sus servicios, total|de la empresa
+lab|183-A|Subcontratación|aquél realizado en virtud de un contrato|para un empleador
+lab|183-F|Usuaria|toda persona natural o jurídica que contrata|transitorias u ocasionales
+lab|243|Fuero laboral|Los directores sindicales gozarán|en el cargo
+lab|345|Huelga|un derecho que debe ser ejercido|por los trabajadores
+lab|96|Gente de mar|el que, mediando contrato de embarco|artefactos navales
+acc|5|Accidente del trabajo|toda lesión que una persona sufra|incapacidad o muerte
+con|1|Familia|el núcleo fundamental|de la sociedad
+con|5|Soberanía|reside esencialmente en la Nación|elecciones periódicas
+con|13|Ciudadanos|los chilenos que hayan cumplido|pena aflictiva
+con|33|Ministros de Estado|los colaboradores directos e inmediatos|administración del Estado
+con|46|Congreso Nacional|se compone de dos ramas|el Senado
+con|108|Banco Central|un organismo autónomo|de carácter técnico
+con|118|Municipalidades|corporaciones autónomas de derecho público|comunidad local
+con|119|Concejo|un órgano encargado de hacer efectiva|comunidad local
+con|111|Gobernador regional|el órgano ejecutivo|presidir el consejo
+con|101|Fuerzas Armadas|están constituidas única y exclusivamente|la Fuerza Aérea
+con|20|Protección|podrá ocurrir por sí o por cualquiera|la debida protección del afectado
+con|21|Amparo|Todo individuo que se hallare arrestado|en las leyes
+con|49|Senadores|durarán ocho años en su cargo|cada cuatro años
+con|41|Catástrofe|El estado de catástrofe|Presidente de la República
+con|40|Asamblea|El estado de asamblea|guerra exterior
+con|15|Sufragio|será obligatorio en todas las elecciones|elecciones primarias
+con|3|Unitario|El Estado de Chile|es unitario
+con|4|República|Chile es una|república democrática
+com|7|Comerciantes|los que, teniendo capacidad|profesión habitual
+com|166|Porteador|el que contrae|la obligación de conducir
+com|166|Consignatario|la persona a quien se envían|las mercaderías
+com|166|Transporte|un contrato en virtud del cual uno se obliga|mercaderías ajenas
+com|173|Carta de porte|el documento que las partes otorgan|al porteador
+com|365|Razón social|la fórmula enunciativa de los nombres|y compañía
+com|513|Asegurador|el que toma|de su cuenta el riesgo
+com|513|Asegurado|aquel a quien afecta|al asegurador
+com|513|Beneficiario|el que, aun sin ser asegurado|en caso de siniestro
+com|513|Deducible|la estipulación por la que asegurador y asegurado acuerdan en que|se hubiere pactado
+com|513|Dejación|la transferencia del objeto|pérdida total
+com|513|Endoso|la modificación escrita|de la póliza
+com|513|Póliza|el documento justificativo|del seguro
+com|513|Prima|la retribución|precio del seguro
+com|513|Riesgo|la eventualidad de un suceso|estimarse en dinero
+com|513|Siniestro|la ocurrencia del riesgo|en el contrato
+com|513|Sobreseguro|la cantidad asegurada excede|momento del siniestro
+com|513|Infraseguro|la cantidad asegurada es inferior|momento del siniestro
+com|602|Cuenta corriente|un contrato bilateral y conmutativo|otros valores
+com|507|Asociación|dos o más comerciantes toman interés|ganancias o pérdidas
+com|882|Naviero|la persona natural o jurídica, sea o no|en su nombre
+com|905|Capitán|el jefe superior de la nave|gobierno y dirección
+com|954|Estadía|el lapso convenido por las partes|carga y descarga
+com|976|Mercancía|toda clase de bienes muebles|animales vivos
+com|977|Conocimiento de embarque|un documento que prueba la existencia|transporte marítimo
+com|549|Vicio propio|el germen de destrucción|su propia naturaleza o destino
+soc|1|Sociedad anónima|una persona jurídica formada|esencialmente revocables
+soc|96|Transformación|el cambio de especie o tipo social|su personalidad jurídica
+tri|8|Residente|toda persona que permanezca en Chile|doce meses
+tri|8|Representante|los guardadores, mandatarios|otra persona natural o jurídica
+tri|4 bis|Elusión|cuando mediante actos o negocios jurídicos|disposiciones legales tributarias
+tri|63|Citación|El Servicio podrá|confirme la anterior
+tri|24|Liquidación|se les determinaren diferencias de impuestos|una liquidación
+tri|59|Fiscalización|El plazo de fiscalización|doce meses
+tri|4 quáter|Simulación|Habrá también elusión|exista simulación
+pad|3|Decreto supremo|la orden escrita que dicta|de su competencia
+pad|3|Resoluciones|los actos de análoga naturaleza|poder de decisión
+pad|3|Acto administrativo|las decisiones formales|una potestad pública
+pad|18|Procedimiento|una sucesión de actos trámite|acto administrativo terminal
+pad|7|Celeridad|se impulsará de oficio|todos sus trámites
+pad|8|Conclusivo|está destinado a que la Administración|exprese su voluntad
+pad|10|Contradictoriedad|Los interesados podrán, en cualquier momento|elementos de juicio
+pad|11|Imparcialidad|La Administración debe actuar con objetividad|decisiones que adopte
+pad|14|Inexcusabilidad|estará obligada a dictar resolución expresa|forma de iniciación
+pad|65|Silencio negativo|Se entenderá rechazada una solicitud|patrimonio fiscal
+pad|64|Silencio positivo|Transcurrido el plazo legal para resolver|denunciar el incumplimiento
+trn|4|Transparencia|respetar y cautelar la publicidad|sus fundamentos
+min|2|Concesión minera|un derecho real e inmueble|a cualquier persona
+min|206|Avío|un contrato en virtud del cual una persona se obliga|con sus productos
+min|14|Catar y cavar|en tierras de cualquier dominio|buscar sustancias minerales
+min|35|Pedimento|se inicia con un escrito que|se denomina pedimento
+agu|1|Pluviales|las que proceden inmediatamente|de las lluvias
+agu|2|Superficiales|aquellas que se encuentran naturalmente|corrientes o detenidas
+agu|2|Subterráneas|las que están ocultas|no han sido alumbradas
+agu|2|Corrientes|las que escurren|naturales o artificiales
+agu|2|Detenidas|las que están acumuladas|estanques o embalses
+agu|3|Cuenca|la forman todos los afluentes|superficial o subterráneamente
+agu|6|Aprovechamiento|un derecho real que recae sobre las aguas|prescribe este Código
+agu|13|Consuntivo|faculta a su titular para consumir|cualquier actividad
+agu|30|Álveo|el suelo que el agua ocupa|bajas periódicas
+agu|36|Embalse|la obra artificial|se acopian aguas
+agu|36|Canal|el acueducto construido|mano del hombre
+agu|43|Derrames|las aguas que quedan abandonadas|a la salida del predio
+agu|76|Acueducto|aquella que autoriza a conducir aguas|expensas del interesado
+civ|1556|Daño emergente|La indemnización de perjuicios comprende|lucro cesante

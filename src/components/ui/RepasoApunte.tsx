@@ -15,7 +15,8 @@ import {
 import { PistaGesto } from './PistaGesto'
 import { registrarUso } from '../../services/uso'
 import { esPantallaTactil } from '../../services/pantallaTactil'
-import type { ApunteModulo } from '../../types'
+import { refDeTarjeta, unirEstados } from '../../services/repasoHoy'
+import type { ApunteModulo, EstadoTarjetaRepaso } from '../../types'
 
 const VERDE = 'var(--accent-base)'
 /** Sesiones cortas: 80 tarjetas seguidas cansan y se abandona a la mitad. */
@@ -31,11 +32,17 @@ function leerCuatroBotones(): boolean {
   }
 }
 
+/** Estados de las tarjetas de apuntes y de los artículos guardados, tal como están ahora. */
+function estadosAhora(): Record<string, EstadoTarjetaRepaso> {
+  const s = useStore.getState()
+  return unirEstados(s.repasoApuntes, s.colecciones)
+}
+
 interface Props {
   /** Repaso de un apunte: sus tarjetas se generan del texto. */
   apunte?: ApunteModulo
   /** Repaso de un mazo armado con filtros (varias asignaturas): llega con las tarjetas ya elegidas. */
-  mazo?: { titulo: string; tarjetas: TarjetaRepaso[] }
+  mazo?: { titulo: string; tarjetas: TarjetaRepaso[]; /** Ya viene ordenado y recortado (la sesión de hoy). */ enOrden?: boolean }
   onCerrar: () => void
 }
 
@@ -48,18 +55,29 @@ interface Props {
  *  baja un acierto a "Difícil". */
 export function RepasoApunte({ apunte, mazo, onCerrar }: Props) {
   const modoOscuro = useStore((s) => s.modoOscuro)
-  const estados = useStore((s) => s.repasoApuntes)
-  const registrar = useStore((s) => s.registrarRepasoTarjeta)
+  const repasoApuntes = useStore((s) => s.repasoApuntes)
+  const colecciones = useStore((s) => s.colecciones)
+  const estados = useMemo(() => unirEstados(repasoApuntes, colecciones), [repasoApuntes, colecciones])
+  const registrarTarjeta = useStore((s) => s.registrarRepasoTarjeta)
+  const registrarArticulo = useStore((s) => s.registrarRepaso)
+  const registrar = (id: string, nota: NotaRepaso) => {
+    const ref = refDeTarjeta(id)
+    if (ref) registrarArticulo(ref.coleccionId, { codigo: ref.codigo, articulo: ref.articulo }, nota)
+    else registrarTarjeta(id, nota)
+  }
   const tarjetas = useMemo(() => (mazo ? mazo.tarjetas : apunte ? generarTarjetas(apunte) : []), [apunte, mazo])
   const titulo = mazo?.titulo ?? apunte?.titulo ?? ''
   const pendientesAlInicio = useMemo(
-    () => tarjetas.filter((t) => estaPendiente(useStore.getState().repasoApuntes[t.id])).length,
+    () => {
+      const e = estadosAhora()
+      return tarjetas.filter((t) => estaPendiente(e[t.id])).length
+    },
     [tarjetas]
   )
 
   const [cola, setCola] = useState<TarjetaRepaso[]>(() =>
     // un apunte parte por lo que toca hoy; un mazo filtrado trae justo lo que se pidió (aunque no toque hoy)
-    ordenarParaSesion(tarjetas, useStore.getState().repasoApuntes, !mazo).slice(0, TARJETAS_POR_SESION)
+    mazo?.enOrden ? tarjetas : ordenarParaSesion(tarjetas, estadosAhora(), !mazo).slice(0, TARJETAS_POR_SESION)
   )
   const [indice, setIndice] = useState(0)
   const [volteada, setVolteada] = useState(false)
@@ -273,15 +291,15 @@ export function RepasoApunte({ apunte, mazo, onCerrar }: Props) {
                   }`}
                 >
                   <span className={`text-[11px] uppercase tracking-wider font-semibold mb-3 ${suave}`}>
-                    {actual.tipo === 'idea' ? 'Idea clave' : 'Término'}
-                    {actual.seccion && actual.tipo === 'termino' ? ` · ${actual.seccion}` : ''}
+                    {actual.tipo === 'idea' ? 'Idea clave' : actual.tipo === 'articulo' ? 'Artículo guardado' : 'Término'}
+                    {actual.seccion && actual.tipo !== 'idea' ? ` · ${actual.seccion}` : ''}
                     {volteada ? ' · respuesta' : ''}
                   </span>
                   {volteada ? (
                     <>
                       {/* el frente queda visible arriba: reforzar la asociación pregunta → respuesta */}
                       <p className={`text-sm font-semibold mb-3 ${suave}`}>{actual.frente}</p>
-                      <p className={`text-base sm:text-lg leading-relaxed whitespace-pre-line font-serif ${texto}`}>{actual.reverso}</p>
+                      <p className={`text-base sm:text-lg leading-relaxed whitespace-pre-line font-serif ${actual.tipo === 'articulo' ? 'text-left max-h-[40vh] overflow-y-auto touch-pan-y' : ''} ${texto}`}>{actual.reverso || 'No se pudo cargar el texto de este artículo. Revisa tu conexión.'}</p>
                     </>
                   ) : (
                     <p className={`text-xl sm:text-2xl font-serif font-bold ${texto}`}>{actual.frente}</p>

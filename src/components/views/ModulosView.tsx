@@ -3,6 +3,7 @@ import { AnimatePresence } from 'framer-motion'
 import { ModalRespaldo } from '../ui/ModalRespaldo'
 import { useStore } from '../../store/useStore'
 import { MODULOS } from '../../data/modulos'
+import { useRecuerdoPorRamo } from '../../hooks/useRecuerdo'
 import { ModuloCard } from '../ui/ModuloCard'
 import { ModuloDetalle, type Tab } from '../ui/ModuloDetalle'
 import { RamoFicha } from '../ui/RamoFicha'
@@ -154,6 +155,8 @@ function MisRamos({
   const ramos = useStore((s) => s.ramos)
   const academico = useStore((s) => s.academicoModulos)
 
+  const recuerdo = useRecuerdoPorRamo()
+
   // promedio general y ramos en riesgo (antes vivía en una lista aparte, "Mi semestre", que repetía los ramos)
   const { general, enRiesgo } = useMemo(() => {
     const filas = ramos.map((r) => resumenNotas(academico[r.id]?.evaluaciones ?? [])).filter((n) => n.estado !== 'sin-datos')
@@ -199,6 +202,7 @@ function MisRamos({
               modulos={MODULOS.filter((m) => ramo.modulosVinculados.includes(m.id))}
               onClick={() => onAbrirRamo(ramo.id)}
               onEditar={() => onEditarRamo(ramo)}
+              recuerdo={recuerdo.get(ramo.id)}
             />
           ))}
         </div>
@@ -209,7 +213,6 @@ function MisRamos({
 
 export function ModulosView() {
   const modoOscuro = useStore((s) => s.modoOscuro)
-  const progresoModulos = useStore((s) => s.progresoModulos)
   const moduloActivoId = useStore((s) => s.moduloActivoId)
   const setModuloActivo = useStore((s) => s.setModuloActivo)
   const ramos = useStore((s) => s.ramos)
@@ -326,7 +329,6 @@ export function ModulosView() {
                   <ModuloCard
                     key={modulo.id}
                     modulo={modulo}
-                    progreso={progresoModulos[modulo.id]}
                     modoOscuro={modoOscuro}
                     onClick={() => abrirModulo(modulo.id)}
                   />

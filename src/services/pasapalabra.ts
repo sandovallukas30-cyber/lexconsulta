@@ -1,171 +1,79 @@
-// Generación de roscos de Pasapalabra con vocabulario jurídico chileno.
-// Usa Claude Haiku para generar 27 entradas (A-Z + Ñ) en pocos segundos.
+// Pasapalabra jurídico, sin IA: el rosco se arma con el banco de términos de la ley (bancoJuegos.ts).
 
-import { callMessages } from './aiClient'
-import type { AreaPractica, EntradaRosco, ModoLetra, CodigoTipo } from '../types'
+import { barajar, TERMINOS, terminosDeArea, type TerminoLegal } from './bancoJuegos'
+import type { AreaPractica, EntradaRosco, ModoLetra } from '../types'
 
-const MODELO = 'claude-haiku-4-5-20251001'
-const MAX_TOKENS = 3500
+export const LETRAS = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('')
 
-const LETRAS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'Ñ', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
-
-export const AREA_DESCRIPCION: Record<AreaPractica, string> = {
-  general: 'cualquier rama del derecho chileno (mezcla equilibrada)',
-  civil: 'derecho civil chileno (contratos, familia, sucesiones, propiedad, obligaciones)',
-  penal: 'derecho penal chileno (delitos, penas, procedimiento penal, leyes especiales como Ley 20.000)',
-  laboral: 'derecho del trabajo chileno (Código del Trabajo, Ley 16.744, Ley 21.643 Karin)',
-  procesal: 'derecho procesal chileno (Procedimiento Civil, Procesal Penal, Orgánico de Tribunales)',
-  constitucional: 'derecho constitucional chileno (Constitución Política, derechos fundamentales)',
-  comercial: 'derecho comercial chileno (Código de Comercio, sociedades, títulos de crédito, Ley de Insolvencia)',
-  tributario: 'derecho tributario chileno (Código Tributario, impuestos, fiscalización del SII)',
-  administrativo: 'derecho administrativo chileno (Ley de Procedimiento Administrativo, Ley de Transparencia, derecho sanitario)',
-  recursos_naturales: 'derecho de minería y aguas chileno (Código de Minería, Código de Aguas, concesiones, servidumbres)',
-}
-
-function systemPrompt(area: AreaPractica): string {
-  return `Eres Prima Lex, asistente jurídico chileno. Tu tarea es generar un rosco de "Pasapalabra" para estudiantes de Derecho de Chile, con vocabulario auténticamente chileno.
-
-Área del rosco: ${AREA_DESCRIPCION[area]}.
-
-Debes generar exactamente 27 entradas, una por cada letra del alfabeto español (A B C D E F G H I J K L M N Ñ O P Q R S T U V W X Y Z), en ese orden estricto.
-
-Para cada letra elige:
-- Una palabra o expresión corta (1-2 palabras) del vocabulario jurídico chileno cuya inicial sea esa letra (modo "empieza"), O
-- Una palabra cuyo cuerpo contenga esa letra de manera relevante (modo "contiene"), cuando no exista un término jurídico chileno que empiece por ella (típicamente K, Ñ, W, X, Y).
-
-Reglas estrictas:
-1. Sin tecnicismos extranjeros ni términos de otros sistemas (CC español, common law). Solo derecho chileno.
-2. La definición NO debe contener la palabra-respuesta ni sus declinaciones obvias.
-3. Cada definición: 1 frase, máximo 25 palabras. Clara, técnica, sin rodeos.
-4. **REDACCIÓN PULIDA**: usa siempre los artículos definidos (el, la, los, las) cuando correspondan en castellano. Por ejemplo: "entre las veintidós horas y las seis horas" (no "entre veintidós horas y seis horas"); "el cónyuge sobreviviente" (no "cónyuge sobreviviente" sin artículo cuando es sujeto). Evita estilo telegráfico.
-5. Cada entrada DEBE incluir el código u norma chilena de respaldo cuando sea posible: una de las siguientes siglas en "codigoOrigen": con, civ, pen, lab, tri, com, pci, ppe, cot, min, agu, san, mil, pad, acc, dro, kar. Y un "articulo" como "Art. 161" o "Art. 19 N° 3".
-6. Si la palabra no se puede vincular a un artículo específico (concepto doctrinario general), omite codigoOrigen y articulo, pero sé conservador.
-7. Para letras escasas en derecho chileno, ROTA entre variantes (no uses siempre la misma):
-   - K (modo "contiene"): "Karin" (laboral), "Krill" (pesca), "kilogramo" (sanitario), "Kafkiano" como sinónimo del exceso burocrático en Proc. Administrativo (uso doctrinal informal).
-   - W (modo "contiene"): "Warrant" (Comercio), "Workshop" solo si es término técnico real.
-   - X (modo "empieza" o "contiene"): "exhorto", "examen pericial", "extradición", "expropiación", "excepción dilatoria".
-   - Y (modo "contiene"): "leyes", "yerro", "ayuda" / "coadyuvar", "construye", "ensayar", "boyante".
-   - Ñ (modo "contiene"): "compañía", "diseño", "señalamiento", "daño", "albacea", "enseñanza", "tamaño", "pequeño", "engaño".
-   La elección debe variar partida a partida; nunca devuelvas el mismo término dos veces seguidas en la misma área.
-8. Devuelve ÚNICAMENTE un arreglo JSON, sin texto adicional, sin markdown, sin backticks.
-
-Esquema de cada entrada:
-{
-  "letra": "A",
-  "modo": "empieza" | "contiene",
-  "palabra": "acoso",
-  "definicion": "Toda conducta que constituye agresión u hostigamiento reiterado contra un trabajador o trabajadora.",
-  "codigoOrigen": "lab",
-  "articulo": "Art. 2"
-}
-
-Devuelve el arreglo JSON con las 27 entradas en orden A → Z (incluyendo Ñ entre N y O).`
-}
-
-export const TIPOS_VALIDOS: CodigoTipo[] = [
-  'con', 'tra', 'civ', 'pen', 'lab', 'tri', 'com', 'agu', 'san', 'min',
-  'pci', 'ppe', 'pad', 'mil', 'cot', 'acc' as CodigoTipo, 'dro' as CodigoTipo, 'kar' as CodigoTipo,
-]
-
+/** minúsculas, sin tildes ni signos; la ñ se conserva (es otra letra). */
 export function normalizar(s: string): string {
   return s
     .toLowerCase()
+    .replace(/\d/g, '')
+    .replace(/ñ/g, '1')
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/1/g, 'ñ')
     .replace(/[^a-zñ ]/g, '')
     .trim()
 }
 
-function extraerJSON(texto: string): unknown {
-  // La IA a veces envuelve en ```json ... ``` aunque le pidamos que no
-  const limpio = texto
-    .replace(/^```(?:json)?\s*/i, '')
-    .replace(/\s*```\s*$/i, '')
-    .trim()
-  // Buscar primer '[' y último ']' por si quedó texto introductorio
-  const start = limpio.indexOf('[')
-  const end = limpio.lastIndexOf(']')
-  if (start === -1 || end === -1 || end <= start) {
-    throw new Error('La respuesta de la IA no contiene un arreglo JSON válido')
-  }
-  return JSON.parse(limpio.slice(start, end + 1))
-}
-
-interface EntradaCruda {
-  letra?: string
-  modo?: string
-  palabra?: string
-  definicion?: string
-  codigoOrigen?: string
-  articulo?: string
-}
-
-export async function generarRosco(
-  area: AreaPractica,
-  onConsultasRestantes?: (n: number) => void
-): Promise<EntradaRosco[]> {
-  const res = await callMessages(
-    {
-      model: MODELO,
-      max_tokens: MAX_TOKENS,
-      system: systemPrompt(area),
-      messages: [
-        {
-          role: 'user',
-          content: `Genera un rosco para el área: ${area}. Variación ${Math.floor(Math.random() * 9999)}: usa palabras DIFERENTES a las más obvias; explora el corpus chileno completo y elige términos menos comunes cuando exista una alternativa académicamente válida.`,
-        },
-      ],
-    },
-    onConsultasRestantes
+/** Un término distinto por letra: primero los del área que empiezan con ella; si no hay, los que la contienen; y
+ *  recién entonces los de otras materias. Las letras sin ningún término (K, W) no salen: antes que inventar, se omiten. */
+export function generarRosco(area: AreaPractica, azar: () => number = Math.random): EntradaRosco[] {
+  const propios = barajar(terminosDeArea(area), azar)
+  const ajenos = area === 'general' ? [] : barajar(TERMINOS.filter((t) => !propios.includes(t)), azar)
+  const listos = (lista: TerminoLegal[]) => lista.map((t) => ({ t, p: normalizar(t.palabra) }))
+  const [suyos, otros] = [listos(propios), listos(ajenos)]
+  const grupos: [typeof suyos, ModoLetra][] = [
+    [suyos, 'empieza'],
+    [suyos, 'contiene'],
+    [otros, 'empieza'],
+    [otros, 'contiene'],
+  ]
+  // para cada letra, sus términos posibles en orden de preferencia
+  const opciones = new Map(
+    LETRAS.map((l) => {
+      const letra = l.toLowerCase()
+      const lista = grupos.flatMap(([terminos, modo]) =>
+        terminos
+          .filter(({ p }) => (modo === 'empieza' ? p.startsWith(letra) : p.includes(letra) && !p.startsWith(letra)))
+          .map((x) => ({ ...x, modo }))
+      )
+      return [l, lista] as const
+    })
   )
-
-  const texto = res.content
-    .filter((b) => b.type === 'text')
-    .map((b) => (b as { text: string }).text)
-    .join('\n')
-
-  const crudo = extraerJSON(texto) as unknown[]
-  if (!Array.isArray(crudo)) throw new Error('La respuesta no es un arreglo')
-
-  // Indexar por letra para garantizar que tengamos las 27 en orden
-  const porLetra = new Map<string, EntradaCruda>()
-  for (const e of crudo as EntradaCruda[]) {
-    if (typeof e?.letra === 'string') {
-      porLetra.set(e.letra.toUpperCase(), e)
+  const elegidos = new Map<string, { t: TerminoLegal; modo: ModoLetra }>()
+  const duena = new Map<string, string>()
+  // si el término que necesita una letra ya está tomado, la otra letra se cambia a uno de los suyos (así una letra
+  // con muchas opciones nunca deja sin palabra a una difícil)
+  const ubicar = (l: string, vistos: Set<string>): boolean => {
+    const libres = opciones.get(l)!.filter((o) => !vistos.has(o.p))
+    for (const o of [...libres.filter((x) => !duena.has(x.p)), ...libres.filter((x) => duena.has(x.p))]) {
+      if (vistos.has(o.p)) continue
+      vistos.add(o.p)
+      const otra = duena.get(o.p)
+      if (otra && !ubicar(otra, vistos)) continue
+      duena.set(o.p, l)
+      elegidos.set(l, o)
+      return true
     }
+    return false
   }
-
-  const rosco: EntradaRosco[] = []
-  for (const letra of LETRAS) {
-    const e = porLetra.get(letra)
-    if (!e || !e.palabra || !e.definicion) {
-      // Fallback genérico para que el rosco no quede incompleto
-      rosco.push({
-        letra,
-        modo: 'contiene',
-        palabra: 'pendiente',
-        palabraVisible: '—',
-        definicion: '(No se pudo generar una entrada para esta letra. Usa "Pasapalabra".)',
-        estado: 'pendiente',
-      })
-      continue
-    }
-    const modo: ModoLetra = e.modo === 'contiene' ? 'contiene' : 'empieza'
-    const palabraNormalizada = normalizar(e.palabra)
-    rosco.push({
+  for (const l of [...LETRAS].sort((a, b) => opciones.get(a)!.length - opciones.get(b)!.length)) ubicar(l, new Set())
+  return LETRAS.filter((l) => elegidos.has(l)).map((letra) => {
+    const { t, modo } = elegidos.get(letra)!
+    return {
       letra,
       modo,
-      palabra: palabraNormalizada,
-      palabraVisible: e.palabra,
-      definicion: e.definicion,
-      codigoOrigen: TIPOS_VALIDOS.includes(e.codigoOrigen as CodigoTipo)
-        ? (e.codigoOrigen as CodigoTipo)
-        : undefined,
-      articulo: e.articulo,
+      palabra: normalizar(t.palabra),
+      palabraVisible: t.palabra,
+      definicion: t.pista,
+      codigoOrigen: t.codigo,
+      articulo: t.articulo,
       estado: 'pendiente',
-    })
-  }
-  return rosco
+    }
+  })
 }
 
 /** Compara la respuesta del usuario con la palabra correcta de forma indulgente. */

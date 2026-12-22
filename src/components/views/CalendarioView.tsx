@@ -662,11 +662,11 @@ export function CalendarioView() {
           <h2 className={`text-lg font-bold ml-1 ${e.titulo}`} aria-live="polite">
             {etiquetaRango}
           </h2>
-          <div className="flex gap-1.5 ml-auto" role="group" aria-label="Qué mostrar">
+          <div className="flex flex-wrap gap-1.5 sm:ml-auto" role="group" aria-label="Qué mostrar">
             {TODOS.map((t) => (
               <button key={t} onClick={() => alternar(t)} aria-pressed={tipos.has(t)} className="boton boton-chico boton-suave">
                 <i className={`ti ${ICONO[t]}`} aria-hidden="true" />
-                <span className="hidden sm:inline">{NOMBRE_TIPO[t]}</span>
+                <span>{NOMBRE_TIPO[t]}</span>
               </button>
             ))}
           </div>

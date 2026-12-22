@@ -1,5 +1,5 @@
 import { SelectPrima } from './SelectPrima'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useStore } from '../../store/useStore'
 import { nombreRamo } from '../../services/tareasPlan'
@@ -10,30 +10,40 @@ import {
   filtrarMazo,
   NOMBRES_ESTADO,
   seccionesDe,
-  tarjetasDeAsignaturas,
   tituloMazo,
   type FiltroEstado,
   type FiltrosMazo,
   type TarjetaDeMazo,
 } from '../../services/mazoRepaso'
+import { contarHoy, POR_SESION, RAMO_ARTICULOS, sesionDeHoy, todasLasTarjetas, unirEstados } from '../../services/repasoHoy'
+import { conTexto } from '../../services/textoArticulos'
+import type { Ramo } from '../../types'
 import { RepasoApunte } from './RepasoApunte'
+
+const nombreDe = (id: string, ramos: Ramo[]) => (id === RAMO_ARTICULOS ? 'Artículos guardados' : nombreRamo(id, ramos) ?? id)
 
 const ESTADOS: FiltroEstado[] = ['pendientes', 'dificiles', 'nuevas', 'todas']
 
-/** Repaso con filtros: arma un mazo con las tarjetas de tus apuntes (varias asignaturas a la vez), acotado por
- *  estado y por sección, y lo repasa con el mismo repaso espaciado de siempre. */
+/** «Repasar»: la sesión de hoy en un toque (tarjetas de apuntes y artículos guardados, mezclados) y, si quieres elegir,
+ *  los filtros por estado, asignatura y sección. */
 export function MazoRepaso({ onVolver }: { onVolver: () => void }) {
   const academico = useStore((s) => s.academicoModulos)
   const ramos = useStore((s) => s.ramos)
-  const estados = useStore((s) => s.repasoApuntes)
+  const colecciones = useStore((s) => s.colecciones)
+  const repasoApuntes = useStore((s) => s.repasoApuntes)
+  const estados = useMemo(() => unirEstados(repasoApuntes, colecciones), [repasoApuntes, colecciones])
   const [filtros, setFiltros] = useState<FiltrosMazo>(FILTROS_INICIALES)
-  const [mazo, setMazo] = useState<{ titulo: string; tarjetas: TarjetaDeMazo[] } | null>(null)
+  const [mazo, setMazo] = useState<{ titulo: string; tarjetas: TarjetaDeMazo[]; enOrden: boolean } | null>(null)
 
-  const todas = useMemo(() => tarjetasDeAsignaturas(academico), [academico])
+  const [eligiendo, setEligiendo] = useState(false)
+  const [cargando, setCargando] = useState(false)
+
+  const todas = useMemo(() => todasLasTarjetas(academico, colecciones), [academico, colecciones])
+  const hoy = useMemo(() => contarHoy(todas, estados), [todas, estados])
   const asignaturas = useMemo(() => {
     const cuenta = new Map<string, number>()
     for (const t of todas) cuenta.set(t.ramoId, (cuenta.get(t.ramoId) ?? 0) + 1)
-    return Array.from(cuenta, ([id, n]) => ({ id, n, nombre: nombreRamo(id, ramos) ?? id })).sort((a, b) => b.n - a.n)
+    return Array.from(cuenta, ([id, n]) => ({ id, n, nombre: nombreDe(id, ramos) })).sort((a, b) => b.n - a.n)
   }, [todas, ramos])
   const secciones = useMemo(() => seccionesDe(todas, filtros.ramos), [todas, filtros.ramos])
   const conteos = useMemo(() => contarPorEstado(todas, estados, filtros), [todas, estados, filtros])
@@ -47,11 +57,27 @@ export function MazoRepaso({ onVolver }: { onVolver: () => void }) {
       return { ...f, ramos: ramosNuevos, seccion: quedan ? f.seccion : '' }
     })
 
-  const repasar = () => {
-    const tarjetas = filtrarMazo(todas, estados, filtros)
-    if (tarjetas.length === 0) return
+  const abrir = async (titulo: string, elegidas: TarjetaDeMazo[], enOrden: boolean) => {
+    if (elegidas.length === 0 || cargando) return
+    setCargando(true)
+    const tarjetas = await conTexto(elegidas)
+    setCargando(false)
+    setMazo({ titulo, tarjetas, enOrden })
+  }
+  const repasarHoy = () => {
     registrarUso('practica.mazo')
-    setMazo({ titulo: tituloMazo(filtros, filtros.ramos.map((id) => nombreRamo(id, ramos) ?? id)), tarjetas })
+    void abrir('Lo de hoy', sesionDeHoy(todas, estados), true)
+  }
+  // desde Hoy se entra directo a la sesión
+  useEffect(() => {
+    if (!useStore.getState().repasoPendiente) return
+    useStore.getState().limpiarRepaso()
+    repasarHoy()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const repasar = () => {
+    registrarUso('practica.mazo')
+    void abrir(tituloMazo(filtros, filtros.ramos.map((id) => nombreDe(id, ramos))), filtrarMazo(todas, estados, filtros), false)
   }
 
   const suave = { color: 'var(--neu-ink2)' }
@@ -64,7 +90,7 @@ export function MazoRepaso({ onVolver }: { onVolver: () => void }) {
           <button onClick={onVolver} className="boton boton-chico boton-suave" aria-label="Volver a Práctica">
             <i className="ti ti-arrow-left" aria-hidden="true" />
           </button>
-          <h1 className="titulo-pagina titulo-visible flex-1 min-w-0 truncate">Repaso con filtros</h1>
+          <h1 className="titulo-pagina titulo-visible flex-1 min-w-0 truncate">Repasar</h1>
         </header>
 
         {todas.length === 0 ? (
@@ -75,7 +101,33 @@ export function MazoRepaso({ onVolver }: { onVolver: () => void }) {
             </p>
           </section>
         ) : (
-          <section className="neu-raised p-5 space-y-5" aria-label="Armar mazo">
+          <>
+          <section className="rounded-[22px] p-5 sm:p-6 text-center" style={{ background: 'var(--tinte)' }} aria-label="Repaso de hoy">
+            {hoy.tocan + hoy.nuevas === 0 ? (
+              <>
+                <p className="titulo-serif text-[24px] leading-tight" style={{ color: 'var(--neu-ink)' }}>Estás al día</p>
+                <p className="text-sm mt-1" style={suave}>Hoy no te toca repasar nada. Si quieres adelantar, elige abajo qué repasar.</p>
+              </>
+            ) : (
+              <>
+                <p className="titulo-serif text-[24px] leading-tight" style={{ color: 'var(--neu-ink)' }}>
+                  {hoy.tocan > 0 ? `${hoy.tocan} ${hoy.tocan === 1 ? 'tarjeta vuelve' : 'tarjetas vuelven'} hoy` : `${hoy.nuevas} ${hoy.nuevas === 1 ? 'tarjeta nueva' : 'tarjetas nuevas'}`}
+                </p>
+                <p className="text-sm mt-1" style={suave}>
+                  {hoy.tocan > 0 && hoy.nuevas > 0 ? `Y tienes ${hoy.nuevas} sin estudiar. ` : ''}
+                  Van mezclados tus apuntes y los artículos que guardaste, de a {POR_SESION} como máximo.
+                </p>
+                <button onClick={repasarHoy} disabled={cargando} className="boton boton-primario mt-4 px-8">
+                  {cargando ? 'Preparando…' : 'Repasar ahora'}
+                </button>
+              </>
+            )}
+          </section>
+          <button onClick={() => setEligiendo((v) => !v)} aria-expanded={eligiendo} className="min-h-11 flex items-center gap-2 text-[15px] font-bold" style={{ color: 'var(--neu-ink)' }}>
+            Elegir qué repasar
+            <i className={`ti ti-chevron-down transition-transform ${eligiendo ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
+          {eligiendo && <section className="neu-raised p-5 space-y-5" aria-label="Elegir qué repasar">
             <div>
               <span className={etiqueta} style={{ color: 'var(--neu-ink3)' }}>Qué repasar</span>
               <div className="flex gap-2 flex-wrap" role="group" aria-label="Estado de las tarjetas">
@@ -102,7 +154,7 @@ export function MazoRepaso({ onVolver }: { onVolver: () => void }) {
 
             {secciones.length > 1 && (
               <label className="block">
-                <span className={etiqueta} style={{ color: 'var(--neu-ink3)' }}>Sección del apunte</span>
+                <span className={etiqueta} style={{ color: 'var(--neu-ink3)' }}>Sección del apunte o colección</span>
                 <SelectPrima value={filtros.seccion} onChange={(e) => setFiltros((f) => ({ ...f, seccion: e.target.value }))} className="w-full h-control px-3 rounded-control border text-sm bg-[var(--neu-bg)] border-zinc-200 text-[var(--neu-ink)]">
                   <option value="">Todas las secciones</option>
                   {secciones.map((s) => (
@@ -129,10 +181,11 @@ export function MazoRepaso({ onVolver }: { onVolver: () => void }) {
                 </p>
               )}
             </div>
-            <button onClick={repasar} disabled={coinciden === 0} className="boton boton-primario w-full">
-              Repasar
+            <button onClick={repasar} disabled={coinciden === 0 || cargando} className="boton boton-suave w-full">
+              Repasar estas
             </button>
-          </section>
+          </section>}
+          </>
         )}
       </div>
       <AnimatePresence>{mazo && <RepasoApunte mazo={mazo} onCerrar={() => setMazo(null)} />}</AnimatePresence>

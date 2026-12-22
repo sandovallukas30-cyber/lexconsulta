@@ -3,6 +3,7 @@ import { useStore } from '../../../store/useStore'
 import { avisar } from '../../../store/useAvisos'
 import type { SesionClase } from '../../../types'
 import { formatearHorario, generarFechasClases } from '../../../services/horario'
+import { agregarClasesDelHorario, SEMANAS_SEMESTRE } from '../../../services/clasesSemestre'
 import { hoyISO, sumarDiasISO } from '../../../services/tareasPlan'
 import { CampoTexto, FormularioRapido } from './comunes'
 
@@ -20,8 +21,7 @@ export function GenerarClases({
   const setClasesModulo = useStore((s) => s.setClasesModulo)
   const bloques = useMemo(() => ramo?.bloques ?? [], [ramo])
   const [desde, setDesde] = useState(hoyISO())
-  // un semestre dura unas 16 semanas
-  const [hasta, setHasta] = useState(() => sumarDiasISO(hoyISO(), 16 * 7 - 1))
+  const [hasta, setHasta] = useState(() => sumarDiasISO(hoyISO(), SEMANAS_SEMESTRE * 7 - 1))
   const [omitirFeriados, setOmitirFeriados] = useState(true)
 
   const nuevas = useMemo(
@@ -32,12 +32,9 @@ export function GenerarClases({
   const generar = () => {
     if (nuevas.length === 0) return
     const previas = clases
-    const creadas: SesionClase[] = nuevas.map((n) => ({ id: crypto.randomUUID(), fecha: n.fecha, hora: n.hora, ...(n.sala ? { sala: n.sala } : {}), tema: '', completada: false }))
-    // numeradas por orden de fecha, contando también las que ya había
-    const todas = [...previas, ...creadas].sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora ?? '').localeCompare(b.hora ?? ''))
-    const numeradas = todas.map((c, i) => (c.tema === '' ? { ...c, tema: `Clase ${i + 1}` } : c))
-    setClasesModulo(moduloId, numeradas)
-    avisar.conDeshacer(`${creadas.length} clases generadas`, () => setClasesModulo(moduloId, previas))
+    const r = agregarClasesDelHorario(previas, { bloques, desde, hasta, omitirFeriados })
+    setClasesModulo(moduloId, r.clases)
+    avisar.conDeshacer(`${r.creadas} clases generadas`, () => setClasesModulo(moduloId, previas))
     onCerrar()
   }
 

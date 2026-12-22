@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react'
-import { obtenerVariasPreguntasAleatorias } from '../data/destelloPreguntas'
+import { useState, useCallback, useRef } from 'react'
+import { obtenerRonda } from '../data/destelloPreguntas'
 import type { PreguntaDestello, CodigoTipo } from '../types'
 
 type EstadoDestello = 'codigo' | 'jugando' | 'resultado'
@@ -38,10 +38,13 @@ export function useDestello(): FlujoDestello {
   const [errores, setErrores] = useState(0)
 
   const preguntaActual = preguntasActuales[preguntaIdx] ?? null
+  // las que ya salieron en esta visita van al final: no se repiten hasta agotar el banco
+  const vistas = useRef(new Set<string>())
 
   const elegirCodigo = useCallback((codigo: CodigoTipo) => {
     setCodigoElegido(codigo)
-    const preguntas = obtenerVariasPreguntasAleatorias(PREGUNTAS_POR_RONDA, codigo)
+    const preguntas = obtenerRonda(PREGUNTAS_POR_RONDA, codigo, vistas.current)
+    for (const p of preguntas) vistas.current.add(p.id)
     setPreguntasActuales(preguntas)
     setPreguntaIdx(0)
     setRespuestaSeleccionada(null)

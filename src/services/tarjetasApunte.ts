@@ -16,7 +16,7 @@ import { resultados, TARJETA_NUEVA, type EstadoFSRS, type NotaRepaso } from './f
 
 export interface TarjetaRepaso {
   id: string
-  tipo: 'termino' | 'idea'
+  tipo: 'termino' | 'idea' | 'articulo'
   frente: string
   reverso: string
   /** Sección (último título) donde aparece, para dar contexto. */
